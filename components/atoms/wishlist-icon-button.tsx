@@ -48,11 +48,13 @@ export function WishlistIconButton({
         }
       }}
       className={cn(
-        "dingry-interactive-luxe flex items-center justify-center rounded-md transition-[color,opacity,transform,border-color,box-shadow] duration-200",
+        "dingry-interactive-luxe flex items-center justify-center rounded-md transition-[color,opacity,transform,border-color,box-shadow] duration-300",
         hit,
         tone === "on-light" && "dingry-product-wishlist-btn",
         active
-          ? "text-transparent"
+          ? tone === "on-dark"
+            ? "text-white/90"
+            : ""
           : tone === "on-dark"
             ? "text-white/40 hover:text-white/75"
             : tone === "on-light"
