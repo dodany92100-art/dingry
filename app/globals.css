@@ -2470,17 +2470,35 @@ html[data-theme="light"] .dingry-shop .dingry-atelier-editorial__surcharge {
   box-shadow: none;
 }
 
+.dingry-wishlist-heart {
+  transition:
+    fill 0.32s ease,
+    fill-opacity 0.32s ease,
+    stroke 0.32s ease,
+    filter 0.32s ease,
+    transform 0.32s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
 .dingry-wishlist-heart--gold-outline {
   fill: transparent;
+  fill-opacity: 0;
   stroke: url(#dingry-gold-gradient-nav);
   stroke-width: 1.65;
   filter: drop-shadow(0 0 5px rgb(212 175 55 / 0.35));
+  transform: scale(1);
 }
 
 .dingry-wishlist-heart--filled {
   fill: url(#dingry-gold-gradient-nav);
   fill-opacity: 0.38;
   stroke: url(#dingry-gold-gradient-nav);
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dingry-wishlist-heart {
+    transition: none;
+  }
 }
 
 .dingry-locale-toggle {

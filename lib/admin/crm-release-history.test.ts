@@ -8,8 +8,8 @@ describe("ADMIN_CRM_RELEASE_HISTORY", () => {
     expect(ADMIN_CRM_RELEASE_HISTORY).toHaveLength(history.length);
     const sorted = sortCrmReleaseHistoryNewestFirst(history);
     expect(ADMIN_CRM_RELEASE_HISTORY.map((e) => e.id)).toEqual(sorted.map((e) => e.id));
-    expect(ADMIN_CRM_RELEASE_HISTORY[0]?.versionHint).toBe("233");
-    expect(adminCrmDisplayVersion()).toBe("1.2.233");
+    expect(ADMIN_CRM_RELEASE_HISTORY[0]?.versionHint).toBe("234");
+    expect(adminCrmDisplayVersion()).toBe("1.2.234");
   });
 
   it("ids uniques", () => {

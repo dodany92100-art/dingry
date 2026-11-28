@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-11-28-vitrine-marques",
+    "deployedAtLabel": "28 nov. 2026",
+    "title": "Vitrine marques, hero & catalogue",
+    "highlights": [
+      "Bandeaux éditoriaux DINGRY / RTS / FYMA avec cadrage admin persisté et CTA catalogue.",
+      "Catalogue : onglet Toutes les marques, défaut DINGRY + Collection, hero synchronisé avec la nav.",
+      "CRM : hero accueil (aperçu mobile, suppression visuel), uploads dossiers vitrine R2."
+    ],
+    "versionHint": "234"
+  },
+  {
     "id": "2026-11-26-import-catalogue-crm",
     "deployedAtLabel": "26 nov. 2026",
     "title": "Import catalogue & hygiène code CRM",
