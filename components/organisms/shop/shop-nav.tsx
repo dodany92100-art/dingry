@@ -551,7 +551,7 @@ export function ShopNav({
           </div>
           <motion.div
             animate={navMenuControls}
-            className="dingry-nav-menu hidden max-w-[min(100vw-10rem,58rem)] shrink-0 flex-nowrap items-center justify-center gap-0 justify-self-center overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
+            className="dingry-nav-menu hidden max-w-[min(100vw-10rem,58rem)] shrink-0 flex-nowrap items-center justify-center gap-0 justify-self-center overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] md:flex md:translate-x-3 lg:translate-x-7 [&::-webkit-scrollbar]:hidden"
           >
             <LayoutGroup id="dingry-shop-nav-menu">
               {catalogBrand ? (
