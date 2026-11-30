@@ -147,15 +147,14 @@ function DingryShopPageInner() {
   const { authenticated: adminSession } = useAdminSessionProbe();
   const { launchFromElement } = useFlyAnimation();
   const { activeFilter, activeBrand, selectFilter, selectBrand } = useCatalogFilter(scrollToSection);
-  const handleNavBrandChange = useCallback(
+  const handleCatalogBrandChange = useCallback(
     (brand: Parameters<typeof selectBrand>[0]) => {
       if (activeFilter === CATALOG_FILTER_ALL_BRANDS) {
         selectFilter("all");
       }
       selectBrand(brand);
-      scrollToSection("catalogue");
     },
-    [activeFilter, scrollToSection, selectBrand, selectFilter],
+    [activeFilter, selectBrand, selectFilter],
   );
   const handleDiscoverBrandBanner = useCallback(
     (brand: Brand) => {
@@ -425,10 +424,6 @@ function DingryShopPageInner() {
         onScrollToSection={scrollToSection}
         onOpenCustom={scrollToAtelierLanding}
         navMagnet={navMagnet}
-        catalogBrand={{
-          value: activeFilter === CATALOG_FILTER_ALL_BRANDS ? activeBrand : effectiveBrand,
-          onChange: handleNavBrandChange,
-        }}
       />
       <div
         ref={pageScrollRef}
@@ -446,8 +441,8 @@ function DingryShopPageInner() {
           <CatalogSection
             tabValue={tabValue}
             onTabChange={handleTabChange}
-            brandValue={activeBrand}
-            onBrandChange={selectBrand}
+            brandValue={effectiveBrand}
+            onBrandChange={handleCatalogBrandChange}
             catalogState={catalogState}
             onRetry={retry}
             filterKey={catalogFilterKey}
