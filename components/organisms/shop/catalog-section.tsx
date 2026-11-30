@@ -12,6 +12,7 @@ import {
   CATALOG_VITRINE_SHELL_CLASS,
 } from "./catalog-layout";
 import type { CatalogBrandFilter } from "@/lib/catalog-brand";
+import { CatalogBrandBar } from "./catalog-brand-bar";
 import { CatalogFilterBar, type CatalogTabValue } from "./catalog-filter-bar";
 import { CatalogGrid } from "./catalog-grid";
 import { CatalogProductCell } from "./catalog-product-cell";
@@ -43,8 +44,8 @@ type CatalogSectionProps = {
 function CatalogSectionInner({
   tabValue,
   onTabChange,
-  brandValue: _brandValue,
-  onBrandChange: _onBrandChange,
+  brandValue,
+  onBrandChange,
   atelierEnabled,
   onOpenAtelierFromCategory,
   dingryMadaProducts,
@@ -56,6 +57,7 @@ function CatalogSectionInner({
     <section id="catalogue" className={`${CATALOG_SECTION_SURFACE_CLASS} ${CATALOG_SCROLL_OFFSET_CLASS}`}>
       <div className={CATALOG_VITRINE_SHELL_CLASS}>
         <CatalogFilterBar value={tabValue} onChange={onTabChange} products={grid.products} />
+        <CatalogBrandBar value={brandValue} onChange={onBrandChange} />
 
         {grid.catalogState === "error" ? (
           <div
