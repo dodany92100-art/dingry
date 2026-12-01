@@ -53,7 +53,7 @@ function FooterNavColumn({
 }) {
   return (
     <div id={id} className={`flex flex-col items-start text-left ${className}`} style={style}>
-      <p className="dingry-footer-eyebrow mb-2 flex min-h-[2.125rem] items-end lg:min-h-[1.875rem]">{title}</p>
+      <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow gold-text mb-2">{title}</p>
       <ul className="space-y-1.5">{children}</ul>
     </div>
   );
@@ -455,9 +455,9 @@ export function ShopFooter({
                 {t("footer.paymentEyebrow")}
               </p>
               <PaymentMarks paymentAria={t("cart.paymentMethodsAria")} />
-              <p className="dingry-footer-payment-band__copy w-full pb-1 text-center text-[10px] tracking-[0.08em]">
+              <p className="dingry-footer-payment-band__copy gold-text m-0 w-full pb-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em]">
                 {t("footer.copyrightLead", { year: new Date().getFullYear() })}{" "}
-                <span className="dingry-footer-payment-band__rights">{t("footer.copyrightRights")}</span>
+                {t("footer.copyrightRights")}
               </p>
             </div>
           </section>

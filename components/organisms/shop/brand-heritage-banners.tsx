@@ -14,28 +14,20 @@ import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/a
 import { EDITORIAL_HERITAGE_BANNERS, type EditorialHeritageBannerDefinition } from "@/lib/editorial-sections";
 import { cn } from "@/lib/utils";
 import {
-  DEFAULT_EDITORIAL_BANNER_FOCUS,
   clampEditorialBannerFocus,
   editorialBannerObjectPosition,
   type EditorialBannerFocus,
 } from "@/lib/editorial-banner-focus";
+import { FYMA_COPY_WIDTH_MAX, FYMA_COPY_WIDTH_MIN, fymaCopyBlockStyle } from "@/lib/editorial-fyma-copy-width";
 import {
-  clampFymaCopyWidthPercent,
-  DEFAULT_FYMA_COPY_WIDTH_PERCENT,
-  FYMA_COPY_WIDTH_MAX,
-  FYMA_COPY_WIDTH_MIN,
-  fymaCopyBlockStyle,
-  normalizeFymaCopyWidthPercent,
-} from "@/lib/editorial-fyma-copy-width";
-import {
-  clampEditorialHeadLogoScale,
-  DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP,
   EDITORIAL_HEAD_LOGO_SCALE_MAX,
   EDITORIAL_HEAD_LOGO_SCALE_MIN,
   editorialHeadLogoCssVars,
-  normalizeEditorialHeadLogoScaleMap,
-  type EditorialHeadLogoScaleMap,
+  editorialHeadLogoScaleLabel,
 } from "@/lib/editorial-heritage-head-logo-scale";
+import { useEditorialBannerFocusMap } from "@/components/organisms/shop/hooks/use-editorial-banner-focus-map";
+import { useEditorialFymaCopyWidth } from "@/components/organisms/shop/hooks/use-editorial-fyma-copy-width";
+import { useEditorialHeadLogoScale } from "@/components/organisms/shop/hooks/use-editorial-head-logo-scale";
 import { EDITORIAL_HERITAGE_HEAD_LOGOS } from "@/lib/catalog-brand-logos";
 import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { useTranslation } from "@/hooks/use-translation";
@@ -49,12 +41,6 @@ type BrandHeritageBannersProps = {
   /** Glisser le visuel pour cadrer (session admin uniquement). */
   adminAdjust?: boolean;
 };
-
-function headLogoScaleLabel(id: EditorialBannerId): string {
-  if (id === "rockTheStreet") return "Rock The Street";
-  if (id === "fyma") return "FYMA";
-  return "DINGRY";
-}
 
 function HeritageBannerCard({
   def,
@@ -70,10 +56,14 @@ function HeritageBannerCard({
   onResetTuning,
   tuningSaveDisabled,
   tuningSaving,
+  focus,
+  onFocusChange,
 }: {
   def: EditorialHeritageBannerDefinition;
   onDiscoverBrand: (brand: Brand) => void;
   adminAdjust: boolean;
+  focus: EditorialBannerFocus;
+  onFocusChange: (next: EditorialBannerFocus) => void;
   headLogoScale: number;
   fymaCopyWidthPercent: number;
   headTuningOpen: boolean;
@@ -91,14 +81,10 @@ function HeritageBannerCard({
   const [src, setSrc] = useState(def.backgroundSrc);
   const [sideLeftSrc, setSideLeftSrc] = useState(def.sideSrcLeft ?? def.backgroundSrc);
   const [sideRightSrc, setSideRightSrc] = useState(def.sideSrcRight ?? def.backgroundSrc);
-  const [focus, setFocus] = useState<EditorialBannerFocus>(() => ({
-    ...DEFAULT_EDITORIAL_BANNER_FOCUS[def.id],
-  }));
   const [focusEditorOpen, setFocusEditorOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [focusStatus, setFocusStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const dragRef = useRef<{ x: number; y: number; focus: EditorialBannerFocus } | null>(null);
-  const focusTouchedRef = useRef(false);
   const latestFocusRef = useRef(focus);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragTargetRef = useRef<HTMLDivElement>(null);
@@ -129,26 +115,6 @@ function HeritageBannerCard({
   useEffect(() => {
     latestFocusRef.current = focus;
   }, [focus]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch("/api/shop/editorial-banner-focus")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: Partial<Record<string, EditorialBannerFocus>> | null) => {
-        if (cancelled || !data || focusTouchedRef.current) return;
-        const saved = data[def.id];
-        if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
-          setFocus({
-            x: clampEditorialBannerFocus(saved.x),
-            y: clampEditorialBannerFocus(saved.y),
-          });
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [def.id]);
 
   const saveFocus = useCallback(
     (next: EditorialBannerFocus) => {
@@ -229,13 +195,12 @@ function HeritageBannerCard({
       if (!drag) return;
       const deltaX = event.clientX - drag.x;
       const deltaY = event.clientY - drag.y;
-      focusTouchedRef.current = true;
       const next = {
         x: clampEditorialBannerFocus(drag.focus.x - deltaX * FOCUS_DRAG_SENSITIVITY),
         y: clampEditorialBannerFocus(drag.focus.y - deltaY * FOCUS_DRAG_SENSITIVITY),
       };
       latestFocusRef.current = next;
-      setFocus(next);
+      onFocusChange(next);
       scheduleSaveFocus(next);
     };
 
@@ -263,7 +228,7 @@ function HeritageBannerCard({
       window.removeEventListener("pointerup", onWindowUp);
       window.removeEventListener("pointercancel", onWindowUp);
     };
-  }, [adminAdjust, dragging, saveFocus, scheduleSaveFocus]);
+  }, [adminAdjust, dragging, onFocusChange, saveFocus, scheduleSaveFocus]);
 
   const headAdminActions = adminAdjust ? (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -322,7 +287,7 @@ function HeritageBannerCard({
         <div className={styles.bannerAdminTune}>
           <label className={styles.bannerAdminTuneLabel}>
             <span>
-              {headLogoScaleLabel(def.id)} · logo · {headLogoScale}%
+              {editorialHeadLogoScaleLabel(def.id)} · logo · {headLogoScale}%
             </span>
             <input
               type="range"
@@ -682,159 +647,46 @@ function HeritageBannerCard({
 /** Trois bandeaux éditoriaux marque (gabarit Origines) — vitrine uniquement. */
 export function BrandHeritageBanners({ onDiscoverBrand, adminAdjust = false }: BrandHeritageBannersProps) {
   const { t } = useTranslation();
-  const [headLogoScales, setHeadLogoScales] = useState<EditorialHeadLogoScaleMap>(
-    DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP,
-  );
-  const [headScaleSaveStatus, setHeadScaleSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [headScaleDirty, setHeadScaleDirty] = useState(false);
+  const {
+    headLogoScales,
+    updateHeadLogoScale,
+    saveScales,
+    resetScales,
+    saveStatus: headScaleSaveStatus,
+    dirty: headScaleDirty,
+  } = useEditorialHeadLogoScale(adminAdjust);
+  const {
+    fymaCopyWidthPercent,
+    updateFymaCopyWidth,
+    saveWidth,
+    resetWidth,
+    saveStatus: fymaCopySaveStatus,
+    dirty: fymaCopyDirty,
+  } = useEditorialFymaCopyWidth(adminAdjust);
+  const { focusMap, setFocusForBanner } = useEditorialBannerFocusMap();
   const [headScaleEditorBannerId, setHeadScaleEditorBannerId] = useState<EditorialBannerId | null>(
     null,
   );
-  const [fymaCopyWidthPercent, setFymaCopyWidthPercent] = useState(DEFAULT_FYMA_COPY_WIDTH_PERCENT);
-  const [fymaCopyDirty, setFymaCopyDirty] = useState(false);
-  const [fymaCopySaveStatus, setFymaCopySaveStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
-  const headScaleTouchedRef = useRef(false);
-  const fymaCopyTouchedRef = useRef(false);
-  const headScaleRef = useRef<EditorialHeadLogoScaleMap>(DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP);
-  const fymaCopyRef = useRef(DEFAULT_FYMA_COPY_WIDTH_PERCENT);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch("/api/shop/editorial-heritage-head-logo-scale")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: unknown) => {
-        if (cancelled || headScaleTouchedRef.current) return;
-        const next = normalizeEditorialHeadLogoScaleMap(data);
-        headScaleRef.current = next;
-        setHeadLogoScales(next);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch("/api/shop/editorial-fyma-copy-width")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { fymaCopyWidthPercent?: number } | null) => {
-        if (cancelled || fymaCopyTouchedRef.current) return;
-        const next = normalizeFymaCopyWidthPercent(data);
-        fymaCopyRef.current = next;
-        setFymaCopyWidthPercent(next);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const persistFymaCopyWidth = useCallback(
-    (widthPercent: number) => {
-      if (!adminAdjust) return;
-      setFymaCopySaveStatus("saving");
-      void fetch("/api/admin/shop/editorial-fyma-copy-width", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ fymaCopyWidthPercent: widthPercent }),
-      })
-        .then((response) => {
-          if (!response.ok) {
-            setFymaCopySaveStatus("error");
-            return;
-          }
-          return response.json() as Promise<{ fymaCopyWidthPercent: number }>;
-        })
-        .then((saved) => {
-          if (!saved) return;
-          fymaCopyRef.current = saved.fymaCopyWidthPercent;
-          setFymaCopyWidthPercent(saved.fymaCopyWidthPercent);
-          setFymaCopyDirty(false);
-          setFymaCopySaveStatus("saved");
-        })
-        .catch(() => setFymaCopySaveStatus("error"));
-    },
-    [adminAdjust],
-  );
-
-  const persistHeadLogoScales = useCallback(
-    (payload: EditorialHeadLogoScaleMap) => {
-      if (!adminAdjust) return;
-      setHeadScaleSaveStatus("saving");
-      void fetch("/api/admin/shop/editorial-heritage-head-logo-scale", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      })
-        .then((response) => {
-          if (!response.ok) {
-            setHeadScaleSaveStatus("error");
-            return;
-          }
-          return response.json() as Promise<EditorialHeadLogoScaleMap>;
-        })
-        .then((saved) => {
-          if (!saved) return;
-          headScaleRef.current = saved;
-          setHeadLogoScales(saved);
-          setHeadScaleDirty(false);
-          setHeadScaleSaveStatus("saved");
-        })
-        .catch(() => setHeadScaleSaveStatus("error"));
-    },
-    [adminAdjust],
-  );
-
-  const updateHeadLogoScale = useCallback((id: EditorialBannerId, value: number) => {
-    const nextPercent = clampEditorialHeadLogoScale(value);
-    headScaleTouchedRef.current = true;
-    const next = { ...headScaleRef.current, [id]: nextPercent };
-    headScaleRef.current = next;
-    setHeadLogoScales(next);
-    setHeadScaleDirty(true);
-    setHeadScaleSaveStatus("idle");
-  }, []);
-
-  const updateFymaCopyWidth = useCallback((value: number) => {
-    const nextPercent = clampFymaCopyWidthPercent(value);
-    fymaCopyTouchedRef.current = true;
-    fymaCopyRef.current = nextPercent;
-    setFymaCopyWidthPercent(nextPercent);
-    setFymaCopyDirty(true);
-    setFymaCopySaveStatus("idle");
-  }, []);
 
   const saveHeadLogoScales = useCallback(() => {
     if (!adminAdjust || headScaleSaveStatus === "saving" || fymaCopySaveStatus === "saving") return;
-    if (headScaleDirty) persistHeadLogoScales(headScaleRef.current);
-    if (fymaCopyDirty) persistFymaCopyWidth(fymaCopyRef.current);
+    if (headScaleDirty) saveScales();
+    if (fymaCopyDirty) saveWidth();
   }, [
     adminAdjust,
     fymaCopyDirty,
     fymaCopySaveStatus,
     headScaleDirty,
     headScaleSaveStatus,
-    persistFymaCopyWidth,
-    persistHeadLogoScales,
+    saveScales,
+    saveWidth,
   ]);
 
   const resetHeadLogoScales = useCallback(() => {
     if (!adminAdjust || headScaleSaveStatus === "saving" || fymaCopySaveStatus === "saving") return;
-    const next = { ...DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP };
-    headScaleTouchedRef.current = true;
-    headScaleRef.current = next;
-    setHeadLogoScales(next);
-    setHeadScaleDirty(false);
-    persistHeadLogoScales(next);
-    fymaCopyTouchedRef.current = true;
-    fymaCopyRef.current = DEFAULT_FYMA_COPY_WIDTH_PERCENT;
-    setFymaCopyWidthPercent(DEFAULT_FYMA_COPY_WIDTH_PERCENT);
-    setFymaCopyDirty(false);
-    persistFymaCopyWidth(DEFAULT_FYMA_COPY_WIDTH_PERCENT);
-  }, [adminAdjust, fymaCopySaveStatus, headScaleSaveStatus, persistFymaCopyWidth, persistHeadLogoScales]);
+    resetScales();
+    resetWidth();
+  }, [adminAdjust, fymaCopySaveStatus, headScaleSaveStatus, resetScales, resetWidth]);
 
   const toggleHeadTuningForBanner = useCallback((id: EditorialBannerId) => {
     setHeadScaleEditorBannerId((current) => (current === id ? null : id));
@@ -857,6 +709,8 @@ export function BrandHeritageBanners({ onDiscoverBrand, adminAdjust = false }: B
             def={def}
             onDiscoverBrand={onDiscoverBrand}
             adminAdjust={adminAdjust}
+            focus={focusMap[def.id]}
+            onFocusChange={(next) => setFocusForBanner(def.id, next)}
             headLogoScale={headLogoScales[def.id]}
             fymaCopyWidthPercent={fymaCopyWidthPercent}
             headTuningOpen={headScaleEditorBannerId === def.id}

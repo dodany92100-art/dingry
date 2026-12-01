@@ -1,6 +1,12 @@
 import type { Brand } from "@/lib/admin/types";
 import { CATALOG_BRAND_LOGO_BAND } from "@/lib/catalog-brand-logos";
 
+export function catalogBrandLogoScaleLabel(brand: Brand): string {
+  if (brand === "ROCK THE STREET") return "Rock The Street";
+  if (brand === "FYMA") return "FYMA";
+  return "DINGRY";
+}
+
 /** Taille max d’un logo dans son carré (% largeur / hauteur). */
 export const CATALOG_BRAND_LOGO_SCALE_MIN = 42;
 export const CATALOG_BRAND_LOGO_SCALE_MAX = 96;

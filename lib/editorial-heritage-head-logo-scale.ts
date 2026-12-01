@@ -28,6 +28,12 @@ export const DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP: EditorialHeadLogoScaleMap = 
   fyma: 100,
 };
 
+export function editorialHeadLogoScaleLabel(id: EditorialBannerId): string {
+  if (id === "rockTheStreet") return "Rock The Street";
+  if (id === "fyma") return "FYMA";
+  return "DINGRY";
+}
+
 export function clampEditorialHeadLogoScale(value: number): number {
   if (!Number.isFinite(value)) return 100;
   return Math.min(

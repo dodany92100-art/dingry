@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  catalogBrandLogoScaleLabel,
   clampCatalogBrandLogoScale,
   DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP,
   normalizeCatalogBrandLogoScaleMap,
@@ -25,6 +26,12 @@ describe("catalog-brand-logo-scale", () => {
       "ROCK THE STREET": 55,
       FYMA: 80,
     });
+  });
+
+  it("libellés admin par marque", () => {
+    expect(catalogBrandLogoScaleLabel("DINGRY")).toBe("DINGRY");
+    expect(catalogBrandLogoScaleLabel("FYMA")).toBe("FYMA");
+    expect(catalogBrandLogoScaleLabel("ROCK THE STREET")).toBe("Rock The Street");
   });
 
   it("migre l’ancien champ scalePercent global", () => {

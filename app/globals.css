@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '../styles/dingry-luxe-gold-frame.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -2208,19 +2209,7 @@ body {
   }
 }
 
-.dingry-shop-nav-bar .dingry-nav-custom-tab {
-  border: 1px solid rgb(212 175 55 / 0.9);
-  box-shadow:
-    inset 0 1px 0 rgb(252 246 186 / 0.22),
-    0 0 0 1px rgb(139 105 20 / 0.35);
-}
-
-.dingry-shop-nav-bar .dingry-nav-custom-tab--active {
-  border-color: rgb(252 246 186 / 0.95);
-  box-shadow:
-    inset 0 1px 0 rgb(252 246 186 / 0.35),
-    0 0 12px rgb(191 149 63 / 0.45);
-}
+/** Cadre or nav — base dans `styles/dingry-luxe-gold-frame.css`. */
 
 /** Footer · Instagram = même pilule que « Atelier custom » (nav). */
 .dingry-footer-classic a.dingry-catalog-custom-tab.dingry-nav-custom-tab {
@@ -2237,11 +2226,11 @@ body {
 }
 
 .dingry-footer-classic a.dingry-catalog-custom-tab.dingry-nav-custom-tab .gold-text {
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
-  -webkit-text-fill-color: #d8b96a;
-  color: #d8b96a;
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .dingry-shop-nav-bar {
@@ -2937,6 +2926,10 @@ body {
   text-shadow: none;
 }
 
+.dingry-hero .dingry-gold-pill-btn.dingry-nav-custom-tab {
+  background: rgb(0 0 0 / 0.42);
+}
+
 .dingry-custom-banner .dingry-custom-banner-cta-pill {
   min-height: 2.75rem;
   padding-inline: 1.35rem;
@@ -3516,9 +3509,35 @@ body {
   color: #fff;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow) {
+.dingry-shop
+  .dingry-footer-stage.dingry-footer-classic
+  .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow):not(.gold-text) {
   color: rgb(201 162 39 / 0.95);
   -webkit-text-fill-color: rgb(201 162 39 / 0.95);
+}
+
+/** Colonnes nav footer : libellé doré seul (pas pilule / pas dégradé). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-col-eyebrow {
+  display: block;
+  min-height: 0;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-col-eyebrow.gold-text,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-payment-band__copy.gold-text {
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-payment-band__eyebrow {
@@ -3530,20 +3549,22 @@ body {
   filter: none;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline,
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__drop {
-  color: rgb(255 255 255 / 0.9);
-  -webkit-text-fill-color: rgb(255 255 255 / 0.9);
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__foil.gold-text {
+  display: inline;
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__sep {
-  color: rgb(201 162 39 / 0.9);
-  -webkit-text-fill-color: rgb(201 162 39 / 0.9);
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__foil .dingry-newsletter-headline__title {
+  letter-spacing: 0.22em;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__title {
-  color: rgb(201 162 39 / 0.95);
-  -webkit-text-fill-color: rgb(201 162 39 / 0.95);
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__foil .dingry-newsletter-headline__drop {
+  font-weight: 500;
+  letter-spacing: 0.12em;
 }
 
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-typo-manifesto,
@@ -4480,13 +4501,6 @@ body {
   background: none;
 }
 
-.dingry-shop-lower-band .dingry-footer-payment-band__copy {
-  color: #d8b96a;
-}
-
-.dingry-shop-lower-band .dingry-footer-payment-band__rights {
-  color: inherit;
-}
 
 .dingry-shop-lower-band .dingry-footer-payment-band .dingry-pay-badge {
   box-sizing: border-box;
