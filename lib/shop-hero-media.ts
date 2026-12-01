@@ -29,6 +29,18 @@ export function normalizeShopHeroMediaMap(input: unknown): ShopHeroMediaMap {
   return out;
 }
 
+/** Slide RTS : logo symbole fixe (fond noir), pas d’override CRM type photo lookbook. */
+export const SHOP_HERO_MEDIA_LOCKED_SLIDE_IDS = new Set<string>(["lookbook-hero"]);
+
+/** Retire les clés ignorées côté boutique (anciens bundles ne peuvent pas les réinjecter). */
+export function shopHeroPublicMediaMap(media: ShopHeroMediaMap): ShopHeroMediaMap {
+  const out: ShopHeroMediaMap = { ...media };
+  for (const id of SHOP_HERO_MEDIA_LOCKED_SLIDE_IDS) {
+    delete out[id];
+  }
+  return out;
+}
+
 /** Image CRM ou défaut code · `slideId` peut être `lookbook-42` en vitrine. */
 export function resolveShopHeroSlideImageUrl(
   slideId: string,
@@ -37,6 +49,9 @@ export function resolveShopHeroSlideImageUrl(
 ): string {
   const canonical =
     slideId === "lookbook-hero" || slideId.startsWith("lookbook-") ? "lookbook-hero" : slideId;
+  if (SHOP_HERO_MEDIA_LOCKED_SLIDE_IDS.has(canonical)) {
+    return defaultSrc;
+  }
   const override = mediaMap[canonical]?.trim() || mediaMap[slideId]?.trim();
   return override && isSafePublicImageUrl(override) ? override : defaultSrc;
 }

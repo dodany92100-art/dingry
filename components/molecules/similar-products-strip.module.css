@@ -110,7 +110,8 @@
 }
 
 .rootPdp {
-  border-top-color: var(--pdp-border, rgb(235 230 222 / 0.12));
+  border-top: none;
+  padding-top: 0;
   background: transparent;
 }
 

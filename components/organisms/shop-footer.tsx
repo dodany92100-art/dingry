@@ -346,7 +346,7 @@ export function ShopFooter({
                 style={columnShiftStyle(columnShift.logo)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
-                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-[#161616]/52">
+                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white/55">
                   {footerCopy.manifesto}
                 </p>
               </div>

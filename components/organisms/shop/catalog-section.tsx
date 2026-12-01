@@ -37,6 +37,7 @@ type CatalogSectionProps = {
   wishlistIds: readonly number[];
   onToggleWishlist: (rectoId: number) => void;
   showAdminIdBadge?: boolean;
+  adminAdjust?: boolean;
   atelierEnabled?: boolean;
   onOpenAtelierFromCategory?: (group: AtelierModelPickerGroupId) => void;
   /** Collection DINGRY MADA (onglet marque DINGRY uniquement). */
@@ -52,6 +53,7 @@ function CatalogSectionInner({
   atelierEnabled,
   onOpenAtelierFromCategory,
   dingryMadaProducts,
+  adminAdjust = false,
   ...grid
 }: CatalogSectionProps) {
   const { t } = useTranslation();
@@ -65,6 +67,7 @@ function CatalogSectionInner({
           activeBrand={catalogBrand}
           onBrandSelect={onCatalogBrandSelect}
           onBrandClear={onCatalogBrandClear}
+          adminAdjust={adminAdjust}
         />
 
         {grid.catalogState === "error" ? (

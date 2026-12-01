@@ -1,0 +1,55 @@
+import "server-only";
+
+import {
+  DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP,
+  normalizeCatalogBrandLogoScaleMap,
+  type CatalogBrandLogoScaleMap,
+} from "@/lib/catalog-brand-logo-scale";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { isPrivateConfigTableMissing } from "@/lib/supabase/atelier-custom-store";
+
+const CATALOG_BRAND_LOGO_SCALE_KEY = "catalog_brand_logo_scale";
+
+type PrivateConfigRow = {
+  payload: string;
+  is_active: boolean;
+};
+
+export async function readCatalogBrandLogoScale(): Promise<CatalogBrandLogoScaleMap> {
+  const { data, error } = await supabaseAdmin()
+    .from("shop_private_config")
+    .select("payload, is_active")
+    .eq("key", CATALOG_BRAND_LOGO_SCALE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    if (isPrivateConfigTableMissing(error)) return DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP;
+    throw new Error(error.message);
+  }
+
+  const row = data as PrivateConfigRow | null;
+  if (!row?.is_active || !row.payload.trim()) return DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP;
+
+  try {
+    return normalizeCatalogBrandLogoScaleMap(JSON.parse(row.payload) as unknown);
+  } catch {
+    return DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP;
+  }
+}
+
+export async function writeCatalogBrandLogoScale(
+  scale: CatalogBrandLogoScaleMap,
+): Promise<CatalogBrandLogoScaleMap> {
+  const next = normalizeCatalogBrandLogoScaleMap(scale);
+  const { error } = await supabaseAdmin().from("shop_private_config").upsert(
+    {
+      key: CATALOG_BRAND_LOGO_SCALE_KEY,
+      payload: JSON.stringify(next),
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" },
+  );
+  if (error) throw new Error(error.message);
+  return next;
+}

@@ -96,6 +96,6 @@ export function colorSwatchPdpStyle(label: string): CSSProperties {
   const light = isLightSwatch(label, hex);
   return {
     backgroundColor: hex,
-    border: light ? "1px solid rgb(120 113 108 / 0.38)" : "1px solid rgb(243 239 232 / 0.22)",
+    border: light ? "1px solid rgb(191 149 63 / 0.58)" : "1px solid rgb(191 149 63 / 0.72)",
   };
 }

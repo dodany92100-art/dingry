@@ -7,13 +7,15 @@ export type CatalogBrandLogoBandItem = {
   label: string;
   /** Ajustement optique dans le carré (présence visuelle homogène). */
   logoClassName: string;
+  /** PNG alpha — pas de mix-blend sur fond noir. */
+  cutout?: boolean;
 };
 
 /** Visuels validés client — bande sélecteur marques vitrine. */
 export const CATALOG_BRAND_BAND_LOGO_ASSETS = {
   dingry: "/dingry/brand/catalog-band/dingry-paris.jpg",
-  rockTheStreet: "/dingry/brand/catalog-band/rock-the-street.jpg",
-  fyma: "/dingry/brand/catalog-band/fyma-mon-amour-paris.jpg",
+  rockTheStreet: "/dingry/brand/catalog-band/rock-the-street-cutout.png",
+  fyma: "/dingry/brand/catalog-band/fyma-mon-amour-paris-cutout.png",
 } as const;
 
 /** Logos bande vitrine (sous barre catégories) — proportions distinctes, `object-contain`. */
@@ -29,12 +31,14 @@ export const CATALOG_BRAND_LOGO_BAND: readonly CatalogBrandLogoBandItem[] = [
     src: CATALOG_BRAND_BAND_LOGO_ASSETS.rockTheStreet,
     label: "Rock The Street",
     logoClassName: "max-h-[64%] max-w-[56%]",
+    cutout: true,
   },
   {
     brand: "FYMA",
     src: CATALOG_BRAND_BAND_LOGO_ASSETS.fyma,
     label: "FYMA · Fuck You Mon Amour Paris",
     logoClassName: "max-h-[58%] max-w-[90%]",
+    cutout: true,
   },
 ];
 

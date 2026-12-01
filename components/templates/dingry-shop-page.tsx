@@ -419,7 +419,7 @@ function DingryShopPageInner() {
   return (
     <DingryI18nProvider>
     <ShopStorefrontCopyProvider adminAdjust={adminSession}>
-    <div className="dingry-shop relative h-dvh w-full overflow-x-hidden overflow-hidden bg-black text-white">
+    <div className="dingry-shop relative h-dvh w-full overflow-x-hidden overflow-hidden bg-[#050505] text-white">
       <BackgroundGradientAnimation
         interactive={false}
         paused={Boolean(modal.selectedProduct) || cart.open || wishlistOpen || authOpen || personalizeOpen}
@@ -442,7 +442,7 @@ function DingryShopPageInner() {
       />
       <div
         ref={pageScrollRef}
-        className={`dingry-page dingry-theme-lock-dark relative z-10 h-full overscroll-y-contain bg-black [overflow-anchor:none] ${
+        className={`dingry-page relative z-10 h-full overscroll-y-contain bg-[#050505] [overflow-anchor:none] ${
           cart.open ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto"
         }`}
       >
@@ -469,6 +469,7 @@ function DingryShopPageInner() {
             wishlistIds={wishlist.ids}
             onToggleWishlist={onToggleCatalogWishlist}
             showAdminIdBadge={adminSession}
+            adminAdjust={adminSession}
           />
           <BrandHeritageBanners onDiscoverBrand={handleDiscoverBrandBanner} adminAdjust={adminSession} />
           <LazyWhenVisible

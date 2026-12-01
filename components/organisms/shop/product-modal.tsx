@@ -298,7 +298,7 @@ function ProductModalContent({
         type="button"
         onClick={(event) => handleAddToCart(event.currentTarget)}
         disabled={!selectedSize || cannotPurchase || addFeedback === "added"}
-        className={`dingry-pdp-add-btn ${styles.addBtnGold}`}
+        className={`dingry-pdp-add-btn dingry-pdp-add-btn--white ${styles.addBtnPdp}`}
         aria-live="polite"
       >
         {addButtonLabel}
@@ -652,7 +652,20 @@ function ProductModalContent({
               initial={false}
               transition={MODAL_OVERLAY_TRANSITION}
             >
-              <p className={styles.reassuranceItem}>{PDP_SECURE_PAYMENT_FR}</p>
+              <p className={styles.reassuranceItem}>
+                <svg
+                  className={styles.reassuranceLock}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="1" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+                {PDP_SECURE_PAYMENT_FR}
+              </p>
             </motion.div>
           </div>
           <div className={styles.mobileStickyBar}>{renderPurchaseActions(styles.ctaStack)}</div>

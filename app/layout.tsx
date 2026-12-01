@@ -37,11 +37,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'dark',
+  themeColor: '#050505',
 }
 
 export default function RootLayout({
@@ -50,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="fr" data-theme="light" className={`${inter.variable} ${anton.variable} overflow-x-hidden`}>
+    <html lang="fr" className={`${inter.variable} ${anton.variable} overflow-x-hidden bg-[#050505] text-white`}>
       <head>
         <link rel="preconnect" href={R2_DEFAULT_PUBLIC_BASE} crossOrigin="anonymous" />
       </head>

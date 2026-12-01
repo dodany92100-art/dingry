@@ -364,11 +364,6 @@
   }
 }
 
-html[data-theme="light"] .dingry-shop .dingry-nav-logo img {
-  opacity: 0.96;
-  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.25));
-}
-
 /* Wordmark navbar (clair sur fond sombre) → noir sur surfaces claires. */
 .dingry-logo-on-light:not(.dingry-catalog-logo) {
   filter: brightness(0);
@@ -430,27 +425,6 @@ html[data-theme="light"] .dingry-shop .dingry-nav-logo img {
   color: #ff3d00;
 }
 
-html[data-theme="light"] .dingry-shop .btn-rotate-border {
-  color: #161616;
-  background:
-    linear-gradient(#f6f6f4, #f6f6f4) padding-box,
-    conic-gradient(
-        from var(--dingry-rb-angle),
-        transparent 0deg 300deg,
-        #ff3d00 320deg,
-        #161616 360deg
-      )
-      border-box !important;
-}
-
-html[data-theme="light"] .dingry-shop .btn-rotate-border:hover {
-  color: #ff3d00;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-product-photo {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
-}
-
 .dingry-editorial-frame {
   border: 1px solid rgb(0 0 0 / 0.85);
   background: #050505;
@@ -463,18 +437,6 @@ html[data-theme="light"] .dingry-shop .dingry-product-photo {
 .dingry-editorial-frame__inner {
   overflow: hidden;
   border: 2px solid #000;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-editorial-frame {
-  border-color: #000;
-  background: #050505;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 12px 40px rgb(0 0 0 / 0.35);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-editorial-frame__inner {
-  border-color: #000;
 }
 
 @keyframes dingry-flip-verso-peek {
@@ -695,75 +657,18 @@ html[data-theme="light"] .dingry-shop .dingry-editorial-frame__inner {
   }
 }
 
-/* Jour = blanc par défaut. Nuit = habillage sombre actuel. */
-html[data-theme="dark"],
-html[data-theme="dark"] body {
+/* Vitrine : fond noir profond unique. */
+html,
+body {
   background: #050505;
   color: #fff;
-}
-
-html[data-theme="light"],
-html[data-theme="light"] body {
-  background: #f6f6f4;
-  color: #161616;
-}
-
-html[data-theme="light"] .dingry-shop {
-  background: #f6f6f4;
-  color: #161616;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-hero-offset {
-  background-color: #050505 !important;
-}
-
-html[data-theme="light"] .dingry-shop [class*="bg-[#12151c]"]:not(nav),
-html[data-theme="light"] .dingry-shop [class*="bg-[#0a0a0a]"],
-html[data-theme="light"] .dingry-shop [class*="bg-[#080808]"] {
-  background-color: #fff;
-  color: #161616;
-}
-
-html[data-theme="light"] .dingry-shop [class*="bg-[#050505]/90"],
-html[data-theme="light"] .dingry-shop [class*="bg-[#050505]/80"] {
-  background-color: rgb(255 255 255 / 0.9);
-}
-
-html[data-theme="light"] .dingry-shop [class*="border-white"] {
-  border-color: rgb(0 0 0 / 0.12);
-}
-
-html[data-theme="light"] .dingry-shop [class*="text-neutral-100"],
-html[data-theme="light"] .dingry-shop [class*="text-white"] {
-  color: #161616;
-}
-
-html[data-theme="light"] .dingry-shop [class*="text-white/15"] { color: rgb(22 22 22 / 0.32); }
-html[data-theme="light"] .dingry-shop [class*="text-white/20"] { color: rgb(22 22 22 / 0.38); }
-html[data-theme="light"] .dingry-shop [class*="text-white/30"] { color: rgb(22 22 22 / 0.48); }
-html[data-theme="light"] .dingry-shop [class*="text-white/35"] { color: rgb(22 22 22 / 0.52); }
-html[data-theme="light"] .dingry-shop [class*="text-white/40"] { color: rgb(22 22 22 / 0.58); }
-html[data-theme="light"] .dingry-shop [class*="text-white/45"] { color: rgb(22 22 22 / 0.62); }
-html[data-theme="light"] .dingry-shop [class*="text-white/50"] { color: rgb(22 22 22 / 0.66); }
-html[data-theme="light"] .dingry-shop [class*="text-white/55"] { color: rgb(22 22 22 / 0.7); }
-html[data-theme="light"] .dingry-shop [class*="text-white/60"] { color: rgb(22 22 22 / 0.74); }
-html[data-theme="light"] .dingry-shop [class*="text-white/70"] { color: rgb(22 22 22 / 0.8); }
-html[data-theme="light"] .dingry-shop [class*="text-white/75"] { color: rgb(22 22 22 / 0.84); }
-html[data-theme="light"] .dingry-shop [class*="text-white/80"] { color: rgb(22 22 22 / 0.9); }
-
-html[data-theme="light"] .dingry-shop [class*="bg-[#FF3D00]"] {
-  background-color: #ff3d00;
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop [class*="bg-[#FF3D00]"] *,
-html[data-theme="light"] .dingry-shop #catalogue-landing,
-html[data-theme="light"] .dingry-shop #catalogue-landing * {
-  color: #fff;
+  color-scheme: dark;
 }
 
 /* —— DINGRY : Anton (boutique) · Inter réservé aux chiffres / montants —— */
 .dingry-shop {
+  background-color: #050505;
+  color: #fff;
   font-family: var(--font-anton), "Arial Narrow", sans-serif;
   font-weight: 400;
   font-synthesis: none;
@@ -1191,7 +1096,7 @@ html[data-theme="light"] .dingry-shop #catalogue-landing * {
 }
 
 .dingry-shop .dingry-catalog-surface {
-  background-color: #000;
+  background-color: #050505;
 }
 
 /** Modales vente, panier, checkout (hors arbre `.dingry-shop` si besoin). */
@@ -1261,10 +1166,6 @@ html[data-theme="light"] .dingry-shop #catalogue-landing * {
   letter-spacing: 0.02em;
 }
 
-html[data-theme="light"] .dingry-shop .dingry-sticky-street-title {
-  color: rgb(14 17 24 / 0.96);
-}
-
 /** Montants, quantités, pastilles — Inter (chiffres uniquement en usage ciblé). */
 .dingry-numeric,
 .dingry-product-price,
@@ -1295,22 +1196,8 @@ html[data-theme="light"] .dingry-shop .dingry-sticky-street-title {
   letter-spacing: 0.02em;
 }
 
-html[data-theme="light"] .dingry-shop #catalogue .dingry-product-price:not(.dingry-product-price--accent) {
-  color: #0a0a0a;
-}
-
-.dingry-product-price--on-dark,
-html[data-theme="light"] .dingry-shop .dingry-product-price--on-dark {
-  color: rgb(255 255 255 / 0.98);
-}
-
 .dingry-product-price--on-light {
   color: #4b5563;
-}
-
-.dingry-product-price--accent,
-html[data-theme="light"] .dingry-shop .dingry-product-price--accent {
-  color: #ff3d00;
 }
 
 /** Référence / variante fiche catalogue. */
@@ -1335,20 +1222,7 @@ html[data-theme="light"] .dingry-shop .dingry-product-price--accent {
   contain: layout paint;
 }
 
-html[data-theme="light"] .dingry-shop #catalogue .dingry-product-ref {
-  color: #0a0a0a;
-}
-
-html[data-theme="light"] .dingry-shop #catalogue .dingry-product-ref--variant {
-  color: #121212;
-}
-
 .dingry-catalog-sold-out-badge {
-  background-color: #000;
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop #catalogue .dingry-catalog-sold-out-badge {
   background-color: #000;
   color: #fff;
 }
@@ -1370,10 +1244,6 @@ html[data-theme="light"] .dingry-shop #catalogue .dingry-catalog-sold-out-badge 
 
 .dingry-product-card__footer {
   border-top: 1px solid rgb(255 255 255 / 0.12);
-}
-
-html[data-theme="light"] .dingry-shop #catalogue .dingry-product-card__footer {
-  border-top-color: rgb(0 0 0 / 0.08);
 }
 
 .dingry-typo-body-alt {
@@ -1440,25 +1310,6 @@ html[data-theme="light"] .dingry-shop #catalogue .dingry-product-card__footer {
   transform: translateY(0);
 }
 
-html[data-theme="light"] .dingry-shop .dingry-typo-manifesto {
-  color: rgb(14 17 24 / 0.88);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-typo-manifesto-en {
-  color: rgb(14 17 24 / 0.42);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-typo-street {
-  color: rgb(14 17 24 / 0.92);
-}
-
-/* Atelier CUSTOM : hero — dégradé or (pas le noir typo-street thème clair) */
-html[data-theme="light"] .dingry-shop .dingry-atelier-hero .dingry-atelier-hero__title.gold-text,
-.dingry-atelier-hero {
-  --container-lg: 32rem;
-  --container-xl: 36rem;
-}
-
 .dingry-atelier-hero .dingry-atelier-hero__title.gold-text {
   background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 22%, #fbf5b7 38%, #b38728 52%, #fcf6ba 68%, #aa771c 100%);
   -webkit-background-clip: text;
@@ -1466,14 +1317,6 @@ html[data-theme="light"] .dingry-shop .dingry-atelier-hero .dingry-atelier-hero_
   -webkit-text-fill-color: transparent;
   color: transparent;
   filter: drop-shadow(0 1px 12px rgb(0 0 0 / 0.55));
-}
-
-html[data-theme="light"] .dingry-shop .dingry-atelier-hero p {
-  color: rgb(255 255 255 / 0.9);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-typo-body-alt {
-  color: rgb(14 17 24 / 0.52);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1554,12 +1397,6 @@ html[data-theme="light"] .dingry-shop .dingry-typo-body-alt {
   max-width: 100%;
   background-color: #000000;
   min-height: 100dvh;
-}
-
-html:has(.dingry-admin-crm-shell) body,
-html[data-theme="light"]:has(.dingry-admin-crm-shell) body {
-  background-color: #000000;
-  color: #fff;
 }
 
 .dingry-product-editor-footer {
@@ -2738,11 +2575,6 @@ html[data-theme="light"]:has(.dingry-admin-crm-shell) body {
   box-shadow: none !important;
 }
 
-html[data-theme="light"] .dingry-hero,
-html[data-theme="light"] .dingry-hero [class*="text-white"] {
-  color: #fff;
-}
-
 /* Hero : ombre réservée aux titres — sous-titres lisibles comme le header (blanc doux, sans halo). */
 .dingry-hero-copy {
   text-shadow: none;
@@ -2848,21 +2680,6 @@ html[data-theme="light"] .dingry-hero [class*="text-white"] {
   }
 }
 
-html[data-theme="light"] .dingry-hero .dingry-typo-manifesto,
-html[data-theme="light"] .dingry-hero .dingry-typo-street {
-  color: rgb(255 255 255 / 0.92);
-}
-
-html[data-theme="light"] .dingry-hero .dingry-typo-manifesto-en,
-html[data-theme="light"] .dingry-hero .dingry-typo-body-alt,
-html[data-theme="light"] .dingry-hero .dingry-hero-editorial {
-  color: rgb(255 255 255 / 0.88);
-  text-shadow: none;
-}
-
-html[data-theme="light"] .dingry-hero [class*="text-white/50"] { color: rgb(255 255 255 / 0.72); }
-html[data-theme="light"] .dingry-hero [class*="text-white/30"] { color: rgb(255 255 255 / 0.55); }
-
 .dingry-catalog-strip {
   --dingry-strip-end: #050505;
 }
@@ -2886,38 +2703,6 @@ html[data-theme="light"] .dingry-hero [class*="text-white/30"] { color: rgb(255 
 
 .dingry-catalog-strip-track span {
   text-shadow: none;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-catalog-strip {
-  --dingry-strip-end: #f6f6f4;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-catalog-strip-fade--bottom {
-  background: linear-gradient(180deg, #ff3d00 0%, #e87a3a 50%, var(--dingry-strip-end) 100%);
-}
-
-html[data-theme="light"] .dingry-shop #catalogue-landing,
-html[data-theme="light"] .dingry-shop #catalogue-landing * {
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-bga {
-  background: #fff !important;
-}
-
-html[data-theme="light"] .dingry-bga * {
-  opacity: 0 !important;
-}
-
-html[data-theme="light"] .dingry-page,
-html[data-theme="light"] .dingry-sale-panel,
-html[data-theme="light"] .dingry-sale-photo {
-  background-color: transparent !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-catalog-surface,
-html[data-theme="light"] .dingry-shop .dingry-below-hero-surface {
-  background-color: #fff;
 }
 
 /** Heritage → lookbook → footer : séparation par dégradé sombre (pleine largeur). */
@@ -2946,43 +2731,10 @@ html[data-theme="light"] .dingry-shop .dingry-below-hero-surface {
   display: none;
 }
 
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band::before {
-  background-color: #050505;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band::after {
-  display: none;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-below-hero-surface:not(.dingry-footer-stage) {
-  background-color: transparent !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-stage.dingry-footer-classic.dingry-below-hero-surface,
-.dingry-shop-lower-band .dingry-footer-stage.dingry-footer-classic.dingry-below-hero-surface {
-  background-color: #050505 !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-lookbook-band,
-.dingry-shop-lower-band .dingry-lookbook-band {
-  background-color: #070707 !important;
-  overflow-x: clip;
-}
-
 /** Bandeaux marques (après atelier) — fond noir même en thème clair. */
 .dingry-editorial-banners-band {
   background-color: #070707 !important;
   color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-editorial-banners-band {
-  background-color: #070707 !important;
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-heritage-band,
-.dingry-shop-lower-band .dingry-heritage-band {
-  background-color: #050505 !important;
 }
 
 .dingry-shop-lower-band .dingry-below-hero-surface:not(.dingry-footer-stage),
@@ -2990,29 +2742,27 @@ html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-heritage-b
   background-color: transparent;
 }
 
+/** Pied de page vitrine — noir profond (`.dingry-footer-stage` par défaut = fond clair). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic {
+  background-color: #050505 !important;
+  color: #fff;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-link,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-link {
+  color: rgb(255 255 255 / 0.82);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-link:hover,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-link:hover,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-head__title:hover,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-head__title:focus-visible {
+  color: #fff;
+}
+
 .dingry-shop-lower-band .dingry-footer-classic .dingry-logo-on-light:not(.dingry-catalog-logo) {
   filter: none;
   opacity: 0.96;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-stage.dingry-footer-classic img:not(.dingry-catalog-logo),
-.dingry-shop-lower-band .dingry-footer-stage.dingry-footer-classic img:not(.dingry-catalog-logo) {
-  filter: brightness(0) invert(1);
-  opacity: 0.96;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-stage {
-  color: rgb(255 255 255 / 0.92);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow),
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow) {
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
-  -webkit-text-fill-color: #d8b96a;
-  color: #d8b96a;
-  font-size: 0.75rem;
 }
 
 .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link,
@@ -3022,50 +2772,6 @@ html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-cla
 
 .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-head__title {
   color: rgb(255 255 255 / 0.88);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__title,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__title {
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
-  -webkit-text-fill-color: #d8b96a;
-  color: #d8b96a;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__sep,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__drop,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__sep,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-headline__drop {
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
-  -webkit-text-fill-color: rgb(255 255 255 / 0.96);
-  color: rgb(255 255 255 / 0.96);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link {
-  color: rgb(255 255 255 / 0.96);
-  text-shadow: none;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link:hover,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link:focus-visible,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link:hover,
-html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link:focus-visible,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link:hover,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-link:focus-visible,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link:hover,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-link:focus-visible,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-head__title:hover,
-.dingry-shop-lower-band .dingry-footer-classic .dingry-footer-legal-head__title:focus-visible {
-  color: #fcf6ba;
-  text-shadow: 0 0 14px rgb(191 149 63 / 0.55);
 }
 
 .dingry-shop-lower-band .dingry-footer-classic .dingry-typo-manifesto,
@@ -3607,40 +3313,6 @@ html[data-theme="light"] .dingry-shop .dingry-shop-lower-band .dingry-footer-cla
   animation-duration: 7s;
 }
 
-html[data-theme="light"] .dingry-shop .dingry-custom-banner,
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-custom-banner-title,
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-custom-banner-headline,
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-custom-banner-cta {
-  color: #fff !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-gold-pill-btn .gold-text,
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-custom-banner-cta:not(.dingry-custom-banner-cta-pill) .gold-text {
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
-}
-
-html[data-theme="light"]
-  .dingry-shop
-  .dingry-custom-banner-dock--catalog
-  .dingry-catalog-custom-tab
-  .gold-text {
-  background: linear-gradient(135deg, #4a3810 0%, #6b5218 42%, #3d2e0c 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-typo-eyebrow,
-html[data-theme="light"] .dingry-shop .dingry-custom-banner .dingry-typo-body-alt {
-  color: rgb(255 255 255 / 0.72) !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-custom-banner [class*="border-white"] {
-  border-color: rgb(255 255 255 / 0.4) !important;
-}
-
 /* Barre catalogue = fond noir → wordmark blanc (tous thèmes). */
 .dingry-catalog-bar .dingry-catalog-logo {
   filter: brightness(0) invert(1);
@@ -3649,10 +3321,6 @@ html[data-theme="light"] .dingry-shop .dingry-custom-banner [class*="border-whit
 
 .dingry-editorial-logo {
   filter: brightness(0) invert(1);
-}
-
-html[data-theme="light"] .dingry-editorial-logo {
-  filter: brightness(0);
 }
 
 .dingry-logo-elastic {
@@ -3681,21 +3349,6 @@ html[data-theme="light"] .dingry-editorial-logo {
   72% {
     transform: scale(1.035) scaleX(1.16);
   }
-}
-
-html[data-theme="light"] .dingry-sale-overlay {
-  background-color: rgb(255 255 255 / 0.9) !important;
-}
-
-html[data-theme="light"] .dingry-shop nav,
-html[data-theme="light"] .dingry-shop nav [class*="text-white"] {
-  color: #fff !important;
-  border-color: rgb(255 255 255 / 0.08);
-}
-
-html[data-theme="light"] .dingry-shop nav [class*="bg-[#FF3D00]"],
-html[data-theme="light"] .dingry-shop nav [class*="bg-[#FF3D00]"] * {
-  color: #fff !important;
 }
 
 .dingry-nav-shell {
@@ -3729,26 +3382,6 @@ html[data-theme="light"] .dingry-shop nav [class*="bg-[#FF3D00]"] * {
   color: #fff !important;
 }
 
-html[data-theme="light"] .dingry-shop .dingry-nav-mobile-menu,
-html[data-theme="light"] .dingry-shop .dingry-nav-mobile-menu .dingry-typo-manifesto {
-  background-color: rgb(18 21 28 / 0.98) !important;
-  color: #fff !important;
-}
-
-html[data-theme="light"] .dingry-shop nav .dingry-nav-burger,
-html[data-theme="light"] .dingry-shop nav .dingry-nav-burger svg {
-  color: rgb(255 255 255 / 0.92) !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-catalog-bar--silver [role="tablist"] button[role="tab"] {
-  color: #141414 !important;
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-catalog-bar--silver [role="tablist"] button[role="tab"][aria-selected="true"] {
-  color: #0a0a0a !important;
-}
-
 .dingry-nav-tagline {
   display: none;
   flex-direction: column;
@@ -3760,7 +3393,7 @@ html[data-theme="light"] .dingry-shop .dingry-catalog-bar--silver [role="tablist
   text-align: left;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .dingry-nav-tagline {
     display: flex;
   }
@@ -3785,43 +3418,6 @@ html[data-theme="light"] .dingry-shop .dingry-catalog-bar--silver [role="tablist
   letter-spacing: 0.04em;
   text-align: left;
   color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-nav-tagline .dingry-typo-manifesto-en,
-html[data-theme="light"] .dingry-shop .dingry-nav-tagline .dingry-typo-manifesto,
-html[data-theme="light"] .dingry-shop .dingry-nav-tagline .dingry-typo-street {
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) {
-  background-color: #000 !important;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.16) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) [class*="text-white"] {
-  color: #fff !important;
-}
-
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) [class*="text-white/35"] {
-  color: rgb(255 255 255 / 0.45) !important;
-}
-
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) [class*="text-white/70"],
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) [class*="text-white/75"] {
-  color: rgb(255 255 255 / 0.78) !important;
-}
-
-html[data-theme="light"] .dingry-catalog-bar:not(.dingry-catalog-bar--silver) [class*="border-white"] {
-  border-color: rgb(255 255 255 / 0.16) !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-product-id-badge {
-  background-color: rgb(0 0 0 / 0.75) !important;
-  color: #fff !important;
 }
 
 @keyframes dingry-marquee {
@@ -3902,6 +3498,57 @@ html[data-theme="light"] .dingry-shop .dingry-product-id-badge {
 
 .dingry-footer-stage img {
   filter: brightness(0);
+}
+
+/** Vitrine — pied de page sombre (surcharge `.dingry-footer-stage` fond clair, ordre cascade). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic.dingry-below-hero-surface {
+  background: #050505 !important;
+  color: #fff;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-link,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-link {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-link:hover,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-legal-link:hover {
+  color: #fff;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow) {
+  color: rgb(201 162 39 / 0.95);
+  -webkit-text-fill-color: rgb(201 162 39 / 0.95);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-payment-band__eyebrow {
+  color: rgb(255 255 255 / 0.88);
+  -webkit-text-fill-color: rgb(255 255 255 / 0.88);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic img:not(.dingry-catalog-logo) {
+  filter: none;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__drop {
+  color: rgb(255 255 255 / 0.9);
+  -webkit-text-fill-color: rgb(255 255 255 / 0.9);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__sep {
+  color: rgb(201 162 39 / 0.9);
+  -webkit-text-fill-color: rgb(201 162 39 / 0.9);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-newsletter-headline__title {
+  color: rgb(201 162 39 / 0.95);
+  -webkit-text-fill-color: rgb(201 162 39 / 0.95);
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-typo-manifesto,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic [class*="text-[#161616]"] {
+  color: rgb(255 255 255 / 0.55) !important;
 }
 
 /** Checkout — panneau paiement clair (catalogue), titres display en Anton. */
@@ -4040,12 +3687,6 @@ html[data-theme="light"] .dingry-shop .dingry-product-id-badge {
   background-color: #fff !important;
   color: #161616;
   border-left-color: rgb(22 22 22 / 0.1) !important;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
-  background-color: #fff !important;
-  border-left-color: rgb(22 22 22 / 0.1) !important;
-  color: #161616;
 }
 
 .dingry-auth-drawer .text-white\/35 {
@@ -4533,13 +4174,6 @@ html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
 }
 
-html[data-theme="light"] .dingry-shop .dingry-heritage-teaser .dingry-sticky-editorial-title,
-html[data-theme="light"] .dingry-shop .dingry-heritage-teaser .dingry-typo-street,
-html[data-theme="light"] .dingry-shop .dingry-heritage-teaser .dingry-heritage-teaser-hook {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-
 .dingry-heritage-teaser .dingry-heritage-teaser-cta,
 .dingry-custom-banner-dock--catalog .dingry-heritage-teaser-cta {
   display: inline-flex;
@@ -4564,117 +4198,6 @@ html[data-theme="light"] .dingry-shop .dingry-heritage-teaser .dingry-heritage-t
 
 .dingry-heritage-magazine__hero {
   max-width: 52rem;
-}
-
-/* Page /heritage : fond noir même en thème clair (texte blanc éditorial). */
-html[data-theme="light"] .dingry-shop.dingry-heritage-route {
-  background: #050505 !important;
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-page {
-  background-color: #050505 !important;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route #heritage-top,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-heritage-editorial {
-  background-color: #050505 !important;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic {
-  background-color: #050505 !important;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic .dingry-typo-street,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic .dingry-footer-link,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic .dingry-footer-legal-link,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic .dingry-footer-chip,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic p,
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-footer-classic .dingry-footer-eyebrow {
-  color: rgb(255 255 255 / 0.72);
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white"] {
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/15"] {
-  color: rgb(255 255 255 / 0.32);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/20"] {
-  color: rgb(255 255 255 / 0.38);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/30"] {
-  color: rgb(255 255 255 / 0.48);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/35"] {
-  color: rgb(255 255 255 / 0.52);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/40"] {
-  color: rgb(255 255 255 / 0.58);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/45"] {
-  color: rgb(255 255 255 / 0.62);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/50"] {
-  color: rgb(255 255 255 / 0.66);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/55"] {
-  color: rgb(255 255 255 / 0.7);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/60"] {
-  color: rgb(255 255 255 / 0.74);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/65"] {
-  color: rgb(255 255 255 / 0.78);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/70"] {
-  color: rgb(255 255 255 / 0.8);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/72"] {
-  color: rgb(255 255 255 / 0.82);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/75"] {
-  color: rgb(255 255 255 / 0.84);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/78"] {
-  color: rgb(255 255 255 / 0.86);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/80"] {
-  color: rgb(255 255 255 / 0.9);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/88"] {
-  color: rgb(255 255 255 / 0.94);
-}
-html[data-theme="light"] .dingry-shop.dingry-heritage-route [class*="text-white/90"] {
-  color: rgb(255 255 255 / 0.92);
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route header[class*="bg-[#12151c]"] {
-  background-color: rgb(18 21 28 / 0.95) !important;
-  color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-sticky-editorial-title {
-  color: rgb(255 255 255 / 0.96);
-}
-
-html[data-theme="light"] .dingry-shop.dingry-heritage-route .dingry-heritage-magazine .dingry-heritage-prose {
-  color: rgb(255 255 255 / 0.78);
-}
-
-/* Lecteur Héritage : fond noir (indépendant du thème boutique). */
-html[data-theme="light"] .dingry-shop.dingry-heritage-reader-panel {
-  background: #0a0a0a !important;
-  color: rgb(255 255 255 / 0.92);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-classic .dingry-footer-eyebrow {
-  color: rgb(22 22 22 / 0.55);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-classic .dingry-typo-street {
-  color: #0a0a0a;
 }
 
 /** Pied de page · rail légal (liserés dorés = dingry-gold-rule sur la rangée). */
@@ -4731,15 +4254,6 @@ html[data-theme="light"] .dingry-shop .dingry-footer-classic .dingry-typo-street
   opacity: 1;
 }
 
-html[data-theme="light"] .dingry-shop .dingry-footer-legal-link {
-  color: rgb(14 17 24 / 0.72);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-legal-link:hover,
-html[data-theme="light"] .dingry-shop .dingry-footer-legal-link:focus-visible {
-  color: #161616;
-}
-
 .dingry-footer-marquee-logo {
   width: min(90vw, 36rem);
   height: auto;
@@ -4748,11 +4262,6 @@ html[data-theme="light"] .dingry-shop .dingry-footer-legal-link:focus-visible {
   filter: brightness(0) invert(1);
   transform: scale(1.06);
   user-select: none;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-marquee-logo {
-  filter: brightness(0);
-  opacity: 1;
 }
 
 .dingry-infinite-cards-backdrop {
@@ -4779,17 +4288,6 @@ html[data-theme="light"] .dingry-shop .dingry-footer-marquee-logo {
 
 .dingry-infinite-cards .dingry-footer-block__shine {
   opacity: 0.35;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-infinite-cards .dingry-footer-block {
-  background:
-    linear-gradient(155deg, rgb(255 61 0 / 0.05) 0%, transparent 50%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.52) 0%, rgb(244 244 242 / 0.55) 100%);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-stage {
-  background: #fff;
-  color: #161616;
 }
 
 .dingry-infinite-cards {
@@ -5043,54 +4541,6 @@ html[data-theme="light"] .dingry-shop .dingry-footer-stage {
     linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 18px 18px;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-block {
-  border-color: rgb(255 61 0 / 0.25);
-  color: rgb(14 17 24);
-  background:
-    linear-gradient(155deg, rgb(255 61 0 / 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.92) 0%, rgb(244 244 242 / 0.95) 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 16px 40px rgb(0 0 0 / 0.08);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-eyebrow {
-  color: rgb(22 22 22 / 0.55);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-link {
-  color: rgb(22 22 22 / 0.82);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-chip {
-  border-color: rgb(0 82 204 / 0.55);
-  background: rgb(255 61 0 / 0.14);
-  color: rgb(14 17 24 / 0.92);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.85),
-    0 0 0 1px rgb(255 61 0 / 0.12);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-chip:hover {
-  border-color: rgb(0 82 204 / 0.85);
-  background: rgb(255 61 0 / 0.22);
-  color: rgb(8 10 16);
-  box-shadow: 0 0 18px rgb(255 61 0 / 0.25);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-chip--ghost {
-  border-color: rgb(14 17 24 / 0.22);
-  background: rgb(14 17 24 / 0.06);
-  color: rgb(14 17 24 / 0.78);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-footer-chip--ghost:hover {
-  border-color: rgb(14 17 24 / 0.35);
-  background: rgb(14 17 24 / 0.1);
-  color: rgb(14 17 24);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,10 +14,12 @@ describe("swatchHexForColorLabel", () => {
     expect(swatchHexForColorLabel("GRIS CHINÉ").toLowerCase()).toBe("#a1a1aa");
   });
 
-  it("contour neutre par défaut (doré = classe sélection PDP)", () => {
+  it("contour doré sur toutes les pastilles PDP", () => {
     const noir = colorSwatchPdpStyle("BLACK");
     const blanc = colorSwatchPdpStyle("WHITE");
-    expect(String(noir.border)).toContain("243 239 232");
-    expect(String(blanc.border)).toContain("120 113 108");
+    const bleu = colorSwatchPdpStyle("KING BLUE / PINK");
+    expect(String(noir.border)).toContain("191 149 63");
+    expect(String(blanc.border)).toContain("191 149 63");
+    expect(String(bleu.border)).toContain("191 149 63");
   });
 });

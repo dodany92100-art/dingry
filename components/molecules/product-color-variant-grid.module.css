@@ -96,7 +96,9 @@
 
 .cardPdp:hover:not(:disabled) .swatchPdp:not(.swatchPdpSelected) {
   transform: scale(1.05);
-  box-shadow: 0 0 0 1px rgb(243 239 232 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(252 246 186 / 0.78),
+    0 0 0 2px rgb(191 149 63 / 0.48);
 }
 
 .cardPdp:hover:not(:disabled) .swatchPdpSelected {
@@ -111,7 +113,7 @@
   height: 1.9rem;
   flex-shrink: 0;
   border-radius: 9999px;
-  box-shadow: 0 0 0 1px rgb(243 239 232 / 0.32);
+  box-shadow: 0 0 0 1px rgb(191 149 63 / 0.68);
   transition:
     transform 150ms ease,
     box-shadow 150ms ease,

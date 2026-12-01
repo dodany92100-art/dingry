@@ -5,6 +5,9 @@ import { DINGRY_EDITORIAL_IMAGE_URL, DINGRY_TEASING_HERO_SRC } from "@/lib/dingr
 export const EDITORIAL_BANNER_ASSETS = {
   dingry: "/dingry/editorial/dingry-attitude.jpg",
   rockTheStreet: "/dingry/editorial/rock-the-street-triptych.jpg",
+  rockTheStreetModelLeft: "/dingry/editorial/rock-the-street-model-left.jpg",
+  rockTheStreetModelRight: "/dingry/editorial/rock-the-street-model-right.jpg",
+  rockTheStreetSymbol: "/dingry/editorial/rock-the-street-symbol-cutout.png",
   fyma: "/dingry/editorial/fyma-mon-amour.jpg",
 } as const;
 
@@ -19,8 +22,11 @@ export type EditorialHeritageBannerDefinition = {
   backgroundFallback: string;
   /** `contain` pour visuels déjà sur fond noir (ex. symbole RTS). */
   mediaFit?: "cover" | "contain";
-  /** `leftPane` : photo à gauche · `rightPane` : photo à droite (FYMA). */
-  mediaLayout?: "full" | "leftPane" | "rightPane";
+  /** `leftPane` : photo à gauche · `rightPane` : photo à droite (FYMA) · `triptych` : 2 photos + colonne centrale. */
+  mediaLayout?: "full" | "leftPane" | "rightPane" | "triptych";
+  sideSrcLeft?: string;
+  sideSrcRight?: string;
+  centerSymbolSrc?: string;
   /** Surtitre encadré de filets dorés dans l’en-tête carte (à droite du logo). */
   headerLeadRail?: boolean;
   /** Wordmark superposé (DINGRY). */
@@ -31,6 +37,8 @@ export type EditorialHeritageBannerDefinition = {
   leadOnRightColumn?: boolean;
   /** Titre visible en tête du bloc droit (si `hideLeftTitle`). */
   titleOnRightColumn?: boolean;
+  /** Photo pleine carte visible entière (`contain`), texte en surimpression — ex. FYMA. */
+  photoFullBleed?: boolean;
 };
 
 export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinition[] = [
@@ -48,9 +56,13 @@ export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinit
     id: "rockTheStreet",
     i18nKey: "rockTheStreet",
     brand: "ROCK THE STREET",
-    backgroundSrc: EDITORIAL_BANNER_ASSETS.rockTheStreet,
-    backgroundFallback: EDITORIAL_BANNER_ASSETS.rockTheStreet,
-    mediaFit: "contain",
+    backgroundSrc: EDITORIAL_BANNER_ASSETS.rockTheStreetModelLeft,
+    backgroundFallback: EDITORIAL_BANNER_ASSETS.rockTheStreetModelLeft,
+    mediaLayout: "triptych",
+    sideSrcLeft: EDITORIAL_BANNER_ASSETS.rockTheStreetModelLeft,
+    sideSrcRight: EDITORIAL_BANNER_ASSETS.rockTheStreetModelRight,
+    centerSymbolSrc: EDITORIAL_BANNER_ASSETS.rockTheStreetSymbol,
+    headerLeadRail: true,
   },
   {
     id: "fyma",
@@ -59,6 +71,7 @@ export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinit
     backgroundSrc: EDITORIAL_BANNER_ASSETS.fyma,
     backgroundFallback: DINGRY_TEASING_HERO_SRC,
     mediaLayout: "rightPane",
+    photoFullBleed: true,
     hideLeftTitle: true,
     headerLeadRail: true,
   },

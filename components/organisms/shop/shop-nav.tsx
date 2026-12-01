@@ -771,7 +771,7 @@ export function ShopNav({
             >
               <DingryLogo animate={false} interactive />
             </a>
-            <div className="dingry-nav-tagline hidden lg:block" aria-hidden="true">
+            <div className="dingry-nav-tagline max-md:hidden">
               <span className="dingry-typo-manifesto">{t("brand.manifesto")}</span>
             </div>
           </div>

@@ -8,12 +8,18 @@ export type ShopHeroSlide = {
   imageClassName: string;
   /** Photo plein écran sous un symbole / logo (slide 2 marque). */
   ambientSrc?: string;
+  /** Symbole X plein écran sur fond noir profond (pas de photo). */
+  symbolHero?: boolean;
   defaultFraming: ShopHeroSlideFraming;
 };
 
+/** Symbole X ROCK THE STREET — hero plein écran. */
+export const SHOP_HERO_ROCK_THE_STREET_SYMBOL_SRC =
+  "/dingry/editorial/rock-the-street-symbol-cutout.png";
+
 export const DEFAULT_SHOP_HERO_FRAMING_DEFAULTS: ShopHeroFramingMap = {
   collection: { focalX: 50, focalY: 38, scale: 1 },
-  "lookbook-hero": { focalX: 50, focalY: 38, scale: 1 },
+  "lookbook-hero": { focalX: 50, focalY: 50, scale: 1 },
   "atelier-marseille": { focalX: 50, focalY: 40, scale: 1 },
   "dingry-attitude": { focalX: 50, focalY: 42, scale: 1 },
 };
@@ -29,10 +35,10 @@ export const SHOP_HERO_SLIDES: readonly ShopHeroSlide[] = [
   },
   {
     id: "lookbook-hero",
-    src: EDITORIAL_BANNER_ASSETS.rockTheStreet,
-    ambientSrc: EDITORIAL_BANNER_ASSETS.dingry,
-    alt: "ROCK THE STREET",
-    imageClassName: "object-contain object-center",
+    src: SHOP_HERO_ROCK_THE_STREET_SYMBOL_SRC,
+    alt: "ROCK THE STREET — symbole X",
+    imageClassName: "",
+    symbolHero: true,
     defaultFraming: DEFAULT_SHOP_HERO_FRAMING_DEFAULTS["lookbook-hero"]!,
   },
   {
