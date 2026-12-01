@@ -90,18 +90,12 @@ export function colorSwatchChipStyle(...candidates: string[]): CSSProperties {
   };
 }
 
-/** Pastilles rondes PDP : filet or fin uniquement sur le noir. */
+/** Pastilles rondes PDP : fond teinte + contour plein (ring CSS sur `.swatchPdp`). */
 export function colorSwatchPdpStyle(label: string): CSSProperties {
   const hex = swatchHexForColorLabel(label);
   const light = isLightSwatch(label, hex);
-  const black = isBlackSwatchLabel(label, hex);
   return {
     backgroundColor: hex,
-    border: black
-      ? "1px solid transparent"
-      : light
-        ? "1px solid rgb(120 113 108 / 0.38)"
-        : "1px solid transparent",
-    boxShadow: light ? "inset 0 0 0 1px rgb(120 113 108 / 0.25)" : "none",
+    border: light ? "1px solid rgb(120 113 108 / 0.38)" : "1px solid rgb(243 239 232 / 0.22)",
   };
 }

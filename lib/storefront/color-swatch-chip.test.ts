@@ -14,14 +14,10 @@ describe("swatchHexForColorLabel", () => {
     expect(swatchHexForColorLabel("GRIS CHINÉ").toLowerCase()).toBe("#a1a1aa");
   });
 
-  it("filet or fin uniquement sur BLACK (pas bleu ni chocolat)", () => {
+  it("contour neutre par défaut (doré = classe sélection PDP)", () => {
     const noir = colorSwatchPdpStyle("BLACK");
-    const bleu = colorSwatchPdpStyle("KING BLUE / PINK");
-    const choco = colorSwatchPdpStyle("CHOCOLAT");
-    const vert = colorSwatchPdpStyle("VERT");
-    expect(String(noir.border)).toBe("1px solid transparent");
-    expect(String(bleu.border)).toBe("1px solid transparent");
-    expect(String(choco.border)).toBe("1px solid transparent");
-    expect(String(vert.border)).toBe("1px solid transparent");
+    const blanc = colorSwatchPdpStyle("WHITE");
+    expect(String(noir.border)).toContain("243 239 232");
+    expect(String(blanc.border)).toContain("120 113 108");
   });
 });

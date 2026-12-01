@@ -4,7 +4,7 @@ import { DINGRY_EDITORIAL_IMAGE_URL, DINGRY_TEASING_HERO_SRC } from "@/lib/dingr
 /** Visuels bandeaux vitrine (v1 local → R2 homonymes plus tard). */
 export const EDITORIAL_BANNER_ASSETS = {
   dingry: "/dingry/editorial/dingry-attitude.jpg",
-  rockTheStreet: "/dingry/editorial/rock-the-street-symbol.jpg",
+  rockTheStreet: "/dingry/editorial/rock-the-street-triptych.jpg",
   fyma: "/dingry/editorial/fyma-mon-amour.jpg",
 } as const;
 
@@ -19,8 +19,10 @@ export type EditorialHeritageBannerDefinition = {
   backgroundFallback: string;
   /** `contain` pour visuels déjà sur fond noir (ex. symbole RTS). */
   mediaFit?: "cover" | "contain";
-  /** Photo dans le panneau gauche — texte éditorial à droite sur noir. */
-  mediaLayout?: "full" | "leftPane";
+  /** `leftPane` : photo à gauche · `rightPane` : photo à droite (FYMA). */
+  mediaLayout?: "full" | "leftPane" | "rightPane";
+  /** Surtitre encadré de filets dorés dans l’en-tête carte (à droite du logo). */
+  headerLeadRail?: boolean;
   /** Wordmark superposé (DINGRY). */
   logoSrc?: string;
   /** Titre déjà dans le visuel — colonne gauche sans h2 visible. */
@@ -47,7 +49,7 @@ export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinit
     i18nKey: "rockTheStreet",
     brand: "ROCK THE STREET",
     backgroundSrc: EDITORIAL_BANNER_ASSETS.rockTheStreet,
-    backgroundFallback: DINGRY_EDITORIAL_IMAGE_URL,
+    backgroundFallback: EDITORIAL_BANNER_ASSETS.rockTheStreet,
     mediaFit: "contain",
   },
   {
@@ -56,9 +58,8 @@ export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinit
     brand: "FYMA",
     backgroundSrc: EDITORIAL_BANNER_ASSETS.fyma,
     backgroundFallback: DINGRY_TEASING_HERO_SRC,
-    mediaLayout: "leftPane",
+    mediaLayout: "rightPane",
     hideLeftTitle: true,
-    leadOnRightColumn: true,
-    titleOnRightColumn: true,
+    headerLeadRail: true,
   },
 ] as const;

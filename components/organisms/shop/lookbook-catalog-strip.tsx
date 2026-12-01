@@ -12,6 +12,7 @@ import {
 } from "@/lib/lookbook-moodboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { LookbookLightbox } from "@/components/organisms/shop/lookbook-lightbox";
+import { CATALOG_BRAND_BAND_LOGO_ASSETS } from "@/lib/catalog-brand-logos";
 import styles from "./lookbook-catalog-strip.module.css";
 
 export type LookbookSlide = {
@@ -112,7 +113,13 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
     >
       <div className={styles.shell}>
         <header className={styles.header}>
-          <p className={styles.brandMark}>{t("lookbookTeaser.brandLine")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
+          <img
+            src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
+            alt={t("lookbookTeaser.brandLine")}
+            className={styles.brandMarkLogo}
+            decoding="async"
+          />
           <div className={styles.editorialRule} aria-hidden />
           <h2 className={styles.subtitleHeading}>
             <span>{t("lookbookTeaser.titleLine1")}</span>

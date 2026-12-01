@@ -11,8 +11,9 @@ import {
   CATALOG_SECTION_SURFACE_CLASS,
   CATALOG_VITRINE_SHELL_CLASS,
 } from "./catalog-layout";
+import { CatalogBrandLogoBand } from "@/components/molecules/shop/catalog-brand-logo-band";
 import type { CatalogBrandFilter } from "@/lib/catalog-brand";
-import { CatalogBrandBar } from "./catalog-brand-bar";
+import type { Brand } from "@/lib/admin/types";
 import { CatalogFilterBar, type CatalogTabValue } from "./catalog-filter-bar";
 import { CatalogGrid } from "./catalog-grid";
 import { CatalogProductCell } from "./catalog-product-cell";
@@ -24,8 +25,9 @@ import type { AtelierModelPickerGroupId } from "@/lib/atelier-custom-config";
 type CatalogSectionProps = {
   tabValue: CatalogTabValue;
   onTabChange: (tab: string) => void;
-  brandValue: CatalogBrandFilter;
-  onBrandChange: (brand: CatalogBrandFilter) => void;
+  catalogBrand: CatalogBrandFilter;
+  onCatalogBrandSelect: (brand: Brand) => void;
+  onCatalogBrandClear: () => void;
   catalogState: CatalogState;
   onRetry: () => void;
   filterKey: string;
@@ -44,8 +46,9 @@ type CatalogSectionProps = {
 function CatalogSectionInner({
   tabValue,
   onTabChange,
-  brandValue,
-  onBrandChange,
+  catalogBrand,
+  onCatalogBrandSelect,
+  onCatalogBrandClear,
   atelierEnabled,
   onOpenAtelierFromCategory,
   dingryMadaProducts,
@@ -57,7 +60,12 @@ function CatalogSectionInner({
     <section id="catalogue" className={`${CATALOG_SECTION_SURFACE_CLASS} ${CATALOG_SCROLL_OFFSET_CLASS}`}>
       <div className={CATALOG_VITRINE_SHELL_CLASS}>
         <CatalogFilterBar value={tabValue} onChange={onTabChange} products={grid.products} />
-        <CatalogBrandBar value={brandValue} onChange={onBrandChange} />
+
+        <CatalogBrandLogoBand
+          activeBrand={catalogBrand}
+          onBrandSelect={onCatalogBrandSelect}
+          onBrandClear={onCatalogBrandClear}
+        />
 
         {grid.catalogState === "error" ? (
           <div

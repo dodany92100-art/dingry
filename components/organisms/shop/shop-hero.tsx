@@ -237,6 +237,20 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
               className={`${styles.slide} ${isActive ? styles.slideActive : ""}`}
               aria-hidden={!isActive}
             >
+              {slide.ambientSrc ? (
+                <>
+                  <Image
+                    src={slide.ambientSrc}
+                    alt=""
+                    aria-hidden
+                    fill
+                    sizes="100vw"
+                    className={`${styles.ambientMedia} object-cover`}
+                    style={imageStyle}
+                  />
+                  <div className={styles.ambientScrim} aria-hidden />
+                </>
+              ) : null}
               <Image
                 src={slide.src}
                 alt={slide.alt}
@@ -245,7 +259,7 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                 fill
                 sizes="100vw"
                 decoding={index === 0 ? "sync" : "async"}
-                className={slide.imageClassName}
+                className={`${slide.ambientSrc ? styles.foregroundMedia : ""} ${slide.imageClassName}`}
                 style={imageStyle}
               />
               {adminAdjust && framingEditorOpen && isActive ? (

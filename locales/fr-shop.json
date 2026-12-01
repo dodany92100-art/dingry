@@ -64,7 +64,7 @@
     "streetLine": "ROCKTHESTREET",
     "navShop": "Boutique",
     "navLegal": "Légal",
-    "navCollection": "Collection",
+    "navCollection": "Collections",
     "navContact": "Contact",
     "navHeritage": "Notre histoire",
     "navAtelier": "Atelier custom",
@@ -83,7 +83,7 @@
     "copyrightRights": "Tous droits réservés",
     "legalModalEyebrow": "Légal",
     "legalLinks": {
-      "cgv": "CGV",
+      "cgv": "Conditions Générales de Vente",
       "mentions": "Mentions légales",
       "privacy": "Politique de confidentialité",
       "shipping": "Politique de livraison",
@@ -186,8 +186,8 @@
       "sectionEyebrow": "FYMA",
       "title": "FUCK YOU MON AMOUR",
       "lead": "L'ÉLÉGANCE DE L'INSOLENCE",
-      "kickerRight": "PARIS",
-      "bodyRight": "\"Fuck you\", ce n'est pas renier l'amour. C'est lui parler franchement. C'est refuser de mentir sur ce qu'il est. Ce slogan s'adresse à ceux qui aiment sans filtre. À ceux qui ont aimé trop fort. À ceux qui savent que l'amour n'est pas fragile — il est brutal, profond, vivant."
+      "bodyRight": "\"Fuck you\", ce n'est pas renier l'amour.\nC'est lui parler franchement.\nC'est refuser de mentir sur ce qu'il est.\nCe slogan s'adresse à ceux qui aiment sans filtre.\nÀ ceux qui ont aimé trop fort.\nÀ ceux qui savent que l'amour n'est pas fragile — il est brutal, profond, vivant.",
+      "bodySignOff": "Fuck You Mon Amour"
     }
   }
 }

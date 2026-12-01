@@ -103,6 +103,13 @@ function applyHostSplitIsolation(request: NextRequest, pathname: string): NextRe
   if (isCrmHost(hostname)) {
     const shopRedirect = crmShopPathRedirectToWww(request, pathname);
     if (shopRedirect) return shopRedirect;
+    if (pathname === "/") {
+      const target = new URL(`/admin${request.nextUrl.search}`, request.url);
+      const response = NextResponse.redirect(target, 308);
+      response.headers.set("Cache-Control", "no-store");
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return response;
+    }
     if (!isCrmPermittedPath(pathname)) return hostIsolationDenied(pathname);
     return null;
   }

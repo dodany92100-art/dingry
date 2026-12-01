@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { Pencil } from "lucide-react";
 import type { Brand } from "@/lib/admin/types";
 import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import { EDITORIAL_HERITAGE_HEAD_LOGOS } from "@/lib/catalog-brand-logos";
 import { EDITORIAL_HERITAGE_BANNERS, type EditorialHeritageBannerDefinition } from "@/lib/editorial-sections";
+import { cn } from "@/lib/utils";
 import {
   DEFAULT_EDITORIAL_BANNER_FOCUS,
   clampEditorialBannerFocus,
@@ -49,16 +51,23 @@ function HeritageBannerCard({
   const framingActive = adminAdjust && focusEditorOpen;
   const title = t(`${prefix}.title`);
   const titleLines = title.includes("\n") ? title.split("\n") : [title];
+  const headLogo = EDITORIAL_HERITAGE_HEAD_LOGOS[def.i18nKey];
   const isLeftPane = def.mediaLayout === "leftPane";
+  const isRightPane = def.mediaLayout === "rightPane";
   const veilClass = isLeftPane
     ? styles.previewVeilLeftPane
-    : def.i18nKey === "rockTheStreet"
-      ? styles.previewVeilRts
-      : styles.previewVeil;
+    : isRightPane
+      ? styles.previewVeilRightPane
+      : def.i18nKey === "rockTheStreet"
+        ? styles.previewVeilRts
+        : styles.previewVeil;
+  const isRtsTriptych = def.i18nKey === "rockTheStreet";
   const mediaClass = [
     styles.previewMedia,
-    def.mediaFit === "contain" ? styles.previewMediaContain : undefined,
+    isRtsTriptych ? styles.previewMediaRtsTriptych : undefined,
+    !isRtsTriptych && def.mediaFit === "contain" ? styles.previewMediaContain : undefined,
     isLeftPane ? styles.previewMediaLeftPane : undefined,
+    isRightPane ? styles.previewMediaRightPane : undefined,
   ]
     .filter(Boolean)
     .join(" ");
@@ -197,14 +206,32 @@ function HeritageBannerCard({
 
   return (
     <div>
-      <div className={styles.bannerHead}>
-        <p className="dingry-section-eyebrow m-0">{t(`editorialBanners.${def.i18nKey}.sectionEyebrow`)}</p>
+      <div
+        className={cn(
+          styles.bannerHead,
+          def.headerLeadRail ? styles.bannerHeadWithRail : undefined,
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- wordmarks marque validés */}
+        <img
+          src={headLogo.src}
+          alt={headLogo.label}
+          className={cn(styles.bannerBrandLogo, headLogo.headClassName)}
+          decoding="async"
+        />
+        {def.headerLeadRail ? (
+          <div className={styles.bannerHeadRail}>
+            <span className={styles.bannerHeadRule} aria-hidden />
+            <p className={`${styles.bannerHeadLead} gold-text`}>{t(`${prefix}.lead`)}</p>
+            <span className={styles.bannerHeadRule} aria-hidden />
+          </div>
+        ) : null}
         {adminAdjust ? (
           <button
             type="button"
             className={ADMIN_STOREFRONT_PENCIL_BTN_CLASS}
             aria-label={t("editorialBanners.adminFrameAria", {
-              brand: t(`editorialBanners.${def.i18nKey}.sectionEyebrow`),
+              brand: headLogo.label,
             })}
             aria-pressed={focusEditorOpen}
             onClick={() => setFocusEditorOpen((open) => !open)}
@@ -228,7 +255,13 @@ function HeritageBannerCard({
       ) : null}
 
       <article
-        className={`${styles.previewCard ?? ""} ${framingActive ? styles.previewCardFraming ?? "" : ""}`}
+        className={[
+          styles.previewCard ?? "",
+          isRtsTriptych ? styles.previewCardRts ?? "" : "",
+          framingActive ? styles.previewCardFraming ?? "" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         aria-labelledby={`${def.id}-banner-title`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- URLs locales / R2 */}
@@ -263,7 +296,7 @@ function HeritageBannerCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={def.logoSrc} alt="" className={styles.logoOverlay ?? ""} decoding="async" aria-hidden />
         ) : null}
-        {def.leadOnRightColumn && def.hideLeftTitle && !def.titleOnRightColumn ? (
+        {def.hideLeftTitle || isRightPane ? (
           <h2 id={`${def.id}-banner-title`} className={styles.srOnly}>
             {title}
           </h2>
@@ -271,14 +304,31 @@ function HeritageBannerCard({
         <div
           className={[
             styles.previewGrid,
-            def.leadOnRightColumn ? styles.previewGridSingleRight : undefined,
+            isRtsTriptych ? styles.previewGridRts ?? "" : "",
+            isRightPane ? styles.previewGridRightPane : undefined,
+            def.leadOnRightColumn && !isRightPane ? styles.previewGridSingleRight : undefined,
             framingActive ? styles.previewGridFraming : undefined,
           ]
             .filter(Boolean)
             .join(" ")}
         >
-          {!def.leadOnRightColumn ? (
-            <div className={styles.previewCol}>
+          {isRightPane ? (
+            <div className={[styles.previewCol, styles.previewColFymaText].join(" ")}>
+              <p className={styles.previewManifest}>{t(`${prefix}.bodyRight`)}</p>
+              <p className={styles.previewSignOff}>{t(`${prefix}.bodySignOff`)}</p>
+              <div className={styles.ctaRow}>
+                <button
+                  type="button"
+                  className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                  onClick={onCta}
+                >
+                  <span className="gold-text">{t("editorialBanners.discoverCta")}</span>
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {!def.leadOnRightColumn && !isRightPane ? (
+            <div className={[styles.previewCol, isRtsTriptych ? styles.previewColRts ?? "" : ""].filter(Boolean).join(" ")}>
               <h2 id={`${def.id}-banner-title`} className={styles.previewTitle}>
                 {titleLines[0]}
                 {titleLines.length > 1 ? (
@@ -295,7 +345,14 @@ function HeritageBannerCard({
             </div>
           ) : null}
 
-          <div className={styles.previewCol}>
+          {isRightPane ? <div className={styles.previewColMediaPad} aria-hidden /> : null}
+
+          {!isRightPane ? (
+          <div
+            className={[styles.previewCol, isRtsTriptych ? styles.previewColRts ?? "" : ""]
+              .filter(Boolean)
+              .join(" ")}
+          >
             {def.leadOnRightColumn && def.titleOnRightColumn ? (
               <h2 id={`${def.id}-banner-title`} className={styles.previewTitle}>
                 {titleLines[0]}
@@ -307,15 +364,22 @@ function HeritageBannerCard({
                 ) : null}
               </h2>
             ) : null}
-            {def.leadOnRightColumn ? <p className={styles.previewLead}>{t(`${prefix}.lead`)}</p> : null}
-            <p className={styles.previewKicker}>{t(`${prefix}.kickerRight`)}</p>
+            {def.leadOnRightColumn ? (
+              <p className={styles.previewLead}>{t(`${prefix}.lead`)}</p>
+            ) : null}
+            <p className={`${styles.previewKicker} gold-text`}>{t(`${prefix}.kickerRight`)}</p>
             <p className={styles.previewHook}>{t(`${prefix}.bodyRight`)}</p>
             <div className={styles.ctaRow}>
-              <button type="button" className={`${styles.ctaBtn ?? ""} dingry-interactive-luxe`} onClick={onCta}>
+              <button
+                type="button"
+                className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                onClick={onCta}
+              >
                 <span className="gold-text">{t("editorialBanners.discoverCta")}</span>
               </button>
             </div>
           </div>
+          ) : null}
         </div>
       </article>
     </div>
@@ -335,7 +399,12 @@ export function BrandHeritageBanners({ onDiscoverBrand, adminAdjust = false }: B
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
       <div className={styles.stack}>
         {EDITORIAL_HERITAGE_BANNERS.map((def) => (
-          <HeritageBannerCard key={def.id} def={def} onDiscoverBrand={onDiscoverBrand} adminAdjust={adminAdjust} />
+          <HeritageBannerCard
+            key={def.id}
+            def={def}
+            onDiscoverBrand={onDiscoverBrand}
+            adminAdjust={adminAdjust}
+          />
         ))}
       </div>
       </div>

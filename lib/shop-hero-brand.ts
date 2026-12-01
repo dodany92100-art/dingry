@@ -1,6 +1,6 @@
 import type { Brand } from "@/lib/admin/types";
 
-/** Bandeau d’accueil : slide 0 · 1 · 2 alignés sur les trois marques boutique. */
+/** Bandeau d’accueil : slides 0–2 alignés sur les trois marques boutique (4e slide vitrine). */
 export const SHOP_HERO_SLIDE_INDEX_BY_BRAND: Record<Brand, number> = {
   DINGRY: 0,
   "ROCK THE STREET": 1,

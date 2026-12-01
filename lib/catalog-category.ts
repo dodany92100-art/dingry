@@ -12,6 +12,29 @@ export const CATALOG_CATEGORIES = [
 
 export type CatalogCategory = (typeof CATALOG_CATEGORIES)[number];
 
+/** Slugs CRM — inchangés en base ; regroupés sous l’onglet vitrine T-shirts. */
+export const CATALOG_CROP_TOP_SLUG = "crop-top" satisfies CatalogCategory;
+export const CATALOG_JERSEY_SLUG = "jersey" satisfies CatalogCategory;
+
+const CATALOG_VITRINE_HIDDEN_SLUGS = new Set<CatalogCategory>([
+  CATALOG_CROP_TOP_SLUG,
+  CATALOG_JERSEY_SLUG,
+]);
+
+export const CATALOG_VITRINE_CATEGORY_SLUGS = CATALOG_CATEGORIES.filter(
+  (slug) => !CATALOG_VITRINE_HIDDEN_SLUGS.has(slug),
+) as readonly CatalogCategory[];
+
+export const CATALOG_TEE_FAMILY_SLUGS = [
+  "t-shirts",
+  CATALOG_CROP_TOP_SLUG,
+  CATALOG_JERSEY_SLUG,
+] as const satisfies readonly CatalogCategory[];
+
+export function isTeeFamilyCatalogSlug(slug: CatalogCategory): boolean {
+  return (CATALOG_TEE_FAMILY_SLUGS as readonly string[]).includes(slug);
+}
+
 /** Onglet tête de barre : toutes marques, toutes catégories. */
 export const CATALOG_FILTER_ALL_BRANDS = "all-brands" as const;
 
@@ -34,6 +57,7 @@ const ALIASES: Record<string, CatalogCategory> = {
   jerseys: "jersey",
   "crop tops": "crop-top",
   "crop top": "crop-top",
+  "crop-tops": "crop-top",
   croptop: "crop-top",
   crop: "crop-top",
   pants: "pants",
@@ -103,8 +127,12 @@ export function parseCatalogFilter(value: string | null | undefined): CatalogFil
 
 export const CATALOG_FILTERS: readonly CatalogFilter[] = ["all", ...CATALOG_CATEGORIES];
 
-/** Barre catalogue vitrine : univers multi-marques puis collection / familles. */
-export const CATALOG_BAR_TABS = [CATALOG_FILTER_ALL_BRANDS, ...CATALOG_FILTERS] as const;
+/** Barre catalogue vitrine : univers multi-marques puis collection / familles (sans crop / jersey séparés). */
+export const CATALOG_BAR_TABS = [
+  CATALOG_FILTER_ALL_BRANDS,
+  "all",
+  ...CATALOG_VITRINE_CATEGORY_SLUGS,
+] as const;
 
 /** Onglet menu n°10 — ouvre le configurateur (pas un filtre produit). */
 export const CATALOG_MENU_TAB_CUSTOM = "custom" as const;
@@ -131,10 +159,43 @@ export const CATALOG_FILTER_LABEL: Record<CatalogFilter, string> = {
   caps: "Caps",
 };
 
+/** Filtre vitrine : T-shirts inclut tees, crop tops et jerseys (donnée CRM inchangée). */
+export function catalogProductMatchesFilter(
+  productCategory: string,
+  selected: Exclude<CatalogFilter, "all" | typeof CATALOG_FILTER_ALL_BRANDS>,
+): boolean {
+  const slug = normalizeCatalogCategory(productCategory);
+  if (!slug) return false;
+  if (selected === "t-shirts") {
+    return isTeeFamilyCatalogSlug(slug);
+  }
+  return slug === selected;
+}
+
 export function filterByCategory<T extends { category: string }>(
   products: readonly T[],
   selected: CatalogFilter,
 ): T[] {
   if (selected === "all" || selected === CATALOG_FILTER_ALL_BRANDS) return [...products];
-  return products.filter((product) => normalizeCatalogCategory(product.category) === selected);
+  return products.filter((product) =>
+    catalogProductMatchesFilter(product.category, selected),
+  );
+}
+
+/** `?category=` boutique : crop / jersey → onglet T-shirts (compat liens). */
+export function parseStorefrontCatalogFilter(value: string | null | undefined): CatalogFilter {
+  const parsed = parseCatalogFilter(value);
+  if (parsed === CATALOG_CROP_TOP_SLUG || parsed === CATALOG_JERSEY_SLUG) return "t-shirts";
+  return parsed;
+}
+
+export function isLegacyGroupedTeeCategoryQuery(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const parsed = parseCatalogFilter(value);
+  return parsed === CATALOG_CROP_TOP_SLUG || parsed === CATALOG_JERSEY_SLUG;
+}
+
+/** @deprecated alias */
+export function isLegacyCropTopCategoryQuery(value: string | null | undefined): boolean {
+  return isLegacyGroupedTeeCategoryQuery(value);
 }

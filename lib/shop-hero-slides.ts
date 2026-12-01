@@ -6,6 +6,8 @@ export type ShopHeroSlide = {
   src: string;
   alt: string;
   imageClassName: string;
+  /** Photo plein écran sous un symbole / logo (slide 2 marque). */
+  ambientSrc?: string;
   defaultFraming: ShopHeroSlideFraming;
 };
 
@@ -13,6 +15,7 @@ export const DEFAULT_SHOP_HERO_FRAMING_DEFAULTS: ShopHeroFramingMap = {
   collection: { focalX: 50, focalY: 38, scale: 1 },
   "lookbook-hero": { focalX: 50, focalY: 38, scale: 1 },
   "atelier-marseille": { focalX: 50, focalY: 40, scale: 1 },
+  "dingry-attitude": { focalX: 50, focalY: 42, scale: 1 },
 };
 
 /** Bandeau d’accueil · même ratio plein écran que le hero historique. */
@@ -27,15 +30,23 @@ export const SHOP_HERO_SLIDES: readonly ShopHeroSlide[] = [
   {
     id: "lookbook-hero",
     src: EDITORIAL_BANNER_ASSETS.rockTheStreet,
+    ambientSrc: EDITORIAL_BANNER_ASSETS.dingry,
     alt: "ROCK THE STREET",
-    imageClassName: "object-cover",
+    imageClassName: "object-contain object-center",
     defaultFraming: DEFAULT_SHOP_HERO_FRAMING_DEFAULTS["lookbook-hero"]!,
   },
   {
     id: "atelier-marseille",
-    src: "/dingry/editorial/fyma-mon-amour.jpg",
+    src: EDITORIAL_BANNER_ASSETS.fyma,
     alt: "Hero FYMA",
     imageClassName: "object-cover md:object-cover",
     defaultFraming: DEFAULT_SHOP_HERO_FRAMING_DEFAULTS["atelier-marseille"]!,
+  },
+  {
+    id: "dingry-attitude",
+    src: EDITORIAL_BANNER_ASSETS.dingry,
+    alt: "DINGRY — luxe et attitude",
+    imageClassName: "object-cover md:object-cover",
+    defaultFraming: DEFAULT_SHOP_HERO_FRAMING_DEFAULTS["dingry-attitude"]!,
   },
 ] as const;

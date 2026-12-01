@@ -3,11 +3,7 @@
 import { memo } from "react";
 import { DingryProductImage } from "@/components/atoms/dingry-product-image";
 import type { ShopProduct } from "@/lib/catalog";
-import {
-  colorSwatchPdpStyle,
-  isBlackSwatchLabel,
-  swatchHexForColorLabel,
-} from "@/lib/storefront/color-swatch-chip";
+import { colorSwatchPdpStyle } from "@/lib/storefront/color-swatch-chip";
 import { pdpColorVariantChoices } from "@/lib/storefront/pdp-color-swatches";
 import type { SimilarProductCard } from "@/lib/storefront/similar-products";
 import styles from "./product-color-variant-grid.module.css";
@@ -42,14 +38,13 @@ function ProductColorVariantGridInner({
           const disabled = pdp
             ? false
             : item.comingSoon && !item.isActive;
-          const swatchHex = pdp ? swatchHexForColorLabel(item.label) : "";
-          const blackSwatch = pdp && isBlackSwatchLabel(item.label, swatchHex);
+          const pdpSwatchStyle = pdp ? colorSwatchPdpStyle(item.label) : null;
           return (
             <button
               key={item.product.id}
               type="button"
               role="option"
-              aria-selected={pdp ? false : item.isActive}
+              aria-selected={item.isActive}
               disabled={disabled}
               onClick={() => onPickVariant(item.product)}
               onPointerDown={(event) => {
@@ -57,14 +52,14 @@ function ProductColorVariantGridInner({
                 event.preventDefault();
                 onPickVariant(item.product);
               }}
-              className={`${styles.card} ${pdp ? styles.cardPdp : ""} ${!pdp && item.isActive ? styles.cardActive : ""} ${disabled ? styles.cardDisabled : ""}`}
+              className={`${styles.card} ${pdp ? styles.cardPdp : ""} ${pdp && item.isActive ? styles.cardPdpActive : ""} ${!pdp && item.isActive ? styles.cardActive : ""} ${disabled ? styles.cardDisabled : ""}`}
               title={item.label}
               aria-label={item.label}
             >
               {pdp ? (
                 <span
-                  className={`${styles.swatchPdp} ${blackSwatch ? styles.swatchPdpBlack : ""}`}
-                  style={colorSwatchPdpStyle(item.label)}
+                  className={`${styles.swatchPdp} ${item.isActive ? styles.swatchPdpSelected : ""}`}
+                  style={pdpSwatchStyle ?? undefined}
                   aria-hidden
                 />
               ) : (

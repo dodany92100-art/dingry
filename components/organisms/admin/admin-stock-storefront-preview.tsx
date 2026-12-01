@@ -11,10 +11,10 @@ import {
   buildCatalogMenuSections,
   CATALOG_FILTER_ALL_BRANDS,
   CATALOG_MENU_TAB_CUSTOM,
-  filterByCategory,
   parseCatalogFilter,
   type CatalogCategory,
 } from "@/lib/shop-catalog";
+import { normalizeCatalogCategory } from "@/lib/catalog-category";
 import {
   ADMIN_STOREFRONT_PREVIEW_BLEED_CLASS,
   CATALOG_PRODUCT_GRID_CLASS,
@@ -56,7 +56,9 @@ function catalogTabToAdminCategory(tab: CatalogTabValue): AdminProductCategoryFi
 
 function adminCategoryToCatalogTab(filter: AdminProductCategoryFilter): CatalogTabValue {
   if (filter === "Collection") return "all";
-  return parseCatalogFilter(filter);
+  const tab = parseCatalogFilter(filter);
+  if (tab === "crop-top" || tab === "jersey") return "t-shirts";
+  return tab;
 }
 
 function filterOnlineByAdminCategory(
@@ -64,8 +66,9 @@ function filterOnlineByAdminCategory(
   categoryFilter: AdminProductCategoryFilter,
 ): StorefrontOnlineProduct[] {
   if (categoryFilter === "Collection") return products;
-  const tab = parseCatalogFilter(categoryFilter);
-  return filterByCategory(products, tab);
+  const slug = normalizeCatalogCategory(categoryFilter);
+  if (!slug) return products;
+  return products.filter((product) => normalizeCatalogCategory(product.category) === slug);
 }
 
 function PreviewProductCard({

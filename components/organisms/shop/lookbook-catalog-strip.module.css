@@ -31,14 +31,13 @@
   text-align: center;
 }
 
-.brandMark {
+.brandMarkLogo {
+  display: block;
   margin: 0;
-  font-size: clamp(0.7rem, 1.2vw, 0.8rem);
-  font-weight: 500;
-  letter-spacing: 0.32em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: #fff;
+  height: clamp(1.85rem, 3.75vw, 2.45rem);
+  width: auto;
+  max-width: min(100%, 13rem);
+  object-fit: contain;
 }
 
 .editorialRule {
@@ -356,11 +355,21 @@
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(191 149 63 / 0.5);
   border-radius: 9999px;
   background: rgb(0 0 0 / 0.5);
-  color: rgb(255 255 255 / 0.85);
+  color: #e8c878;
   cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.lightboxClose:hover {
+  border-color: rgb(252 246 186 / 0.7);
+  color: #fcf6ba;
+  box-shadow: 0 0 16px rgb(255 138 77 / 0.18);
 }
 
 .lightboxNav {
@@ -373,12 +382,15 @@
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1px solid rgb(201 168 106 / 0.65);
+  border: 1px solid rgb(191 149 63 / 0.78);
   border-radius: 9999px;
-  background: rgb(0 0 0 / 0.45);
-  color: #e8d5a3;
+  background: rgb(10 10 10 / 0.55);
+  color: #f0d48a;
   cursor: pointer;
   transform: translateY(-50%);
+  box-shadow:
+    inset 0 1px 0 rgb(252 246 186 / 0.14),
+    0 0 12px rgb(191 149 63 / 0.22);
   transition:
     border-color 0.2s ease,
     color 0.2s ease,
@@ -387,14 +399,17 @@
 }
 
 .lightboxNav:hover {
-  border-color: #c9a86a;
-  color: #fcf6ba;
-  background: rgb(0 0 0 / 0.62);
-  box-shadow: 0 0 14px rgb(191 149 63 / 0.35);
+  border-color: rgb(255 186 120 / 0.85);
+  color: #fff2c8;
+  background: rgb(0 0 0 / 0.68);
+  box-shadow:
+    inset 0 1px 0 rgb(252 246 186 / 0.2),
+    0 0 20px rgb(255 138 77 / 0.28),
+    0 0 16px rgb(191 149 63 / 0.45);
 }
 
 .lightboxNav:focus-visible {
-  outline: 2px solid #c9a86a;
+  outline: 2px solid rgb(232 184 90 / 0.95);
   outline-offset: 3px;
 }
 
@@ -463,25 +478,32 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgb(201 168 106 / 0.88);
+  color: #e0b96a;
 }
 
 .lightboxProductCta {
-  border: 1px solid rgb(201 168 106 / 0.65);
-  background: transparent;
+  border: 1px solid rgb(191 149 63 / 0.72);
+  background: rgb(0 0 0 / 0.35);
   padding: 0.65rem 1.25rem;
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #e8d5a3;
+  color: #f0d48a;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 1px 0 rgb(252 246 186 / 0.1);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .lightboxProductCta:hover {
-  border-color: #c9a86a;
-  color: #fff;
+  border-color: rgb(255 186 120 / 0.8);
+  color: #fff8e0;
+  box-shadow:
+    inset 0 1px 0 rgb(252 246 186 / 0.16),
+    0 0 14px rgb(255 138 77 / 0.2);
 }
 
 @media (max-width: 767px) {

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ShopProduct } from "@/lib/catalog";
+import { productStoryForCatalogId } from "@/lib/dingry-product-copy";
+import { PRODUCTS } from "@/lib/shop-data";
 import {
   pdpLimitedEditionBadge,
+  pdpCompositionText,
+  pdpSecondaryDescription,
   pdpSubtitle,
   shouldShowPdpColorSwatches,
   showPdpFreeShippingReassurance,
@@ -68,5 +72,38 @@ describe("showPdpCustomButton", () => {
   it("uniquement id 24", () => {
     expect(showPdpCustomButton(24)).toBe(true);
     expect(showPdpCustomButton(11)).toBe(false);
+  });
+});
+
+describe("pdpSecondaryDescription", () => {
+  it("expose le lead story quand la description CRM est plus courte", () => {
+    const vert = PRODUCTS.find((item) => item.id === 7);
+    expect(vert?.description).toContain("pensé pour la rue");
+    expect(pdpSecondaryDescription(vert!)).toMatch(/Vert signature/i);
+  });
+
+  it("retombe sur la fabrication si le lead story est déjà la description courte", () => {
+    const story = productStoryForCatalogId(9999);
+    const copy = pdpSecondaryDescription({
+      id: 9999,
+      name: "TEST",
+      variant: "RECTO",
+      price: 10,
+      image: "x",
+      description: story.lead,
+      category: "Test",
+      materials: "Coton premium",
+      fabrication: "Assemblage France",
+    });
+    expect(copy).toBe("Assemblage France");
+  });
+});
+
+describe("pdpCompositionText", () => {
+  it("expose les matières produit / ligne", () => {
+    const grey = PRODUCTS.find((item) => item.id === 27);
+    expect(grey).toBeDefined();
+    const copy = pdpCompositionText(grey!, PRODUCTS);
+    expect(copy).toMatch(/coton/i);
   });
 });

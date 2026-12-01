@@ -64,7 +64,7 @@
     "streetLine": "ROCKTHESTREET",
     "navShop": "Shop",
     "navLegal": "Legal",
-    "navCollection": "Collection",
+    "navCollection": "Collections",
     "navContact": "Contact",
     "navHeritage": "Our story",
     "navAtelier": "Custom atelier",
@@ -83,7 +83,7 @@
     "copyrightRights": "All rights reserved",
     "legalModalEyebrow": "Legal",
     "legalLinks": {
-      "cgv": "Terms of sale",
+      "cgv": "General Terms and Conditions of Sale",
       "mentions": "Legal notice",
       "privacy": "Privacy policy",
       "shipping": "Delivery policy",
@@ -186,8 +186,8 @@
       "sectionEyebrow": "FYMA",
       "title": "FUCK YOU MON AMOUR",
       "lead": "THE ELEGANCE OF INSOLENCE",
-      "kickerRight": "PARIS",
-      "bodyRight": "\"Fuck you\" isn't denying love. It's speaking to it honestly. It's refusing to lie about what it is. This line is for those who love without filters. For those who loved too hard. For those who know love isn't fragile — it's brutal, deep and alive."
+      "bodyRight": "\"Fuck you\" isn't denying love.\nIt's speaking to it honestly.\nIt's refusing to lie about what it is.\nThis line is for those who love without filters.\nFor those who loved too hard.\nFor those who know love isn't fragile — it's brutal, deep and alive.",
+      "bodySignOff": "Fuck You Mon Amour"
     }
   }
 }

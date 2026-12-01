@@ -10,7 +10,8 @@ import {
 import {
   CATALOG_FILTER_ALL_BRANDS,
   catalogScrollIdForFilter,
-  parseCatalogFilter,
+  isLegacyGroupedTeeCategoryQuery,
+  parseStorefrontCatalogFilter,
   type CatalogFilter,
 } from "@/lib/shop-catalog";
 import { shopBasePathFromPathname } from "@/lib/shop-base-path";
@@ -26,7 +27,7 @@ export function useCatalogFilter(scrollToSection: (id: string) => void) {
   const pathname = usePathname();
   const shopBasePath = shopBasePathFromPathname(pathname ?? "/");
   const searchParams = useSearchParams();
-  const activeFilter = parseCatalogFilter(searchParams.get("category"));
+  const activeFilter = parseStorefrontCatalogFilter(searchParams.get("category"));
   const activeBrand = parseCatalogBrandFilter(searchParams.get("brand"));
 
   const replaceQuery = useCallback(
@@ -63,6 +64,13 @@ export function useCatalogFilter(scrollToSection: (id: string) => void) {
     },
     [replaceQuery],
   );
+
+  useEffect(() => {
+    if (!isLegacyGroupedTeeCategoryQuery(searchParams.get("category"))) return;
+    replaceQuery((params) => {
+      params.set("category", "t-shirts");
+    });
+  }, [replaceQuery, searchParams]);
 
   const skipFirstScroll = useRef(true);
   useEffect(() => {

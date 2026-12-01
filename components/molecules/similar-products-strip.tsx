@@ -77,6 +77,13 @@ function SimilarProductsStripInner({
 
   const showRightFade = scrollState.right;
   const showLeftFade = scrollState.left;
+  const galleryNav = gallery && entries.length > 3;
+
+  const scrollGallery = useCallback((direction: -1 | 1) => {
+    const row = rowRef.current;
+    if (!row) return;
+    row.scrollBy({ left: direction * row.clientWidth, behavior: "smooth" });
+  }, []);
 
   return (
     <div
@@ -86,16 +93,33 @@ function SimilarProductsStripInner({
         {heading}
       </p>
       <div
-        className={`${styles.rowOuter} ${showRightFade ? styles.rowOuterScrollable : ""} ${showLeftFade ? styles.rowOuterScrolled : ""}`}
+        className={`${styles.rowOuter} ${galleryNav ? styles.rowOuterGalleryNav : ""} ${!galleryNav && showRightFade ? styles.rowOuterScrollable : ""} ${!galleryNav && showLeftFade ? styles.rowOuterScrolled : ""}`}
       >
-        {showRightFade ? (
+        {galleryNav ? (
+          <button
+            type="button"
+            className={styles.galleryNavBtn}
+            aria-label="Coloris précédents"
+            disabled={!scrollState.left}
+            onClick={() => scrollGallery(-1)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+        ) : null}
+        {!galleryNav && showRightFade ? (
           <span className={styles.scrollCue} aria-hidden>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
               <path d="M9 6l6 6-6 6" />
             </svg>
           </span>
         ) : null}
-        <div ref={rowRef} className={styles.row} onScroll={refreshScrollHints}>
+        <div
+          ref={rowRef}
+          className={`${styles.row} ${galleryNav ? styles.rowGalleryViewport : ""}`}
+          onScroll={refreshScrollHints}
+        >
           {entries.map((entry) => (
             <button
               key={entry.key}
@@ -116,6 +140,19 @@ function SimilarProductsStripInner({
             </button>
           ))}
         </div>
+        {galleryNav ? (
+          <button
+            type="button"
+            className={styles.galleryNavBtn}
+            aria-label="Coloris suivants"
+            disabled={!scrollState.right}
+            onClick={() => scrollGallery(1)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        ) : null}
       </div>
     </div>
   );

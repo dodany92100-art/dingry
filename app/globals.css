@@ -2025,23 +2025,6 @@ html[data-theme="light"]:has(.dingry-admin-crm-shell) body {
 .dingry-atelier-editorial__tagline {
   color: rgb(255 255 255 / 0.95);
 }
-
-html[data-theme="light"] .dingry-shop .dingry-atelier-editorial {
-  background-color: #fff;
-}
-
-html[data-theme="light"] .dingry-shop .dingry-atelier-editorial__copy {
-  color: rgb(14 17 24 / 0.82);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-atelier-editorial__tagline {
-  color: rgb(14 17 24 / 0.92);
-}
-
-html[data-theme="light"] .dingry-shop .dingry-atelier-editorial__surcharge {
-  color: #8a6a1e;
-}
-
 /** CTA hero · au-dessus du titre or, colonne gauche. */
 .dingry-atelier-hero__cta-dock {
   position: relative;
@@ -4469,12 +4452,13 @@ html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
 }
 
 .dingry-newsletter-email {
-  padding: 0.5rem 0.85rem;
-  font-size: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.8125rem;
 }
 
 .dingry-newsletter-email--with-send {
-  padding-right: 2.35rem;
+  padding-right: 2.85rem;
 }
 
 .dingry-newsletter-field {
@@ -4484,17 +4468,17 @@ html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
 .dingry-newsletter-send {
   position: absolute;
   top: 50%;
-  right: 0.3rem;
+  right: 0.35rem;
   display: flex;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: #c9a227;
+  color: #c9a962;
   cursor: pointer;
   transform: translateY(-50%);
   transition:
@@ -4504,7 +4488,7 @@ html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
 }
 
 .dingry-newsletter-send:hover {
-  color: #fcf6ba;
+  color: #e8d6a0;
   transform: translateY(-50%) translateX(2px);
 }
 
@@ -4514,17 +4498,18 @@ html[data-theme="light"] .dingry-shop .dingry-auth-drawer {
 }
 
 .dingry-newsletter-send__icon {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.2rem;
+  height: 1.2rem;
   flex-shrink: 0;
+  stroke: currentColor;
 }
 
 .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-send {
-  color: #b8860b;
+  color: #c9a962;
 }
 
 .dingry-shop-lower-band .dingry-footer-classic .dingry-newsletter-send:hover {
-  color: #fcf6ba;
+  color: #e8d6a0;
 }
 
 .dingry-heritage-teaser {

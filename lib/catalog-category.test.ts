@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { normalizeCatalogCategory } from "@/lib/catalog-category";
+import {
+  CATALOG_BAR_TABS,
+  filterByCategory,
+  normalizeCatalogCategory,
+  parseStorefrontCatalogFilter,
+} from "@/lib/catalog-category";
 import { normalizeProductCategory } from "@/lib/admin/types";
-import { buildCatalogMenuSections, resolveShopCategory } from "@/lib/shop-catalog";
+import { buildCatalogMenuSections, filterCatalogProducts, resolveShopCategory } from "@/lib/shop-catalog";
 import type { ShopProduct } from "@/lib/catalog";
 
 describe("catalog pants", () => {
@@ -26,14 +31,58 @@ describe("catalog pants", () => {
     expect(resolveShopCategory(24, "T-shirts")).toBe("T-shirts");
   });
 
-  it("affiche toutes les familles du menu, y compris sans fiche", () => {
+  it("affiche les familles vitrine sans onglets crop / jersey dédiés", () => {
     const sections = buildCatalogMenuSections([]);
     const pants = sections.find((s) => s.category === "pants");
     const crop = sections.find((s) => s.category === "crop-top");
+    const jersey = sections.find((s) => s.category === "jersey");
+    const tees = sections.find((s) => s.category === "t-shirts");
     expect(pants).toBeDefined();
-    expect(crop).toBeDefined();
+    expect(tees).toBeDefined();
+    expect(crop).toBeUndefined();
+    expect(jersey).toBeUndefined();
     expect(pants?.products).toHaveLength(0);
-    expect(crop?.products).toHaveLength(0);
+    expect(tees?.products).toHaveLength(0);
+    expect(CATALOG_BAR_TABS.includes("crop-top")).toBe(false);
+    expect(CATALOG_BAR_TABS.includes("jersey")).toBe(false);
+  });
+
+  it("filtre T-shirts : tees + crop tops + jerseys sans onglets séparés", () => {
+    const tee: ShopProduct = {
+      id: 10,
+      name: "TEE",
+      variant: "BLANC",
+      price: 35,
+      image: "https://example.com/t.webp",
+      description: "",
+      category: "T-shirts",
+    };
+    const crop: ShopProduct = {
+      id: 11,
+      name: "CROP",
+      variant: "NOIR",
+      price: 45,
+      image: "https://example.com/c.webp",
+      description: "",
+      category: "Crop tops",
+    };
+    const jersey: ShopProduct = {
+      id: 203,
+      name: "JERSEY",
+      variant: "NOIR",
+      price: 55,
+      image: "https://example.com/j.webp",
+      description: "",
+      category: "Jerseys",
+    };
+    const hood = { ...tee, id: 12, category: "Hoodies" };
+    const teesOnly = filterByCategory([tee, crop, jersey, hood], "t-shirts");
+    expect(teesOnly.map((p) => p.id).sort()).toEqual([10, 11, 203]);
+    expect(filterCatalogProducts([tee, crop, jersey], "t-shirts")).toHaveLength(3);
+    expect(parseStorefrontCatalogFilter("crop-tops")).toBe("t-shirts");
+    expect(parseStorefrontCatalogFilter("crop-top")).toBe("t-shirts");
+    expect(parseStorefrontCatalogFilter("jersey")).toBe("t-shirts");
+    expect(parseStorefrontCatalogFilter("jerseys")).toBe("t-shirts");
   });
 
   it("normalise Crop Top vers crop-top", () => {

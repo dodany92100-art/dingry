@@ -509,7 +509,7 @@ export function AuthModal({
                 </>
               )}
             </div>
-            <div className="flex shrink-0 justify-center px-6 pb-6 pt-2">
+            <div className="dingry-gold-rule-top relative flex shrink-0 justify-center bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
               <DingryLogo animate={false} tone="on-light" className="h-8 w-auto" />
             </div>
           </motion.aside>

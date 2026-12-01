@@ -139,7 +139,7 @@ export function AtelierCustomSection({
       <section
         id="atelier-custom-editorial"
         aria-labelledby="atelier-custom-headline"
-        className={`dingry-atelier-editorial dingry-catalog-surface dingry-below-hero-surface dingry-gold-rule-top ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] py-8 md:py-10`}
+        className={`dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] py-8 md:py-10`}
       >
         <div className={`${CATALOG_VITRINE_SHELL_CLASS} space-y-4 md:space-y-5`}>
           <p className="dingry-section-eyebrow dingry-catalog-collection-eyebrow m-0">{eyebrow}</p>

@@ -17,18 +17,18 @@ import { catalogRectoId, productDetailCopy, storefrontProductTitle } from "@/lib
 import {
   PDP_ADDED_FR,
   PDP_CHOOSE_SIZE_FR,
+  PDP_COMPOSITION_ACCORDION_FR,
+  PDP_DESCRIPTION_ACCORDION_FR,
   PDP_SECURE_PAYMENT_FR,
   hasPdpSizeGuide,
   pdpDisplayTitle,
-  pdpFreeShippingMessage,
   pdpKeySellingPoints,
   pdpLimitedEditionBadge,
-  pdpSubtitle,
+  pdpCompositionText,
+  pdpSecondaryDescription,
   showPdpCustomButton,
-  showPdpFreeShippingReassurance,
 } from "@/lib/storefront/pdp-display";
 import { shouldShowPdpColorPicker } from "@/lib/storefront/pdp-color-swatches";
-import { SHIPPING_FREE_THRESHOLD } from "@/lib/storefront/shipping-free-threshold";
 import { shopProductColorVariants, similarProductsForShop } from "@/lib/storefront/similar-products";
 import { ProductColorVariantGrid } from "@/components/molecules/product-color-variant-grid";
 import { SimilarProductsStrip } from "@/components/molecules/similar-products-strip";
@@ -182,12 +182,12 @@ function ProductModalContent({
   const wishlistActive = wishlistIds.includes(rectoId);
   const limitedBadge = pdpLimitedEditionBadge(product);
   const displayTitle = pdpDisplayTitle(product, products);
-  const displaySubtitle = pdpSubtitle(product, products);
   const sellingPoints = pdpKeySellingPoints(product);
   const shortDescription = product.description?.trim() || "";
+  const secondaryDescription = pdpSecondaryDescription(product);
+  const compositionText = pdpCompositionText(product, products);
   const sizeGuideCopy = detail.sizeGuide?.trim();
   const showSizeGuide = hasPdpSizeGuide(sizeGuideCopy ?? undefined);
-  const showFreeShipping = showPdpFreeShippingReassurance(SHIPPING_FREE_THRESHOLD);
   const sizes = modalSizesFor(product);
   const sizeCols = sizeGridColumns(sizes);
 
@@ -298,7 +298,7 @@ function ProductModalContent({
         type="button"
         onClick={(event) => handleAddToCart(event.currentTarget)}
         disabled={!selectedSize || cannotPurchase || addFeedback === "added"}
-        className={`dingry-pdp-add-btn dingry-gold-foil-bg ${styles.addBtnGold}`}
+        className={`dingry-pdp-add-btn ${styles.addBtnGold}`}
         aria-live="polite"
       >
         {addButtonLabel}
@@ -470,37 +470,49 @@ function ProductModalContent({
             <h2 id={DINGRY_PRODUCT_MODAL_TITLE_ID} className={styles.title}>
               {displayTitle}
             </h2>
-            {displaySubtitle ? <p className={styles.subtitle}>{displaySubtitle}</p> : null}
             <div className={styles.priceBlock}>
-              <p className={`${styles.priceValue} dingry-gold-foil-text`} aria-live="polite">
-                {saleProduct.price}€
-              </p>
-              <div className={styles.qtyControlColumn}>
-                <span className={styles.qtyLabel}>Quantité</span>
-                <div className={styles.qtyControl}>
-                  <button
-                    type="button"
-                    onClick={() => modal.setSelectedQuantity((quantity) => Math.max(1, quantity - 1))}
-                    aria-label="Diminuer la quantité"
-                    className={styles.qtyBtn}
-                  >
-                    −
-                  </button>
-                  <span className={styles.qtyValue} aria-live="polite">
-                    {selectedQuantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => modal.setSelectedQuantity((quantity) => Math.min(99, quantity + 1))}
-                    aria-label="Augmenter la quantité"
-                    className={styles.qtyBtn}
-                  >
-                    +
-                  </button>
-                </div>
+              <div className={styles.qtyLead}>
+                <p className={`${styles.priceValue} gold-text`} aria-live="polite">
+                  {saleProduct.price}€
+                </p>
+                {shortDescription || secondaryDescription || compositionText ? (
+                  <div className={styles.priceCopyBlock}>
+                    {shortDescription ? <p className={styles.description}>{shortDescription}</p> : null}
+                    {showCatalogColorGrid && shouldShowPdpColorPicker(catalogColorVariants) ? (
+                      <ProductColorVariantGrid
+                        variants={catalogColorVariants}
+                        onPickVariant={modal.switchProductVariant}
+                        presentation="pdp"
+                      />
+                    ) : null}
+                    {secondaryDescription || compositionText ? (
+                      <div className={styles.descriptionAccordionGroup}>
+                        {secondaryDescription ? (
+                          <details className={styles.descriptionAccordion}>
+                            <summary className={styles.descriptionAccordionSummary}>
+                              <span className={styles.descriptionAccordionSummaryLabel}>
+                                {PDP_DESCRIPTION_ACCORDION_FR}
+                              </span>
+                            </summary>
+                            <p className={styles.descriptionAccordionBody}>{secondaryDescription}</p>
+                          </details>
+                        ) : null}
+                        {compositionText ? (
+                          <details className={styles.descriptionAccordion}>
+                            <summary className={styles.descriptionAccordionSummary}>
+                              <span className={styles.descriptionAccordionSummaryLabel}>
+                                {PDP_COMPOSITION_ACCORDION_FR}
+                              </span>
+                            </summary>
+                            <p className={styles.descriptionAccordionBody}>{compositionText}</p>
+                          </details>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
-            {shortDescription ? <p className={styles.description}>{shortDescription}</p> : null}
             {sellingPoints.length > 0 ? (
               <ul className={styles.keyPoints}>
                 {sellingPoints.map((point) => (
@@ -516,13 +528,7 @@ function ProductModalContent({
                 <p className={styles.metaText}>{detail.printPlacement}</p>
               </div>
             ) : null}
-            {showCatalogColorGrid && shouldShowPdpColorPicker(catalogColorVariants) ? (
-              <ProductColorVariantGrid
-                variants={catalogColorVariants}
-                onPickVariant={modal.switchProductVariant}
-                presentation="pdp"
-              />
-            ) : useParentOptions ? (
+            {useParentOptions ? (
               <div className={styles.section}>
                 <p className={styles.sectionLabel}>Couleur</p>
                 <div className={styles.chipRow}>
@@ -614,6 +620,30 @@ function ProductModalContent({
                 </button>
               ))}
             </div>
+            <div className={styles.qtyControlColumn}>
+              <span className={styles.qtyLabel}>Quantité</span>
+              <div className={styles.qtyControl}>
+                <button
+                  type="button"
+                  onClick={() => modal.setSelectedQuantity((quantity) => Math.max(1, quantity - 1))}
+                  aria-label="Diminuer la quantité"
+                  className={styles.qtyBtn}
+                >
+                  −
+                </button>
+                <span className={styles.qtyValue} aria-live="polite">
+                  {selectedQuantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => modal.setSelectedQuantity((quantity) => Math.min(99, quantity + 1))}
+                  aria-label="Augmenter la quantité"
+                  className={styles.qtyBtn}
+                >
+                  +
+                </button>
+              </div>
+            </div>
             <div className={`${styles.ctaStack} ${styles.ctaStackDesktop}`}>
               {renderPurchaseActions(styles.ctaStack)}
             </div>
@@ -622,11 +652,6 @@ function ProductModalContent({
               initial={false}
               transition={MODAL_OVERLAY_TRANSITION}
             >
-              {showFreeShipping && SHIPPING_FREE_THRESHOLD !== null ? (
-                <p className={styles.reassuranceItem}>
-                  {pdpFreeShippingMessage(SHIPPING_FREE_THRESHOLD)}
-                </p>
-              ) : null}
               <p className={styles.reassuranceItem}>{PDP_SECURE_PAYMENT_FR}</p>
             </motion.div>
           </div>
