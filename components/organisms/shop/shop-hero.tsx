@@ -16,7 +16,11 @@ import {
 import { resolveShopHeroSlideImageUrl, type ShopHeroMediaMap } from "@/lib/shop-hero-media";
 import type { Brand } from "@/lib/admin/types";
 import { shopHeroSlideIndexForBrand } from "@/lib/shop-hero-brand";
-import { DEFAULT_SHOP_HERO_FRAMING_DEFAULTS, SHOP_HERO_SLIDES, type ShopHeroSlide } from "@/lib/shop-hero-slides";
+import {
+  DEFAULT_SHOP_HERO_FRAMING_DEFAULTS,
+  SHOP_HERO_SLIDES,
+  type ShopHeroSlide,
+} from "@/lib/shop-hero-slides";
 import { useTranslation } from "@/hooks/use-translation";
 import styles from "./shop-hero.module.css";
 
@@ -231,24 +235,56 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           const isActive = index === activeIndex;
           const framing = effectiveFraming(slide);
           const imageStyle = shopHeroFramingStyle(framing);
+          const isSymbolHeroSlide = Boolean(slide.symbolHero);
+          const ambientSrc = isSymbolHeroSlide ? undefined : slide.ambientSrc;
           return (
             <div
               key={slide.id}
               className={`${styles.slide} ${isActive ? styles.slideActive : ""}`}
               aria-hidden={!isActive}
             >
-              <Image
-                src={slide.src}
-                alt={slide.alt}
-                priority={index === 0}
-                fetchPriority={index === 0 ? "high" : "auto"}
-                fill
-                sizes="100vw"
-                decoding={index === 0 ? "sync" : "async"}
-                className={slide.imageClassName}
-                style={imageStyle}
-              />
-              {adminAdjust && framingEditorOpen && isActive ? (
+              {isSymbolHeroSlide ? (
+                <div className={styles.brandBandStage}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    decoding={index === 0 ? "sync" : "async"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    draggable={false}
+                    className={styles.rtsLogo}
+                  />
+                </div>
+              ) : (
+                <>
+                  {ambientSrc ? (
+                    <>
+                      <Image
+                        src={ambientSrc}
+                        alt=""
+                        aria-hidden
+                        fill
+                        sizes="100vw"
+                        className={`${styles.ambientMedia} object-cover`}
+                        style={imageStyle}
+                      />
+                      <div className={styles.ambientScrim} aria-hidden />
+                    </>
+                  ) : null}
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    priority={index === 0}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    fill
+                    sizes="100vw"
+                    decoding={index === 0 ? "sync" : "async"}
+                    className={`${ambientSrc ? styles.foregroundMedia : ""} ${slide.imageClassName}`}
+                    style={imageStyle}
+                  />
+                </>
+              )}
+              {adminAdjust && framingEditorOpen && isActive && !isSymbolHeroSlide ? (
                 <span
                   className="pointer-events-none absolute z-[2] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF3D00] shadow-[0_0_0_1px_rgb(0_0_0/0.55)]"
                   style={{ left: `${framing.focalX}%`, top: `${framing.focalY}%` }}

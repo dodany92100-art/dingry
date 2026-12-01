@@ -56,7 +56,7 @@ export function DingryNewsletterForm({ align = "start", inline = false }: Dingry
         <span className="dingry-newsletter-headline__drop">{t("newsletter.subtitle")}</span>
       </p>
       {status === "sent" ? (
-        <p className="mt-3 text-[10px] tracking-[0.1em] text-[#161616]/65" role="status">
+        <p className="dingry-newsletter-thanks mt-3 text-[10px] tracking-[0.1em] text-white/65" role="status">
           {t("newsletter.thanks")}
         </p>
       ) : (
@@ -66,7 +66,7 @@ export function DingryNewsletterForm({ align = "start", inline = false }: Dingry
             centered ? "justify-center" : "justify-start"
           }`}
         >
-          <div className="dingry-newsletter-field relative w-full max-w-[16rem] sm:max-w-[18rem]">
+          <div className="dingry-newsletter-field relative w-full min-w-[14rem] max-w-[22rem] sm:max-w-[26rem] md:max-w-[28rem]">
             <label className="sr-only" htmlFor="dingry-newsletter-email-input">
               {t("newsletter.emailSrOnly")}
             </label>

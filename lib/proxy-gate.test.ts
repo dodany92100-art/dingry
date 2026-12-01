@@ -138,10 +138,10 @@ describe("handleProxyRequest host split", () => {
     expect(response.status).toBe(200);
   });
 
-  it("CRM + / → 404 HTML", async () => {
+  it("CRM + / → redirect /admin", async () => {
     const response = await handleProxyRequest(requestFor("/", undefined, { host: "crm.dingry.com" }));
-    expect(response.status).toBe(404);
-    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://crm.dingry.com/admin");
   });
 
   it("CRM + /admin → login page (next)", async () => {

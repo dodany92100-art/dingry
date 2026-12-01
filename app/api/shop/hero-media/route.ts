@@ -1,4 +1,5 @@
 import { jsonNoStore } from "@/lib/http";
+import { shopHeroPublicMediaMap } from "@/lib/shop-hero-media";
 import { isSupabaseStoreEnabled } from "@/lib/supabase/server";
 import { readShopHeroMediaMap } from "@/lib/supabase/shop-hero-media-store";
 
@@ -9,7 +10,7 @@ export async function GET() {
     return jsonNoStore({ media: {} });
   }
   try {
-    const media = await readShopHeroMediaMap();
+    const media = shopHeroPublicMediaMap(await readShopHeroMediaMap());
     return jsonNoStore({ media });
   } catch {
     return jsonNoStore({ media: {} });

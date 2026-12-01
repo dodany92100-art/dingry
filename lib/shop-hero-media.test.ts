@@ -9,10 +9,12 @@ describe("shop-hero-media", () => {
     expect(url).toBe("https://cdn.test/hero.webp");
   });
 
-  it("lookbook dynamique lit lookbook-hero", () => {
-    const url = resolveShopHeroSlideImageUrl("lookbook-99", "/look.webp", {
+  it("lookbook-hero garde le symbole (ignore override CRM)", () => {
+    const symbolSrc = "/dingry/editorial/rock-the-street-symbol-cutout.png";
+    const url = resolveShopHeroSlideImageUrl("lookbook-99", symbolSrc, {
       "lookbook-hero": "https://cdn.test/lb.webp",
     });
-    expect(url).toBe("https://cdn.test/lb.webp");
+    expect(url).toBe(symbolSrc);
   });
+
 });

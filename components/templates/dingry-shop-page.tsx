@@ -38,7 +38,7 @@ import { DINGRY_MADA_COLLECTION } from "@/lib/shop-brand-page-config";
 import {
   CATALOG_FILTER_ALL_BRANDS,
   filterCatalogProducts,
-  parseCatalogFilter,
+  parseStorefrontCatalogFilter,
 } from "@/lib/shop-catalog";
 import { sortCatalogProducts } from "@/lib/catalog-sort";
 import { DEFAULT_PRODUCT_BRAND } from "@/lib/admin/types";
@@ -148,13 +148,24 @@ function DingryShopPageInner() {
   const { launchFromElement } = useFlyAnimation();
   const { activeFilter, activeBrand, selectFilter, selectBrand } = useCatalogFilter(scrollToSection);
   const handleCatalogBrandChange = useCallback(
-    (brand: Parameters<typeof selectBrand>[0]) => {
+    (brand: Brand) => {
       if (activeFilter === CATALOG_FILTER_ALL_BRANDS) {
         selectFilter("all");
       }
       selectBrand(brand);
     },
     [activeFilter, selectBrand, selectFilter],
+  );
+  const handleCatalogBrandClear = useCallback(() => {
+    selectBrand(null);
+  }, [selectBrand]);
+  const handleNavCatalogBrandChange = useCallback(
+    (brand: CatalogBrandFilter) => {
+      if (brand) handleCatalogBrandChange(brand);
+      else selectBrand(null);
+      scrollToSection("catalogue");
+    },
+    [handleCatalogBrandChange, scrollToSection, selectBrand],
   );
   const handleDiscoverBrandBanner = useCallback(
     (brand: Brand) => {
@@ -244,7 +255,7 @@ function DingryShopPageInner() {
 
   const handleTabChange = useCallback(
     (tab: string) => {
-      const parsed = parseCatalogFilter(tab);
+      const parsed = parseStorefrontCatalogFilter(tab);
       if (parsed === CATALOG_FILTER_ALL_BRANDS) {
         selectBrand(null);
         selectFilter(parsed);
@@ -408,7 +419,7 @@ function DingryShopPageInner() {
   return (
     <DingryI18nProvider>
     <ShopStorefrontCopyProvider adminAdjust={adminSession}>
-    <div className="dingry-shop relative h-dvh w-full overflow-x-hidden overflow-hidden bg-black text-white">
+    <div className="dingry-shop relative h-dvh w-full overflow-x-hidden overflow-hidden bg-[#050505] text-white">
       <BackgroundGradientAnimation
         interactive={false}
         paused={Boolean(modal.selectedProduct) || cart.open || wishlistOpen || authOpen || personalizeOpen}
@@ -424,10 +435,14 @@ function DingryShopPageInner() {
         onScrollToSection={scrollToSection}
         onOpenCustom={scrollToAtelierLanding}
         navMagnet={navMagnet}
+        catalogBrand={{
+          value: effectiveBrand,
+          onChange: handleNavCatalogBrandChange,
+        }}
       />
       <div
         ref={pageScrollRef}
-        className={`dingry-page relative z-10 h-full overscroll-y-contain bg-transparent [overflow-anchor:none] ${
+        className={`dingry-page relative z-10 h-full overscroll-y-contain bg-[#050505] [overflow-anchor:none] ${
           cart.open ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto"
         }`}
       >
@@ -441,8 +456,9 @@ function DingryShopPageInner() {
           <CatalogSection
             tabValue={tabValue}
             onTabChange={handleTabChange}
-            brandValue={effectiveBrand}
-            onBrandChange={handleCatalogBrandChange}
+            catalogBrand={activeBrand}
+            onCatalogBrandSelect={handleCatalogBrandChange}
+            onCatalogBrandClear={handleCatalogBrandClear}
             catalogState={catalogState}
             onRetry={retry}
             filterKey={catalogFilterKey}
@@ -453,7 +469,9 @@ function DingryShopPageInner() {
             wishlistIds={wishlist.ids}
             onToggleWishlist={onToggleCatalogWishlist}
             showAdminIdBadge={adminSession}
+            adminAdjust={adminSession}
           />
+          <BrandHeritageBanners onDiscoverBrand={handleDiscoverBrandBanner} adminAdjust={adminSession} />
           <LazyWhenVisible
             scrollRootRef={pageScrollRef}
             id="atelier-custom"
@@ -467,7 +485,6 @@ function DingryShopPageInner() {
               adminAdjust={adminSession}
             />
           </LazyWhenVisible>
-          <BrandHeritageBanners onDiscoverBrand={handleDiscoverBrandBanner} adminAdjust={adminSession} />
           <div className={DINGRY_SHOP_LOWER_BAND_CLASS}>
             <LazyWhenVisible
               scrollRootRef={pageScrollRef}

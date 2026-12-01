@@ -346,7 +346,7 @@ export function ShopFooter({
                 style={columnShiftStyle(columnShift.logo)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
-                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-[#161616]/52">
+                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white/55">
                   {footerCopy.manifesto}
                 </p>
               </div>
@@ -373,11 +373,6 @@ export function ShopFooter({
                   {t("nav.heritage")}
                 </button>
               </li>
-              <li>
-                <button type="button" onClick={() => goLookbook()} className={boutiqueLinkClass}>
-                  {t("nav.lookbook")}
-                </button>
-              </li>
               {BRAND_PAGE_SLUGS.map((slug) => (
                 <li key={slug}>
                   <button
@@ -390,8 +385,8 @@ export function ShopFooter({
                 </li>
               ))}
               <li>
-                <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
-                  {t("footer.navContact")}
+                <button type="button" onClick={() => goLookbook()} className={boutiqueLinkClass}>
+                  {t("nav.lookbook")}
                 </button>
               </li>
             </FooterNavColumn>
@@ -411,6 +406,11 @@ export function ShopFooter({
                   {t("nav.atelier")}
                 </button>
               </li>
+              <li>
+                <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
+                  {t("footer.navContact")}
+                </button>
+              </li>
             </FooterNavColumn>
 
             <FooterNavColumn
@@ -420,13 +420,13 @@ export function ShopFooter({
               style={columnShiftStyle(columnShift.legal)}
             >
               <li>
-                <button type="button" onClick={() => setLegalDoc("mentions")} className={boutiqueLinkClass}>
-                  {t("footer.infoColumn")}
+                <button type="button" onClick={() => setLegalDoc("cgv")} className={boutiqueLinkClass}>
+                  {t("footer.legalLinks.cgv")}
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => setLegalDoc("cgv")} className={boutiqueLinkClass}>
-                  {t("footer.legalLinks.cgv")}
+                <button type="button" onClick={() => setLegalDoc("mentions")} className={boutiqueLinkClass}>
+                  {t("footer.infoColumn")}
                 </button>
               </li>
               {FOOTER_LEGAL_LINKS.map(({ id, labelKey }) => (

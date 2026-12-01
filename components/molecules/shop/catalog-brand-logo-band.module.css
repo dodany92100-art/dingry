@@ -1,0 +1,63 @@
+.catalogBrandLogoBand,
+.catalogBrandLogoBand * {
+  box-sizing: border-box;
+}
+
+.catalogBrandLogoBand {
+  background-color: #050505 !important;
+  color: #f5efe6;
+  border-radius: 0 !important;
+}
+
+.catalogBrandLogoCard {
+  background-color: #050505 !important;
+  border: 1px solid rgb(212 175 55 / 0.45);
+  border-radius: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  padding: 18px;
+  isolation: isolate;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.catalogBrandLogoMark {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.catalogBrandLogoCard:hover,
+.catalogBrandLogoCard[data-active="true"],
+.catalogBrandLogoCard[aria-pressed="true"] {
+  border-color: #d4af37 !important;
+}
+
+.catalogBrandLogoImg {
+  max-width: var(--catalog-brand-logo-max, 82%);
+  max-height: var(--catalog-brand-logo-max, 82%);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  border-radius: 0 !important;
+  /* JPEG DINGRY : fond noir → #050505 (détourage optique). */
+  mix-blend-mode: lighten;
+}
+
+.catalogBrandLogoImgCutout {
+  mix-blend-mode: normal;
+}
+
+:global(.dingry-shop #catalogue) .catalogBrandLogoBand,
+:global(.dingry-shop #catalogue) .catalogBrandLogoCard {
+  background-color: #050505 !important;
+  color: #f5efe6 !important;
+  border-radius: 0 !important;
+}

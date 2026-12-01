@@ -1,10 +1,14 @@
 import {
   CATALOG_CATEGORIES,
+  CATALOG_CROP_TOP_SLUG,
+  CATALOG_JERSEY_SLUG,
   CATALOG_FILTER_ALL_BRANDS,
   CATALOG_FILTER_LABEL,
   CATALOG_MENU_TABS,
   CATALOG_MENU_TAB_CUSTOM,
+  CATALOG_VITRINE_CATEGORY_SLUGS,
   filterByCategory,
+  isTeeFamilyCatalogSlug,
   normalizeCatalogCategory,
   type CatalogCategory,
   type CatalogFilter,
@@ -23,12 +27,16 @@ import { shopProductBrand } from "@/lib/catalog-brand";
 export {
   filterByCategory,
   parseCatalogFilter,
+  parseStorefrontCatalogFilter,
+  isLegacyGroupedTeeCategoryQuery,
+  isLegacyCropTopCategoryQuery,
   CATALOG_FILTER_ALL_BRANDS,
   CATALOG_FILTERS,
   CATALOG_BAR_TABS,
   CATALOG_FILTER_LABEL,
   CATALOG_MENU_TAB_CUSTOM,
   CATALOG_MENU_TABS,
+  CATALOG_CROP_TOP_SLUG,
   catalogMenuTabLabel,
 } from "@/lib/catalog-category";
 export type { CatalogCategory, CatalogFilter } from "@/lib/catalog-category";
@@ -83,10 +91,14 @@ export function shopCatalogTabLabel(tab: ShopCatalogTab): string {
 }
 
 export function isShopTeeCategory(category: string): boolean {
+  const slug = normalizeCatalogCategory(category);
   return (
     category === "Tee" ||
     category === "T-shirts" ||
-    category === SHOP_TEE_CATEGORY
+    category === SHOP_TEE_CATEGORY ||
+    category === "Crop tops" ||
+    slug === CATALOG_CROP_TOP_SLUG ||
+    slug === "t-shirts"
   );
 }
 
@@ -162,27 +174,40 @@ export function buildCatalogBrandSections(products: readonly ShopProduct[]): Cat
 
 /** Id d’ancrage scroll pour une section catalogue (ou tête de vitrine). */
 export function catalogScrollIdForFilter(filter: CatalogFilter): string {
-  return filter === "all" || filter === CATALOG_FILTER_ALL_BRANDS
-    ? "catalogue-landing"
-    : `catalog-section-${filter}`;
+  if (filter === "all" || filter === CATALOG_FILTER_ALL_BRANDS) return "catalogue-landing";
+  const sectionSlug =
+    filter === CATALOG_CROP_TOP_SLUG || filter === CATALOG_JERSEY_SLUG ? "t-shirts" : filter;
+  return `catalog-section-${sectionSlug}`;
 }
 
 /** Vue « Collection » : blocs produits dans l’ordre du menu (Hoodies → Caps), y compris familles vides. */
 export function buildCatalogMenuSections(products: readonly ShopProduct[]): CatalogMenuSection[] {
   const cards = toCatalogCards(products);
-  return CATALOG_CATEGORIES.map((category) => ({
-    category,
-    label: CATALOG_FILTER_LABEL[category],
-    products: sortCatalogProducts(
-      cards.filter((product) => normalizeCatalogCategory(product.category) === category),
-      "featured",
-    ),
-  }));
+  const teeFamilyCards = sortCatalogProducts(
+    cards.filter((product) => {
+      const slug = normalizeCatalogCategory(product.category);
+      return slug !== null && slug !== "t-shirts" && isTeeFamilyCatalogSlug(slug);
+    }),
+    "featured",
+  );
+  return CATALOG_VITRINE_CATEGORY_SLUGS.map((category) => {
+    const scoped = cards.filter(
+      (product) => normalizeCatalogCategory(product.category) === category,
+    );
+    const merged = category === "t-shirts" ? [...scoped, ...teeFamilyCards] : scoped;
+    return {
+      category,
+      label: CATALOG_FILTER_LABEL[category],
+      products: sortCatalogProducts(merged, "featured"),
+    };
+  });
 }
 
 /** Onglets catalogue (hors « custom ») pour lesquels au moins une fiche est visible. */
 export function catalogCategoryTabsWithProducts(products: readonly ShopProduct[]): CatalogCategory[] {
-  return buildCatalogMenuSections(products).map((section) => section.category);
+  return buildCatalogMenuSections(products)
+    .filter((section) => section.products.length > 0)
+    .map((section) => section.category);
 }
 
 /** Barre catalogue : « Collection » + catégories avec produits + onglet Custom. */
@@ -192,6 +217,7 @@ export function catalogMenuTabsForStorefront(
   const withProducts = new Set(catalogCategoryTabsWithProducts(products));
   return CATALOG_MENU_TABS.filter((tab) => {
     if (tab === CATALOG_MENU_TAB_CUSTOM) return true;
+    if (tab === CATALOG_CROP_TOP_SLUG || tab === CATALOG_JERSEY_SLUG) return false;
     if (tab === "all" || tab === CATALOG_FILTER_ALL_BRANDS) return true;
     return withProducts.has(tab);
   });

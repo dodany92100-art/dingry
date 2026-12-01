@@ -54,16 +54,8 @@ type VitrinePublishTabProps = {
 
 type AmbienceSaveStatus = "idle" | "saving" | "saved" | "error";
 
-function resolveHeroSlideSrc(
-  slide: ShopHeroSlide,
-  lookbookSlides: readonly AdminLookbookSlideView[],
-): string {
-  if (slide.id !== "lookbook-hero") return slide.src;
-  const stored = [...lookbookSlides]
-    .filter((row) => row.source === "stored" && row.imageUrl.trim())
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-  const first = stored[0] ?? lookbookSlides.find((row) => row.imageUrl.trim());
-  return first?.imageUrl.trim() ? first.imageUrl : slide.src;
+function resolveHeroSlideSrc(slide: ShopHeroSlide): string {
+  return slide.src;
 }
 
 const VITRINE_SUB_PANELS: readonly (readonly [VitrinePublishPanel, string])[] = [
@@ -158,11 +150,11 @@ export function VitrinePublishTab({
   const heroSlides = useMemo(
     () =>
       SHOP_HERO_SLIDES.map((slide) => {
-        const fallback = resolveHeroSlideSrc(slide, lookbookSlides);
+        const fallback = resolveHeroSlideSrc(slide);
         const src = resolveShopHeroSlideImageUrl(slide.id, fallback, heroMedia);
         return { slide, src };
       }),
-    [heroMedia, lookbookSlides],
+    [heroMedia],
   );
 
   const patchAmbience = useCallback((patch: Partial<ShopVitrineAmbienceConfig>) => {
@@ -400,7 +392,7 @@ export function VitrinePublishTab({
         {!framingLoaded ? (
           <p className="text-sm text-white/40">Chargement des réglages hero…</p>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {heroSlides.map(({ slide, src }) => (
               <ShopHeroFramingField
                 key={slide.id}

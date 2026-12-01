@@ -52,6 +52,13 @@ export function catalogBrandFilterLabel(brand: CatalogBrandFilter): string {
 /** Sélecteur boutique : « Voir tous » puis chaque marque fermée. */
 export const CATALOG_BRAND_FILTER_VALUES = [CATALOG_BRAND_FILTER_ALL, ...BRANDS] as const;
 
+/** Sous-menu nav « Collection » — ordre vitrine + libellés d’affichage. */
+export const NAV_COLLECTION_BRAND_MENU: readonly { brand: Brand; label: string }[] = [
+  { brand: "DINGRY", label: "DINGRY" },
+  { brand: "FYMA", label: "Fuck You Mon Amour" },
+  { brand: "ROCK THE STREET", label: "Rock The Street" },
+];
+
 export function catalogBrandFilterQueryValue(brand: CatalogBrandFilter): string | null {
   return brand;
 }

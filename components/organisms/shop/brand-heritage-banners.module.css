@@ -1,14 +1,146 @@
+.bannerAdminTune {
+  margin-bottom: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(201 162 39 / 0.38);
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.88);
+}
+
+.bannerAdminTuneLabel {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(201 162 39 / 0.95);
+}
+
 .bannerHead {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 1rem;
+  padding-block: 0.75rem 0.85rem;
+}
+
+.bannerBrandLogo {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.bannerBrandLogo:not(.bannerBrandLogoScaled) {
+  max-width: 100%;
+}
+
+.bannerHead .bannerBrandLogoScaled {
+  height: calc(var(--e-head-h, 1.35) * 1rem);
+  max-width: calc(var(--e-head-max-w, 9.5) * 1rem);
+}
+
+.bannerHeadWithRail .bannerBrandLogoScaled {
+  max-width: calc(var(--e-head-max-w, 13.5) * 1rem);
+}
+
+@media (min-width: 768px) {
+  .bannerHead .bannerBrandLogoScaled {
+    height: calc(var(--e-head-h-sm, 1.5) * 1rem);
+  }
+}
+
+.bannerHeadWithRail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(0.75rem, 3vw, 2rem);
+}
+
+.bannerHeadFyma.bannerHeadWithRail {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.bannerHeadFyma .bannerHeadRail {
+  justify-self: center;
+  max-width: min(100%, 30rem);
+}
+
+.bannerHeadRail {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: clamp(0.65rem, 2vw, 1.15rem);
+  max-width: min(100%, 30rem);
+}
+
+.bannerHeadRule {
+  flex: 1 1 2.75rem;
+  min-width: 2rem;
+  max-width: 5.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c9a86a 18%, #f5e6b8 50%, #c9a86a 82%, transparent);
+  opacity: 0.92;
+}
+
+.bannerHeadLead {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: clamp(0.6rem, 1.05vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.92);
+}
+
+@media (max-width: 767px) {
+  .bannerHeadWithRail {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 0.65rem;
+    align-items: center;
+  }
+
+  .bannerHeadWithRail .bannerBrandLogo {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: min(72%, 14rem);
+  }
+
+  .bannerHeadWithRail > button {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .bannerHeadWithRail .bannerHeadRail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    max-width: 100%;
+  }
+
+  .bannerHeadLead {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 @media (min-width: 768px) {
   .bannerHead {
     margin-bottom: 1.25rem;
+    padding-block: 0.85rem 1rem;
   }
 }
 
@@ -27,19 +159,20 @@
 .previewCard {
   position: relative;
   isolation: isolate;
-  margin-inline: auto;
-  width: 100%;
-  max-width: 72rem;
-  min-height: 17.5rem;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  min-height: clamp(22rem, 52vw, 26rem);
   overflow: hidden;
-  border-radius: 1.35rem;
-  border: 1px solid rgb(191 149 63 / 0.45);
+  border: none;
+  border-radius: 0;
   background: #070707;
 }
 
 @media (min-width: 768px) {
   .previewCard {
-    min-height: 19.5rem;
+    min-height: clamp(26rem, 34vw, 32rem);
   }
 }
 
@@ -81,6 +214,14 @@
   right: auto;
 }
 
+.previewMediaRightPane {
+  width: 50%;
+  left: auto;
+  right: 0;
+  object-fit: cover;
+  object-position: center top;
+}
+
 @media (max-width: 767px) {
   .previewMediaLeftPane {
     width: 100%;
@@ -88,6 +229,16 @@
     top: 0;
     bottom: auto;
     opacity: 0.92;
+  }
+
+  .previewMediaRightPane {
+    width: 100%;
+    height: 48%;
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    opacity: 0.96;
   }
 }
 
@@ -102,6 +253,17 @@
   );
 }
 
+.previewVeilRightPane {
+  background: linear-gradient(
+    270deg,
+    transparent 22%,
+    rgb(7 7 7 / 0.12) 34%,
+    rgb(7 7 7 / 0.55) 46%,
+    rgb(7 7 7 / 0.96) 52%,
+    rgb(7 7 7 / 1) 100%
+  );
+}
+
 @media (max-width: 767px) {
   .previewVeilLeftPane {
     background: linear-gradient(
@@ -112,16 +274,313 @@
       rgb(7 7 7 / 0.25) 100%
     );
   }
+
+  .previewVeilRightPane {
+    background: linear-gradient(
+      0deg,
+      rgb(7 7 7 / 1) 0%,
+      rgb(7 7 7 / 0.98) 44%,
+      rgb(7 7 7 / 0.7) 62%,
+      rgb(7 7 7 / 0.22) 100%
+    );
+  }
 }
 
-.previewVeilRts {
-  background: linear-gradient(
-    90deg,
-    rgb(7 7 7 / 0.97) 0%,
-    rgb(7 7 7 / 0.88) 44%,
-    rgb(7 7 7 / 0.35) 62%,
-    rgb(7 7 7 / 0.08) 100%
-  );
+.previewCardRts {
+  background: #000;
+  min-height: clamp(22rem, 48vw, 30rem);
+}
+
+.previewCardFymaFull {
+  background: #000;
+  overflow: hidden;
+}
+
+.fymaStage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: clamp(26rem, 48vw, 36rem);
+  grid-template-columns: minmax(11.25rem, 28%) minmax(0, 1fr);
+  grid-template-rows: auto minmax(16rem, 1fr);
+  grid-template-areas:
+    "logo rail"
+    "copy photo";
+  column-gap: clamp(1.15rem, 2.8vw, 2.15rem);
+  row-gap: clamp(0.7rem, 1.5vw, 1.1rem);
+  align-items: center;
+  padding: clamp(1.15rem, 2.2vw, 1.7rem) 0 0 clamp(1.15rem, 2.4vw, 1.85rem);
+  background: #000;
+}
+
+.fymaStageLogo {
+  grid-area: logo;
+  align-self: end;
+  height: calc(var(--e-head-h, 3.55) * 1rem);
+  max-width: min(100%, calc(var(--e-head-max-w, 16.5) * 1rem));
+}
+
+.fymaStageRail {
+  grid-area: rail;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-right: clamp(0.65rem, 2vw, 1.35rem);
+}
+
+.fymaStageRail .bannerHeadRail {
+  flex: 1 1 auto;
+  max-width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+.fymaStageRail .bannerHeadRule {
+  flex-basis: 4.25rem;
+  max-width: 8.5rem;
+}
+
+.fymaStageCopy {
+  grid-area: copy;
+  display: flex;
+  min-width: 0;
+  align-self: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.15rem, 2.4vw, 1.7rem);
+  padding-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+
+.fymaStageMedia {
+  grid-area: photo;
+  position: relative;
+  align-self: stretch;
+  min-height: clamp(18rem, 36vw, 30rem);
+  overflow: hidden;
+  background: #b8b8b8;
+}
+
+.fymaStageMediaImg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.fymaStageDrag {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+}
+
+.fymaCopyBlock {
+  display: flex;
+  width: 100%;
+  max-width: 26rem;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.previewSignOffFyma {
+  align-self: flex-end;
+  width: 100%;
+  margin-top: 0.2rem;
+  text-align: right;
+}
+
+@media (min-width: 768px) {
+  .fymaStageLogo {
+    height: calc(var(--e-head-h-sm, 4.35) * 1rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .fymaStage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(16rem, 1fr);
+    grid-template-areas:
+      "logo"
+      "rail"
+      "copy"
+      "photo";
+    padding: 1.15rem 0 0 1.1rem;
+  }
+
+  .fymaStageRail {
+    justify-content: flex-start;
+    padding-right: 1rem;
+  }
+
+  .fymaStageMedia {
+    min-height: 16.5rem;
+  }
+}
+
+.triptychGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: inherit;
+  background: #000;
+}
+
+.triptychSide {
+  position: relative;
+  min-height: 11rem;
+  overflow: hidden;
+  background: #000;
+}
+
+.triptychSideMedia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(13rem, 38vw, 28rem);
+  object-fit: cover;
+  object-position: center;
+}
+
+.triptychDragTarget {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: grab;
+  touch-action: none;
+  background: rgb(0 0 0 / 0.001);
+}
+
+.triptychCenter {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: clamp(1.1rem, 3vw, 1.75rem) clamp(0.85rem, 2.5vw, 1.35rem);
+  background: #000;
+}
+
+.triptychSymbol,
+.triptychTitle,
+.triptychCtaRow {
+  align-self: center;
+  text-align: center;
+}
+
+.triptychCopy {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-inline: clamp(0.15rem, 1.2vw, 0.65rem);
+}
+
+.triptychCopy .triptychBody {
+  hyphens: none;
+  white-space: pre-line;
+}
+
+.triptychSymbol {
+  display: block;
+  width: min(10.5rem, 46vw);
+  height: auto;
+  margin-bottom: 0.15rem;
+}
+
+.triptychTitle {
+  margin: 0;
+  max-width: min(100%, 20.5rem);
+  font-family: var(--font-serif), ui-serif, Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 1.85vw, 1.55rem);
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.triptychTitleLine {
+  display: inline-block;
+  margin-top: 0.12rem;
+}
+
+.triptychBody {
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.78rem, 1.05vw, 0.92rem);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.52;
+  letter-spacing: 0.01em;
+  text-align: left;
+  text-wrap: pretty;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.triptychCtaRow {
+  margin-top: 0.35rem;
+  padding-top: 0.25rem;
+}
+
+@media (max-width: 767px) {
+  .triptychGrid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "center center"
+      "left right";
+    row-gap: 0;
+  }
+
+  .triptychCenter {
+    grid-area: center;
+    padding-bottom: 1rem;
+  }
+
+  .triptychSideLeft {
+    grid-area: left;
+  }
+
+  .triptychSideRight {
+    grid-area: right;
+  }
+
+  .triptychSideMedia {
+    min-height: clamp(12rem, 42vw, 16rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .previewCardRts {
+    min-height: clamp(26rem, 34vw, 32rem);
+  }
+
+  .triptychGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 0;
+  }
+
+  .triptychSideMedia {
+    min-height: 100%;
+  }
+
+  .triptychSymbol {
+    width: min(9.75rem, 14vw);
+  }
+
+  .triptychCenter {
+    gap: 0.75rem;
+    padding-inline: clamp(1rem, 2.2vw, 1.5rem);
+  }
 }
 
 .logoOverlay {
@@ -153,20 +612,122 @@
   padding: 1.75rem 1.25rem 1.5rem;
 }
 
+.previewGridSingleRight .previewCol {
+  padding-top: clamp(1.25rem, 5vw, 2.25rem);
+}
+
+.previewGridSingleRight .previewLead {
+  margin-top: 0;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.32;
+  text-transform: uppercase;
+}
+
+.previewGridSingleRight .previewCol > .previewLead:first-child {
+  margin-top: 0;
+}
+
+.previewGridSingleRight .previewKicker {
+  margin-top: calc(6pt + 0.75rem);
+}
+
 @media (min-width: 768px) {
   .previewGrid {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     align-items: stretch;
     gap: 1.65rem;
-    padding: 2.35rem 2.15rem 2rem;
+    padding: 2.85rem 2.15rem 2.5rem;
   }
 
   .previewGridSingleRight {
     margin-left: 50%;
     width: 50%;
     grid-template-columns: minmax(0, 1fr);
-    padding-inline: 2rem 2.15rem;
+    padding: 2.85rem 2rem 2.5rem 2.15rem;
   }
+
+  .previewGridSingleRight .previewCol {
+    padding-top: clamp(2.75rem, 13vh, 6.5rem);
+  }
+
+  .previewGridSingleRight .previewCol > .previewLead:first-child {
+    margin-top: 0;
+  }
+
+  .previewGridSingleRight .previewTitle + .previewLead {
+    margin-top: 0;
+  }
+
+  .previewGridSingleRight .previewLead {
+    max-width: 32rem;
+    font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.32;
+    text-transform: uppercase;
+  }
+
+  .previewGridRightPane {
+    min-height: min(30rem, 40vw);
+    align-items: stretch;
+  }
+
+  .previewGridRightPane .previewColFymaText {
+    max-width: min(100%, 34rem);
+    justify-content: flex-start;
+    gap: 1rem;
+    padding-top: 0.15rem;
+  }
+
+  .previewColMediaPad {
+    display: block;
+    min-height: 8rem;
+    pointer-events: none;
+  }
+}
+
+.previewGridRightPane .ctaRow {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  .previewGridRightPane {
+    padding-top: 46%;
+  }
+
+  .previewColFymaText {
+    gap: 0.75rem;
+  }
+
+  .previewColMediaPad {
+    display: none;
+  }
+}
+
+.previewManifest {
+  margin: 0;
+  max-width: 28rem;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.8rem, 1.05vw, 0.92rem);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.previewSignOff {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.82rem, 1.08vw, 0.95rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: rgb(255 255 255 / 0.82);
 }
 
 .previewCol {
@@ -181,7 +742,7 @@
   max-width: none;
   font-size: clamp(1.65rem, 2.6vw, 2.35rem);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 1.05;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #fff;
@@ -217,7 +778,6 @@
   letter-spacing: 0.08em;
   line-height: 1.25;
   text-transform: uppercase;
-  color: #c9a227;
 }
 
 .ctaRow {
@@ -225,29 +785,11 @@
   padding-top: 0.35rem;
 }
 
-.ctaBtn {
-  border-radius: 9999px;
-  border: 1px solid rgb(191 149 63 / 0.65);
-  background: rgb(0 0 0 / 0.42);
-  padding: 0.6rem 1.15rem;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgb(216 185 106 / 0.95);
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
-}
-
-.ctaBtn:hover {
-  border-color: rgb(216 185 106 / 0.9);
-  background: rgb(0 0 0 / 0.58);
-}
-
-.ctaBtn:focus-visible {
-  outline: 2px solid rgb(191 149 63 / 0.75);
-  outline-offset: 3px;
+.previewGridSingleRight .ctaRow {
+  align-self: flex-start;
+  margin-left: 0;
+  margin-right: auto;
+  padding-top: 1rem;
 }
 
 .srOnly {

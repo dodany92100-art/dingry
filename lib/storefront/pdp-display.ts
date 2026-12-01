@@ -1,7 +1,9 @@
 import type { ShopProduct } from "@/lib/catalog";
+import { productStoryForShopProduct } from "@/lib/dingry-product-copy";
 import {
   catalogRectoId,
   colorLabelFromShopProduct,
+  productDetailCopy,
   productLineForShop,
   storefrontProductTitle,
 } from "@/lib/dingry-product-display";
@@ -58,6 +60,35 @@ export function pdpKeySellingPoints(product: ShopProduct): string[] {
   if (materials && !points.includes(materials)) points.push(materials);
   return points;
 }
+
+function normalizePdpCopyText(value: string): string {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/** Texte long (story / matière) pour accordéon PDP lorsqu’il complète la description courte CRM. */
+export function pdpSecondaryDescription(product: ShopProduct): string | null {
+  const short = product.description?.trim() ?? "";
+  const storyLead = productStoryForShopProduct(product).lead.trim();
+  if (storyLead) {
+    if (!short || normalizePdpCopyText(storyLead) !== normalizePdpCopyText(short)) {
+      return storyLead;
+    }
+  }
+  const fabrication = product.fabrication?.trim();
+  if (fabrication) return fabrication;
+  return null;
+}
+
+export function pdpCompositionText(
+  product: ShopProduct,
+  catalog?: readonly ShopProduct[],
+): string | null {
+  const materials = productDetailCopy(product, catalog).materials?.trim();
+  return materials || null;
+}
+
+export const PDP_DESCRIPTION_ACCORDION_FR = "Description produit";
+export const PDP_COMPOSITION_ACCORDION_FR = "Composition";
 
 export function hasPdpSizeGuide(sizeGuideCopy: string | undefined): boolean {
   return Boolean(sizeGuideCopy?.trim());

@@ -14,14 +14,12 @@ describe("swatchHexForColorLabel", () => {
     expect(swatchHexForColorLabel("GRIS CHINÉ").toLowerCase()).toBe("#a1a1aa");
   });
 
-  it("filet or fin uniquement sur BLACK (pas bleu ni chocolat)", () => {
+  it("contour doré sur toutes les pastilles PDP", () => {
     const noir = colorSwatchPdpStyle("BLACK");
+    const blanc = colorSwatchPdpStyle("WHITE");
     const bleu = colorSwatchPdpStyle("KING BLUE / PINK");
-    const choco = colorSwatchPdpStyle("CHOCOLAT");
-    const vert = colorSwatchPdpStyle("VERT");
-    expect(String(noir.border)).toBe("1px solid transparent");
-    expect(String(bleu.border)).toBe("1px solid transparent");
-    expect(String(choco.border)).toBe("1px solid transparent");
-    expect(String(vert.border)).toBe("1px solid transparent");
+    expect(String(noir.border)).toContain("191 149 63");
+    expect(String(blanc.border)).toContain("191 149 63");
+    expect(String(bleu.border)).toContain("191 149 63");
   });
 });

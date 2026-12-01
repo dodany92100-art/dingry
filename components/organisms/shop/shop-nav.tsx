@@ -1,12 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUser, Heart, Menu, X } from "lucide-react";
+import { ChevronDown, CircleUser, Heart, Menu, X } from "lucide-react";
 import { LayoutGroup, motion, useAnimation, useReducedMotion } from "motion/react";
 import { useFlyAnimationOptional } from "@/hooks/use-fly-animation";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { DINGRY_SHOP_SHELL_CLASS } from "@/components/organisms/shop/catalog-layout";
+import { CatalogBrandTabs } from "@/components/organisms/shop/catalog-brand-tabs";
+import type { CatalogBrandFilter } from "@/lib/catalog-brand";
+import { NAV_COLLECTION_BRAND_MENU } from "@/lib/catalog-brand";
 import { shopHref, type ShopBasePath } from "@/lib/shop-base-path";
 import { shopSectionHref } from "@/lib/shop-section-href";
 import { cn } from "@/lib/utils";
@@ -36,6 +40,207 @@ const NAV_SCROLL_TARGETS: { section: ShopNavActiveSection; elementId: string }[]
   { section: "custom", elementId: "atelier-custom-hero" },
 ];
 
+function ShopNavCatalogMenu({
+  isActive,
+  reduceMotion,
+  collectionLabel,
+  brandValue,
+  onBrandChange,
+  onGoCatalogue,
+}: {
+  isActive: boolean;
+  reduceMotion: boolean | null;
+  collectionLabel: string;
+  brandValue: CatalogBrandFilter;
+  onBrandChange: (brand: CatalogBrandFilter) => void;
+  onGoCatalogue: () => void;
+}) {
+  const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, minWidth: 248 });
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => setMenuOpen(false), 140);
+  }, [clearCloseTimer]);
+
+  const updateMenuPosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom,
+      left: rect.left,
+      minWidth: Math.max(rect.width, 200),
+    });
+  }, []);
+
+  const openMenu = useCallback(() => {
+    clearCloseTimer();
+    updateMenuPosition();
+    setMenuOpen(true);
+  }, [clearCloseTimer, updateMenuPosition]);
+
+  const closeMenu = useCallback(() => {
+    clearCloseTimer();
+    setMenuOpen(false);
+  }, [clearCloseTimer]);
+
+  const toggleMenu = useCallback(() => {
+    if (menuOpen) {
+      closeMenu();
+      return;
+    }
+    openMenu();
+  }, [closeMenu, menuOpen, openMenu]);
+
+  useEffect(() => {
+    setMenuMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    updateMenuPosition();
+    const onViewportChange = () => updateMenuPosition();
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
+    return () => {
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
+    };
+  }, [menuOpen, updateMenuPosition]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (triggerRef.current?.contains(target) || menuPanelRef.current?.contains(target)) return;
+      closeMenu();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeMenu, menuOpen]);
+
+  useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
+
+  const submenu =
+    menuMounted && menuOpen
+      ? createPortal(
+          <div
+            ref={menuPanelRef}
+            id={menuId}
+            role="menu"
+            aria-label={collectionLabel}
+            style={{
+              position: "fixed",
+              top: menuPos.top,
+              left: menuPos.left,
+              minWidth: menuPos.minWidth,
+              paddingTop: 8,
+              zIndex: 120,
+            }}
+            className="dingry-nav-catalog-submenu"
+            onMouseEnter={openMenu}
+            onMouseLeave={scheduleClose}
+          >
+            <ul className="dingry-gold-rule-top border border-white/12 bg-[#12151c]/98 py-1.5 shadow-[0_16px_40px_rgb(0_0_0/0.45)] backdrop-blur-md">
+              {NAV_COLLECTION_BRAND_MENU.map((entry) => {
+                const selected = brandValue === entry.brand;
+                return (
+                  <li key={entry.brand} role="none">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={cn(
+                        "dingry-interactive-luxe w-full px-4 py-2.5 text-left text-[10px] tracking-[0.14em] text-white/55 uppercase transition-colors hover:bg-white/[0.06] hover:text-white lg:text-[11px] lg:tracking-[0.16em]",
+                        selected && "bg-white/[0.04] text-[#fcf6ba]",
+                      )}
+                      onClick={() => {
+                        onBrandChange(entry.brand);
+                        onGoCatalogue();
+                        closeMenu();
+                      }}
+                    >
+                      {entry.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <div
+      className="dingry-nav-catalog-menu group relative inline-flex"
+      onMouseEnter={openMenu}
+      onMouseLeave={scheduleClose}
+      onFocusCapture={openMenu}
+      onBlurCapture={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && menuPanelRef.current?.contains(next)) return;
+        scheduleClose();
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={toggleMenu}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        aria-controls={menuId}
+        className={cn(
+          "dingry-nav-menu-link dingry-interactive-luxe relative flex min-h-11 items-center gap-1 px-1.5 text-xs tracking-[0.26em] text-white/45 uppercase hover:text-white lg:px-2 lg:text-[0.8125rem] lg:tracking-[0.28em]",
+          isActive && "dingry-nav-menu-link--active",
+        )}
+      >
+        {isActive && !reduceMotion ? (
+          <motion.span
+            layoutId={NAV_MENU_INDICATOR_LAYOUT_ID}
+            className="dingry-nav-menu-link-indicator"
+            transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.78 }}
+            aria-hidden
+          />
+        ) : isActive && reduceMotion ? (
+          <span className="dingry-nav-menu-link-indicator" aria-hidden />
+        ) : null}
+        <span className="relative z-[1]">{collectionLabel}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={1.75}
+          className={cn(
+            "relative z-[1] shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 group-focus-within:text-white/70 group-hover:rotate-180 group-focus-within:rotate-180",
+            menuOpen && "rotate-180 text-white/70",
+          )}
+          aria-hidden
+        />
+      </button>
+      {submenu}
+    </div>
+  );
+}
+
 function activeSectionFromScroll(scroller: HTMLElement): ShopNavActiveSection {
   const shop = scroller.closest(".dingry-shop");
   const navH = shop
@@ -62,6 +267,7 @@ function ShopNavMobileMenuPanel({
   onOpenCustom,
   onGoSection,
   onOpenCustomClick,
+  catalogBrand,
   t,
 }: {
   accountActive: boolean;
@@ -69,6 +275,7 @@ function ShopNavMobileMenuPanel({
   onOpenCustom?: () => void;
   onGoSection: (id: ShopNavSectionId) => void;
   onOpenCustomClick: () => void;
+  catalogBrand?: { value: CatalogBrandFilter; onChange: (brand: CatalogBrandFilter) => void };
   t: (key: string) => string;
 }) {
   return (
@@ -92,15 +299,29 @@ function ShopNavMobileMenuPanel({
       ) : null}
       <p className="dingry-typo-manifesto mb-1 text-[10px] text-white/55">{t("brand.manifesto")}</p>
       <ul className="mt-2 flex flex-col gap-0.5">
-        <li key="catalogue-street">
+        <li key="catalogue">
           <button
             type="button"
             onClick={() => onGoSection("catalogue")}
             className="dingry-interactive-luxe w-full py-3 text-left text-xs tracking-[0.25em] text-white/75 uppercase transition-colors hover:text-white"
           >
-            {t("brand.streetLine")}
+            {t("nav.collection")}
           </button>
         </li>
+        {catalogBrand ? (
+          <li key="nav-brands" className="border-b border-white/10 pb-3">
+            <CatalogBrandTabs
+              value={catalogBrand.value}
+              onChange={(brand) => {
+                catalogBrand.onChange(brand);
+                onGoSection("catalogue");
+              }}
+              layoutId="dingry-nav-brand-tabs-mobile"
+              placement="menu"
+              scrollActiveIntoView
+            />
+          </li>
+        ) : null}
         {onOpenCustom ? (
           <li>
             <button
@@ -290,6 +511,8 @@ type ShopNavProps = {
   embedded?: boolean;
   /** `/` ou `/websitedx` — logo renvoie au sommet de la boutique courante. */
   shopBasePath?: ShopBasePath;
+  /** Marques sous-menu Collection (desktop + mobile). */
+  catalogBrand?: { value: CatalogBrandFilter; onChange: (brand: CatalogBrandFilter) => void };
 };
 
 export function ShopNav({
@@ -304,6 +527,7 @@ export function ShopNav({
   navMagnet,
   embedded = false,
   shopBasePath = "/",
+  catalogBrand,
 }: ShopNavProps) {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
@@ -452,13 +676,24 @@ export function ShopNav({
         onOpenCustom?.();
         closeMobileMenu();
       }}
+      catalogBrand={
+        catalogBrand
+          ? {
+              value: catalogBrand.value,
+              onChange: (brand) => {
+                catalogBrand.onChange(brand);
+                closeMobileMenu();
+              },
+            }
+          : undefined
+      }
       t={t}
     />
   );
 
   function renderDesktopNavSection([id, labelKey]: readonly [ShopNavSectionId, string]) {
     const isActive = activeSection === id;
-    const linkButton = (
+    return (
       <button
         key={id}
         type="button"
@@ -481,14 +716,6 @@ export function ShopNav({
         <span className="relative z-[1]">{t(labelKey)}</span>
       </button>
     );
-    if (id === "catalogue" && !reduceMotion) {
-      return (
-        <motion.span key={id} animate={catalogueLinkControls} className="inline-flex">
-          {linkButton}
-        </motion.span>
-      );
-    }
-    return linkButton;
   }
 
   return (
@@ -544,9 +771,8 @@ export function ShopNav({
             >
               <DingryLogo animate={false} interactive />
             </a>
-            <div className="dingry-nav-tagline hidden lg:block" aria-hidden="true">
+            <div className="dingry-nav-tagline max-md:hidden">
               <span className="dingry-typo-manifesto">{t("brand.manifesto")}</span>
-              <span className="dingry-typo-street dingry-nav-tagline__street">{t("brand.streetLine")}</span>
             </div>
           </div>
           <motion.div
@@ -554,7 +780,20 @@ export function ShopNav({
             className="dingry-nav-menu hidden shrink-0 items-center justify-center gap-3 justify-self-center md:flex lg:gap-5"
           >
             <LayoutGroup id="dingry-shop-nav-menu">
-              {renderDesktopNavSection(NAV_SECTION_LINKS[0])}
+              {catalogBrand ? (
+                <motion.span animate={catalogueLinkControls} className="inline-flex">
+                  <ShopNavCatalogMenu
+                    isActive={activeSection === "catalogue"}
+                    reduceMotion={reduceMotion}
+                    collectionLabel={t(NAV_SECTION_LINKS[0][1])}
+                    brandValue={catalogBrand.value}
+                    onBrandChange={catalogBrand.onChange}
+                    onGoCatalogue={() => goSection("catalogue")}
+                  />
+                </motion.span>
+              ) : (
+                renderDesktopNavSection(NAV_SECTION_LINKS[0])
+              )}
               {onOpenCustom ? (
                 <button
                   type="button"

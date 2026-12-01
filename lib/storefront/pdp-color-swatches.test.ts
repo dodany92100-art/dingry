@@ -10,14 +10,15 @@ const product = (id: number, label: string): SimilarProductCard => ({
 });
 
 describe("pdpColorVariantChoices", () => {
-  it("exclut le coloris actif", () => {
+  it("inclut le coloris actif et les autres", () => {
     const choices = pdpColorVariantChoices([
       product(6, "BLACK"),
       product(35, "WHITE"),
       product(27, "GREY"),
     ]);
-    expect(choices.map((c) => c.label)).not.toContain("BLACK");
-    expect(choices).toHaveLength(2);
+    expect(choices.map((c) => c.label)).toContain("BLACK");
+    expect(choices).toHaveLength(3);
+    expect(choices.find((c) => c.isActive)?.label).toBe("BLACK");
   });
 
   it("ordonne du plus clair au plus foncé", () => {

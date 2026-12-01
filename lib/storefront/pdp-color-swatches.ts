@@ -21,13 +21,13 @@ export function swatchLuminanceForColorLabel(label: string): number {
   return relativeLuminanceFromHex(swatchHexForColorLabel(label));
 }
 
-/** Pastilles PDP : autres coloris seulement, du plus clair au plus foncé. */
+/** Pastilles PDP : toute la ligne coloris, du plus clair au plus foncé (actif inclus pour le contour sélection). */
 export function pdpColorVariantChoices(variants: readonly SimilarProductCard[]): SimilarProductCard[] {
-  return variants
-    .filter((item) => !item.isActive)
-    .sort((a, b) => swatchLuminanceForColorLabel(b.label) - swatchLuminanceForColorLabel(a.label));
+  return [...variants].sort(
+    (a, b) => swatchLuminanceForColorLabel(b.label) - swatchLuminanceForColorLabel(a.label),
+  );
 }
 
 export function shouldShowPdpColorPicker(variants: readonly SimilarProductCard[]): boolean {
-  return variants.length > 1 && pdpColorVariantChoices(variants).length > 0;
+  return variants.length > 1;
 }

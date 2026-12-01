@@ -4,7 +4,7 @@
     "streetLine": "ROCKTHESTREET"
   },
   "nav": {
-    "collection": "Collection",
+    "collection": "Collections",
     "atelier": "Atelier",
     "heritage": "Origins",
     "lookbook": "Lookbook",
@@ -65,7 +65,7 @@
     "links": {
       "dingry": "DINGRY",
       "rock-the-street": "Rock The Street",
-      "fyma": "FYMA"
+      "fyma": "Fuck You Mon Amour"
     },
     "dingry": {
       "title": "DINGRY",

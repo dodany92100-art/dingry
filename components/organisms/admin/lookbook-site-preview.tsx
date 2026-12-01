@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { AdminLookbookSlideView } from "@/lib/admin/types";
 import { collageSlotForIndex, isLookbookVideoUrl, partitionLookbookMontage } from "@/lib/lookbook-moodboard";
+import { CATALOG_BRAND_BAND_LOGO_ASSETS } from "@/lib/catalog-brand-logos";
 import styles from "./lookbook-site-preview.module.css";
 
 type LookbookSitePreviewProps = {
@@ -34,7 +35,13 @@ export function LookbookSitePreview({ slides }: LookbookSitePreviewProps) {
   return (
     <div className={styles.frame} aria-label="Aperçu lookbook sur la boutique">
       <header className={styles.header}>
-        <p className={styles.brandMark}>DINGRY PARIS</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- aligné vitrine */}
+        <img
+          src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
+          alt="DINGRY Paris"
+          className={styles.brandMarkLogo}
+          decoding="async"
+        />
         <p className={styles.titleHeading}>
           <span>LOOKBOOK</span>
           <span className={styles.titleSep} aria-hidden>

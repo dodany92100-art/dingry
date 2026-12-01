@@ -14,13 +14,13 @@
   text-align: center;
 }
 
-.brandMark {
+.brandMarkLogo {
+  display: block;
   margin: 0;
-  font-size: 7px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: #fff;
+  height: 1.1rem;
+  width: auto;
+  max-width: 6rem;
+  object-fit: contain;
 }
 
 .titleHeading {

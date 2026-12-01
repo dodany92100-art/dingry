@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LegalDocumentLetterhead } from "@/components/atoms/legal-document-letterhead";
 import { DINGRY_LEGAL_CLOSING } from "@/lib/dingry-legal";
 import { LEGAL_DOCUMENTS, type LegalDocId } from "@/lib/legal-placeholders";
 
@@ -33,12 +34,17 @@ export default async function LegalDocPage({ params }: PageProps) {
 
   return (
     <article>
-      <Link
-        href="/"
-        className="text-[10px] uppercase tracking-[0.22em] text-white/45 transition hover:text-white"
-      >
-        ← Boutique
-      </Link>
+      <header className="relative mb-2 min-h-10">
+        <Link
+          href="/"
+          className="text-[10px] uppercase tracking-[0.22em] text-white/45 transition hover:text-white"
+        >
+          ← Boutique
+        </Link>
+        <div className="absolute right-0 top-0">
+          <LegalDocumentLetterhead />
+        </div>
+      </header>
       <h1 className="mt-6 text-2xl font-bold uppercase tracking-wide">{content.title}</h1>
       <p className="mt-2 text-sm text-white/50">{content.subtitle}</p>
       <div className="mt-8 space-y-6">

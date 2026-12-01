@@ -129,16 +129,6 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const previous = root.getAttribute("data-theme");
-    root.setAttribute("data-theme", "light");
-    return () => {
-      if (previous) root.setAttribute("data-theme", previous);
-      else root.removeAttribute("data-theme");
-    };
-  }, []);
-
-  useEffect(() => {
     if (!ready || cart.length === 0) return;
     let cancelled = false;
     setQuoteState("loading");
