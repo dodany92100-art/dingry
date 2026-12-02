@@ -48,12 +48,14 @@ export function DingryNewsletterForm({ align = "start", inline = false }: Dingry
           centered ? "text-center" : "text-left"
         }`}
       >
-        <span className="dingry-newsletter-headline__title">{t("newsletter.title")}</span>
-        <span className="dingry-newsletter-headline__sep" aria-hidden>
-          {" "}
-          ·{" "}
+        <span className="gold-text dingry-newsletter-headline__foil">
+          <span className="dingry-newsletter-headline__title">{t("newsletter.title")}</span>
+          <span className="dingry-newsletter-headline__sep" aria-hidden>
+            {" "}
+            ·{" "}
+          </span>
+          <span className="dingry-newsletter-headline__drop">{t("newsletter.subtitle")}</span>
         </span>
-        <span className="dingry-newsletter-headline__drop">{t("newsletter.subtitle")}</span>
       </p>
       {status === "sent" ? (
         <p className="dingry-newsletter-thanks mt-3 text-[10px] tracking-[0.1em] text-white/65" role="status">

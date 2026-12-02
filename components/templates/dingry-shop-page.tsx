@@ -53,7 +53,6 @@ import { shopBasePathFromPathname, shopHref } from "@/lib/shop-base-path";
 import { bannerConfiguratorInitialLabel } from "@/lib/custom-city-banner";
 import { toggleCatalogWishlistFavorite } from "@/lib/shop/catalog-wishlist-toggle";
 import type { Brand } from "@/lib/admin/types";
-import { BrandHeritageBanners } from "@/components/organisms/shop/brand-heritage-banners";
 
 const ProductModal = dynamic(
   () => import("@/components/organisms/shop/product-modal").then((m) => ({ default: m.ProductModal })),
@@ -87,6 +86,8 @@ const prefetchAtelierCustomSection = () => import("@/components/organisms/shop/a
 
 const prefetchHeritageSection = () => import("@/components/organisms/shop/heritage-section");
 
+const prefetchBrandHeritageBanners = () => import("@/components/organisms/shop/brand-heritage-banners");
+
 const prefetchShopFooter = () => import("@/components/organisms/shop-footer");
 
 const LookbookCatalogStrip = dynamic(
@@ -109,6 +110,14 @@ const HeritageSection = dynamic(
   () =>
     prefetchHeritageSection().then((m) => ({
       default: m.HeritageSection,
+    })),
+  { ssr: false },
+);
+
+const BrandHeritageBanners = dynamic(
+  () =>
+    prefetchBrandHeritageBanners().then((m) => ({
+      default: m.BrandHeritageBanners,
     })),
   { ssr: false },
 );
@@ -471,7 +480,15 @@ function DingryShopPageInner() {
             showAdminIdBadge={adminSession}
             adminAdjust={adminSession}
           />
-          <BrandHeritageBanners onDiscoverBrand={handleDiscoverBrandBanner} adminAdjust={adminSession} />
+          <LazyWhenVisible
+            scrollRootRef={pageScrollRef}
+            id="editorial-banners"
+            prefetch={prefetchBrandHeritageBanners}
+            rootMargin="280px 0px 64px 0px"
+            placeholderClassName="dingry-gold-rule-top min-h-[24rem] [contain-intrinsic-size:auto_24rem] [content-visibility:auto]"
+          >
+            <BrandHeritageBanners onDiscoverBrand={handleDiscoverBrandBanner} adminAdjust={adminSession} />
+          </LazyWhenVisible>
           <LazyWhenVisible
             scrollRootRef={pageScrollRef}
             id="atelier-custom"

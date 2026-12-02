@@ -24,7 +24,7 @@ type LazyWhenVisibleProps = {
   id?: string;
 };
 
-const DEFAULT_ROOT_MARGIN = "640px 0px 96px 0px";
+const DEFAULT_ROOT_MARGIN = "480px 0px 72px 0px";
 
 /** IntersectionObserver n’accepte que px ou % (pas min(), vh, calc…). */
 function sanitizeRootMargin(margin: string): string {

@@ -5,6 +5,14 @@ export const DINGRY_HERITAGE_BASELINE = "LE LUXE EST DANS L'ATTITUDE";
 export const DINGRY_HERITAGE_HOMEPAGE_HOOK =
   "DINGRY s'affranchit des codes traditionnels pour imposer sa propre définition du luxe.";
 
+/** Bandeau Origines (vitrine) — carte portrait + accroche. */
+export const DINGRY_ORIGINES_BAND_TITLE = "L'histoire d'une attitude";
+
+export const DINGRY_ORIGINES_BAND_TEASER =
+  "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers chaque pièce.";
+
+export const DINGRY_ORIGINES_BAND_CTA = "Lire plus";
+
 /** Bandeau ORIGINES (home uniquement) — textes validés mot pour mot. */
 export const DINGRY_ORIGINES_PHILOSOPHY_TITLE = "Le luxe est dans l'attitude";
 

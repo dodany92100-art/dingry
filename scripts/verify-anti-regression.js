@@ -179,6 +179,97 @@ try {
   logError(`Journal CRM : ${detail}`);
 }
 
+// 9. Perf vitrine — un fetch focus, bandeaux lazy, hero ne monte pas toutes les slides en mémoire
+let vitrinePerfOk = true;
+
+const focusHookPath = path.join(
+  root,
+  'components/organisms/shop/hooks/use-editorial-banner-focus-map.ts',
+);
+const bannersPath = path.join(root, 'components/organisms/shop/brand-heritage-banners.tsx');
+const shopShopFocusShop = '/api/shop/editorial-banner-focus';
+
+if (!fs.existsSync(focusHookPath)) {
+  logError('Hook manquant : components/organisms/shop/hooks/use-editorial-banner-focus-map.ts');
+  vitrinePerfOk = false;
+} else if (!fs.readFileSync(focusHookPath, 'utf8').includes(`fetch("${shopShopFocusShop}")`)) {
+  logError('use-editorial-banner-focus-map.ts doit charger le focus via un seul GET shop.');
+  vitrinePerfOk = false;
+}
+
+if (fs.existsSync(bannersPath)) {
+  const bannersSrc = fs.readFileSync(bannersPath, 'utf8');
+  if (bannersSrc.includes(`fetch("${shopShopFocusShop}")`)) {
+    logError(
+      'brand-heritage-banners.tsx ne doit pas GET editorial-banner-focus (déléguer au hook partagé).',
+    );
+    vitrinePerfOk = false;
+  }
+  if (!bannersSrc.includes('useEditorialBannerFocusMap')) {
+    logError('brand-heritage-banners.tsx doit utiliser useEditorialBannerFocusMap.');
+    vitrinePerfOk = false;
+  }
+} else {
+  logError('components/organisms/shop/brand-heritage-banners.tsx introuvable.');
+  vitrinePerfOk = false;
+}
+
+if (fs.existsSync(shopPagePath)) {
+  const shopPage = fs.readFileSync(shopPagePath, 'utf8');
+  const heritageLazy =
+    shopPage.includes('prefetchBrandHeritageBanners') &&
+    shopPage.includes('<BrandHeritageBanners') &&
+    /LazyWhenVisible[\s\S]*BrandHeritageBanners/.test(shopPage);
+  if (!heritageLazy) {
+    logError(
+      'dingry-shop-page.tsx : BrandHeritageBanners doit être monté via LazyWhenVisible + prefetch chunk.',
+    );
+    vitrinePerfOk = false;
+  }
+}
+
+const heroPath = path.join(root, 'components/organisms/shop/shop-hero.tsx');
+if (fs.existsSync(heroPath)) {
+  const heroSrc = fs.readFileSync(heroPath, 'utf8');
+  if (!heroSrc.includes('shouldMountMedia')) {
+    logError('shop-hero.tsx : médias limités (shouldMountMedia — active + slide suivante).');
+    vitrinePerfOk = false;
+  }
+} else {
+  logError('components/organisms/shop/shop-hero.tsx introuvable.');
+  vitrinePerfOk = false;
+}
+
+const globalsPath = path.join(root, 'app/globals.css');
+const luxeFramePath = path.join(root, 'styles/dingry-luxe-gold-frame.css');
+if (!fs.existsSync(luxeFramePath)) {
+  logError('styles/dingry-luxe-gold-frame.css introuvable (cadre or partagé).');
+  vitrinePerfOk = false;
+} else if (fs.existsSync(globalsPath)) {
+  const globalsCss = fs.readFileSync(globalsPath, 'utf8');
+  if (!globalsCss.includes('dingry-luxe-gold-frame.css')) {
+    logError('app/globals.css doit importer styles/dingry-luxe-gold-frame.css.');
+    vitrinePerfOk = false;
+  }
+}
+
+const catalogBandPath = path.join(root, 'components/molecules/shop/catalog-brand-logo-band.tsx');
+if (fs.existsSync(catalogBandPath)) {
+  const bandSrc = fs.readFileSync(catalogBandPath, 'utf8');
+  if (bandSrc.includes('fetch("/api/shop/catalog-brand-logo-scale")')) {
+    logError('catalog-brand-logo-band.tsx : fetch échelles → useCatalogBrandLogoScale.');
+    vitrinePerfOk = false;
+  }
+  if (!bandSrc.includes('useCatalogBrandLogoScale')) {
+    logError('catalog-brand-logo-band.tsx doit utiliser useCatalogBrandLogoScale.');
+    vitrinePerfOk = false;
+  }
+}
+
+if (vitrinePerfOk) {
+  logSuccess('Perf vitrine : focus unique, bandeaux lazy, hero partiel, hooks tuning.');
+}
+
 console.log('');
 if (errorsCount > 0) {
   console.error(`${RED}💥 ${errorsCount} erreur(s). Corrige avant push/commit.${RESET}\n`);

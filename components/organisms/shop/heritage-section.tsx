@@ -2,8 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
-import { DINGRY_FAVICON_SRC, DINGRY_HERITAGE_EDITORIAL_SRC } from "@/lib/dingry-brand";
-import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
+import {
+  DINGRY_FAVICON_SRC,
+  DINGRY_HERITAGE_FOUNDER_SRC,
+  DINGRY_ORIGINES_BAND_PORTRAIT_SRC,
+} from "@/lib/dingry-brand";
+import {
+  DINGRY_HERITAGE_CHRONOLOGY,
+  DINGRY_ORIGINES_BAND_CTA,
+  DINGRY_ORIGINES_BAND_TEASER,
+  DINGRY_ORIGINES_BAND_TITLE,
+} from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
@@ -75,7 +84,6 @@ export function HeritageSection({
   const chronology =
     dict.heritage.chronology.length > 0 ? dict.heritage.chronology : DINGRY_HERITAGE_CHRONOLOGY;
   const { copy } = useShopStorefrontCopy();
-  const preview = copy.heritagePreview;
   const details = copy.heritageDetails;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [focusY, setFocusY] = useState(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
@@ -88,6 +96,7 @@ export function HeritageSection({
   const focusTouchedRef = useRef(false);
 
   useEffect(() => {
+    if (!adminAdjust) return;
     let cancelled = false;
     void fetch("/api/shop/origines-focus")
       .then((response) => (response.ok ? response.json() : null))
@@ -108,7 +117,7 @@ export function HeritageSection({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [adminAdjust]);
 
   function saveOriginesAdjust() {
     if (!adminAdjust || focusStatus === "saving") return;
@@ -247,48 +256,62 @@ export function HeritageSection({
       ) : null}
 
       <div className={styles.previewCard}>
-        <img
-          src={DINGRY_HERITAGE_EDITORIAL_SRC}
-          alt=""
-          aria-hidden
-          className={styles.previewMedia}
-          style={{
-            objectPosition: originesPreviewObjectPosition(focusY),
-            filter: `brightness(${(0.35 + 0.65 * (opacity / 100)).toFixed(3)}) saturate(1.05)`,
-          }}
-        />
-        <div className={styles.previewVeil} aria-hidden style={{ opacity: (100 - opacity) / 100 }} />
-        <div className={styles.previewGrid}>
-          <div className={styles.previewCol}>
-            <h2 className={styles.previewTitle}>
-              {preview.titleLine1}
-              <br />
-              {preview.titleLine2}
-            </h2>
-            <p className={styles.previewLead}>{preview.philosophyLead}</p>
-            <p className={styles.previewHook}>{preview.philosophyHook}</p>
-          </div>
-
-          <div className={styles.previewDivider} aria-hidden />
-
-          <div className={styles.previewCol}>
-            <p className={styles.previewKicker}>{preview.founderKicker}</p>
-            <p className={styles.previewHook}>{preview.founderHook}</p>
-            <p className={styles.previewHook}>{preview.founderOutro}</p>
-            <div className={styles.ctaRow}>
-              <button
-                type="button"
-                className={`${styles.ctaBtn} dingry-interactive-luxe`}
-                onClick={() => revealDetailsAndScroll("origines-fondateur")}
-              >
-                <span className="gold-text">{preview.ctaFounder}</span>
-              </button>
-            </div>
+        <figure className={styles.previewFigure}>
+          <img
+            src={DINGRY_ORIGINES_BAND_PORTRAIT_SRC}
+            alt=""
+            className={styles.previewFigureMedia}
+            style={
+              adminAdjust
+                ? {
+                    objectPosition: originesPreviewObjectPosition(focusY),
+                    filter: `grayscale(1) contrast(1.08) brightness(${(0.35 + 0.65 * (opacity / 100)).toFixed(3)})`,
+                  }
+                : undefined
+            }
+            width={640}
+            height={640}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div className={styles.previewStory}>
+          <h2 className={styles.previewStoryTitle}>{DINGRY_ORIGINES_BAND_TITLE}</h2>
+          <p className={styles.previewStoryBody}>{DINGRY_ORIGINES_BAND_TEASER}</p>
+          <div className={styles.ctaRow}>
+            <button
+              type="button"
+              className={`${styles.ctaBtn} dingry-interactive-luxe`}
+              onClick={() => revealDetailsAndScroll("origines-philosophie")}
+            >
+              <span className="gold-text">
+                {DINGRY_ORIGINES_BAND_CTA}
+                <span aria-hidden> →</span>
+              </span>
+            </button>
           </div>
         </div>
       </div>
 
-      <p className="mt-3 text-center text-xs tracking-[0.12em] text-white/45">{preview.homepageHook}</p>
+      {!detailsOpen ? (
+      <section className={styles.teaserChronology} aria-labelledby="origines-teaser-chronology-title">
+        <h2 id="origines-teaser-chronology-title" className={styles.detailChronologyTitle}>
+          {t("heritageReader.chronologyTitle")}
+        </h2>
+        <div className={styles.detailChronologyTrack}>
+          <div className={styles.detailChronologyLine} aria-hidden />
+          <ol className={styles.detailChronologyList}>
+            {chronology.map((milestone) => (
+              <li key={milestone.year} className={styles.detailChronologyItem}>
+                <span className={styles.detailChronologyMarker} aria-hidden />
+                <p className={styles.detailChronologyYear}>{milestone.year}</p>
+                <p className={styles.detailChronologyLabel}>{milestone.label}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      ) : null}
 
       {detailsOpen ? (
         <div className={styles.detailExpand}>
@@ -313,7 +336,7 @@ export function HeritageSection({
             <article id="origines-fondateur" className={styles.detailCard}>
               <figure className={styles.detailVisual}>
                 <img
-                  src={details.founder.imageUrl}
+                  src={details.founder.imageUrl || DINGRY_HERITAGE_FOUNDER_SRC}
                   alt=""
                   className={styles.detailVisualMedia}
                   loading="lazy"

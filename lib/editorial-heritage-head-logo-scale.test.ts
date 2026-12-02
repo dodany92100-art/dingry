@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampEditorialHeadLogoScale,
   DEFAULT_EDITORIAL_HEAD_LOGO_SCALE_MAP,
+  editorialHeadLogoScaleLabel,
   normalizeEditorialHeadLogoScaleMap,
 } from "@/lib/editorial-heritage-head-logo-scale";
 
@@ -10,6 +11,12 @@ describe("editorial-heritage-head-logo-scale", () => {
     expect(clampEditorialHeadLogoScale(50)).toBe(65);
     expect(clampEditorialHeadLogoScale(200)).toBe(180);
     expect(clampEditorialHeadLogoScale(102.2)).toBe(102);
+  });
+
+  it("libellés admin par bandeau", () => {
+    expect(editorialHeadLogoScaleLabel("dingry")).toBe("DINGRY");
+    expect(editorialHeadLogoScaleLabel("fyma")).toBe("FYMA");
+    expect(editorialHeadLogoScaleLabel("rockTheStreet")).toBe("Rock The Street");
   });
 
   it("normalise les tailles par bandeau", () => {

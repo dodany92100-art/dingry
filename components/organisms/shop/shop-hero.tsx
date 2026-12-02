@@ -230,9 +230,22 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
       onMouseEnter={pauseAuto}
       onMouseLeave={resumeAuto}
     >
+      <svg aria-hidden className="pointer-events-none absolute h-0 w-0 overflow-hidden" focusable="false">
+        <defs>
+          <linearGradient id="dingry-gold-gradient-hero-nav" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#bf953f" />
+            <stop offset="38%" stopColor="#fcf6ba" />
+            <stop offset="50%" stopColor="#fbf5b7" />
+            <stop offset="62%" stopColor="#fcf6ba" />
+            <stop offset="100%" stopColor="#b38728" />
+          </linearGradient>
+        </defs>
+      </svg>
       <div className={styles.stage} aria-live="polite">
         {heroSlides.map((slide, index) => {
           const isActive = index === activeIndex;
+          const nextIndex = slideCount > 0 ? (activeIndex + 1) % slideCount : 0;
+          const shouldMountMedia = isActive || index === nextIndex;
           const framing = effectiveFraming(slide);
           const imageStyle = shopHeroFramingStyle(framing);
           const isSymbolHeroSlide = Boolean(slide.symbolHero);
@@ -243,7 +256,7 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
               className={`${styles.slide} ${isActive ? styles.slideActive : ""}`}
               aria-hidden={!isActive}
             >
-              {isSymbolHeroSlide ? (
+              {!shouldMountMedia ? null : isSymbolHeroSlide ? (
                 <div className={styles.brandBandStage}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -438,7 +451,7 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
         <>
           <button
             type="button"
-            className={`${styles.navBtn} ${styles.navBtnPrev}`}
+            className={`${styles.navBtn} ${styles.navBtnPrev} dingry-luxe-gold-frame dingry-luxe-gold-frame--strong dingry-nav-custom-tab dingry-interactive-luxe`}
             onClick={goPrev}
             aria-label="Image précédente"
           >
@@ -448,7 +461,7 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           </button>
           <button
             type="button"
-            className={`${styles.navBtn} ${styles.navBtnNext}`}
+            className={`${styles.navBtn} ${styles.navBtnNext} dingry-luxe-gold-frame dingry-luxe-gold-frame--strong dingry-nav-custom-tab dingry-interactive-luxe`}
             onClick={goNext}
             aria-label="Image suivante"
           >
@@ -480,7 +493,7 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           <button
             type="button"
             onClick={onDiscoverCollection}
-            className="dingry-gold-pill-btn dingry-interactive-luxe pointer-events-auto px-6 py-3 text-[10px] font-semibold tracking-[0.28em] uppercase"
+            className="dingry-gold-pill-btn dingry-nav-custom-tab dingry-interactive-luxe pointer-events-auto rounded-full px-6 py-3 text-[10px] font-semibold tracking-[0.28em] uppercase"
           >
             <span className="gold-text">{t("cart.drawer.discoverCollection")}</span>
           </button>

@@ -46,7 +46,10 @@ export const DINGRY_HERITAGE_EDITORIAL_SRC = "/dingry-heritage-editorial.jpg";
 /** Couverture chapitre Philosophie (Royal Wear / Rock The Street) · R2 (Streetpress bloque le hotlink). */
 export const DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC = DINGRY_EDITORIAL_IMAGE_URL;
 
-/** Portrait · onglet Héritage « Le fondateur » (Sully Sefil). */
+/** Portrait · bandeau Origines (vitrine) — copie locale du visuel Spotify (évite blocage CSP / hotlink). */
+export const DINGRY_ORIGINES_BAND_PORTRAIT_SRC = "/dingry-origines-band-portrait.jpg";
+
+/** Portrait · détail / lecteur Héritage « Le fondateur ». */
 export const DINGRY_HERITAGE_FOUNDER_SRC = "/dingry-heritage-founder.jpg";
 
 /** Chapitre musique · « Les premières expressions » (Sully Sefil & Busta Flex). */
