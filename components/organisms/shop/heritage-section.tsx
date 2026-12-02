@@ -84,7 +84,6 @@ export function HeritageSection({
   const chronology =
     dict.heritage.chronology.length > 0 ? dict.heritage.chronology : DINGRY_HERITAGE_CHRONOLOGY;
   const { copy } = useShopStorefrontCopy();
-  const preview = copy.heritagePreview;
   const details = copy.heritageDetails;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [focusY, setFocusY] = useState(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
@@ -313,8 +312,6 @@ export function HeritageSection({
         </div>
       </section>
       ) : null}
-
-      <p className="mt-3 text-center text-xs tracking-[0.12em] text-white/45">{preview.homepageHook}</p>
 
       {detailsOpen ? (
         <div className={styles.detailExpand}>

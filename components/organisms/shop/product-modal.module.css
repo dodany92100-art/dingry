@@ -1161,23 +1161,22 @@
 }
 
 .descriptionAccordionSummary::after {
-  content: "+";
+  content: "";
   flex-shrink: 0;
   align-self: center;
-  margin-left: 0.15rem;
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
-  font-weight: 300;
-  line-height: 1;
-  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  transform: translateY(0.02em);
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-left: 0.35rem;
+  border-right: 1.5px solid rgb(216 185 106 / 0.95);
+  border-bottom: 1.5px solid rgb(216 185 106 / 0.95);
+  transform: rotate(45deg) translateY(-0.12em);
+  transform-origin: center;
+  transition: transform 0.22s ease, border-color 0.22s ease;
 }
 
 .descriptionAccordion[open] .descriptionAccordionSummary::after {
-  content: "−";
+  transform: rotate(-135deg) translateY(0.08em);
+  border-color: rgb(252 246 186 / 0.95);
 }
 
 .descriptionAccordionBody {

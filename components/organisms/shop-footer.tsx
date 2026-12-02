@@ -53,7 +53,7 @@ function FooterNavColumn({
 }) {
   return (
     <div id={id} className={`flex flex-col items-start text-left ${className}`} style={style}>
-      <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow gold-text mb-2">{title}</p>
+      <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow mb-2">{title}</p>
       <ul className="space-y-1.5">{children}</ul>
     </div>
   );

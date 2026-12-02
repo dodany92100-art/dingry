@@ -2564,6 +2564,37 @@ body {
   box-shadow: none !important;
 }
 
+/** PDP standard — CTA blanc / texte noir (MWG), priorité sur le foil or global. */
+.dingry-shop .dingry-pdp-add-btn--white:not(:disabled),
+.dingry-shop .dingry-pdp-dark .dingry-pdp-add-btn--white:not(:disabled),
+.dingry-shop .dingry-sale-ui .dingry-pdp-add-btn--white:not(:disabled) {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid #fff !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.dingry-shop .dingry-pdp-add-btn--white:not(:disabled):hover,
+.dingry-shop .dingry-pdp-dark .dingry-pdp-add-btn--white:not(:disabled):hover,
+.dingry-shop .dingry-sale-ui .dingry-pdp-add-btn--white:not(:disabled):hover {
+  background: #fff !important;
+  color: #000 !important;
+  filter: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.dingry-shop .dingry-pdp-add-btn--white:disabled,
+.dingry-shop .dingry-pdp-dark .dingry-pdp-add-btn--white:disabled {
+  background: #fff !important;
+  color: rgb(0 0 0 / 0.35) !important;
+  border: 1px solid rgb(255 255 255 / 0.85) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
 /* Hero : ombre réservée aux titres — sous-titres lisibles comme le header (blanc doux, sans halo). */
 .dingry-hero-copy {
   text-shadow: none;
@@ -3516,7 +3547,7 @@ body {
   -webkit-text-fill-color: rgb(201 162 39 / 0.95);
 }
 
-/** Colonnes nav footer : libellé doré seul (pas pilule / pas dégradé). */
+/** Colonnes nav footer : libellé doré seul (pas pilule / pas dégradé / pas reflet). */
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-col-eyebrow {
   display: block;
   min-height: 0;
@@ -3529,9 +3560,11 @@ body {
   font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  color: rgb(216 185 106 / 0.92);
+  -webkit-text-fill-color: rgb(216 185 106 / 0.92);
+  background: none;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-col-eyebrow.gold-text,
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-payment-band__copy.gold-text {
   background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
   -webkit-background-clip: text;
