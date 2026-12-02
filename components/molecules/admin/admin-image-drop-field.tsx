@@ -14,6 +14,7 @@ type AdminImageDropFieldProps = {
   onFile: (file: File) => void;
   /** Zone large 21/9 sans visuel, ou bande compacte de remplacement. */
   variant?: "empty" | "compact";
+  hint?: string;
 };
 
 export function AdminImageDropField({
@@ -21,6 +22,7 @@ export function AdminImageDropField({
   converting = false,
   onFile,
   variant = "compact",
+  hint = "WebP recommandé · 1 Mo max",
 }: AdminImageDropFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -101,7 +103,7 @@ export function AdminImageDropField({
               ? "Glisser-déposer une photo"
               : "Glisser-déposer ou parcourir"}
       </p>
-      <p className="text-[9px] tracking-[0.12em] text-white/35">WebP recommandé · 1 Mo max</p>
+      <p className="text-[9px] tracking-[0.12em] text-white/35">{hint}</p>
     </div>
   );
 }

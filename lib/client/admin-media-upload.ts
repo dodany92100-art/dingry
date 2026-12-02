@@ -7,6 +7,10 @@ import {
   CRM_CONTENT_IMAGE_MAX_LABEL,
   CRM_CONTENT_IMAGE_MAX_SOURCE_BYTES,
   CRM_CONTENT_IMAGE_MAX_SOURCE_LABEL,
+  VITRINE_HERITAGE_DETAIL_IMAGE_MAX_BYTES,
+  VITRINE_HERITAGE_DETAIL_IMAGE_MAX_LABEL,
+  VITRINE_HERITAGE_DETAIL_IMAGE_MAX_SOURCE_BYTES,
+  VITRINE_HERITAGE_DETAIL_IMAGE_MAX_SOURCE_LABEL,
 } from "@/lib/admin/image-limits";
 import {
   prepareProductImage,
@@ -19,6 +23,8 @@ type PrepareAndUploadOptions = {
   face?: "recto" | "verso";
   /** Lookbook / bannière : WebP navigateur · 8 Mo max après conversion. */
   contentImage?: boolean;
+  /** Cartes Origines vitrine : WebP · 500 Ko max après conversion. */
+  heritageDetailImage?: boolean;
 };
 
 export type PrepareAndUploadResult =
@@ -32,15 +38,23 @@ export async function prepareAndUploadAdminImage(
   options?: PrepareAndUploadOptions,
 ): Promise<PrepareAndUploadResult> {
   try {
-    const compress: PrepareProductImageOptions | undefined = options?.contentImage
+    const compress: PrepareProductImageOptions | undefined = options?.heritageDetailImage
       ? {
-          maxSourceBytes: CRM_CONTENT_IMAGE_MAX_SOURCE_BYTES,
-          maxSourceLabel: CRM_CONTENT_IMAGE_MAX_SOURCE_LABEL,
-          maxOutputBytes: CRM_CONTENT_IMAGE_MAX_BYTES,
-          maxOutputLabel: CRM_CONTENT_IMAGE_MAX_LABEL,
-          maxEdge: 2400,
+          maxSourceBytes: VITRINE_HERITAGE_DETAIL_IMAGE_MAX_SOURCE_BYTES,
+          maxSourceLabel: VITRINE_HERITAGE_DETAIL_IMAGE_MAX_SOURCE_LABEL,
+          maxOutputBytes: VITRINE_HERITAGE_DETAIL_IMAGE_MAX_BYTES,
+          maxOutputLabel: VITRINE_HERITAGE_DETAIL_IMAGE_MAX_LABEL,
+          maxEdge: 1600,
         }
-      : undefined;
+      : options?.contentImage
+        ? {
+            maxSourceBytes: CRM_CONTENT_IMAGE_MAX_SOURCE_BYTES,
+            maxSourceLabel: CRM_CONTENT_IMAGE_MAX_SOURCE_LABEL,
+            maxOutputBytes: CRM_CONTENT_IMAGE_MAX_BYTES,
+            maxOutputLabel: CRM_CONTENT_IMAGE_MAX_LABEL,
+            maxEdge: 2400,
+          }
+        : undefined;
     const prepared = await prepareProductImage(source, compress);
     try {
       const uploaded = await uploadAdminImageToR2(prepared, options);

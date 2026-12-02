@@ -4,24 +4,22 @@ import {
   DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC,
 } from "@/lib/dingry-brand";
 import {
-  DINGRY_HERITAGE_HOMEPAGE_HOOK,
+  DINGRY_ORIGINES_BAND_CTA,
+  DINGRY_ORIGINES_BAND_TEASER,
+  DINGRY_ORIGINES_BAND_TITLE,
   DINGRY_ORIGINES_FOUNDER_BODY,
   DINGRY_ORIGINES_FOUNDER_TITLE,
   DINGRY_ORIGINES_PHILOSOPHY_BODY,
   DINGRY_ORIGINES_PHILOSOPHY_TITLE,
-  DINGRY_ORIGINES_PREVIEW_FOUNDER_HOOK,
-  DINGRY_ORIGINES_PREVIEW_FOUNDER_KICKER,
-  DINGRY_ORIGINES_PREVIEW_FOUNDER_OUTRO,
-  DINGRY_ORIGINES_PREVIEW_PHILOSOPHY_HOOK,
-  DINGRY_ORIGINES_PREVIEW_PHILOSOPHY_LEAD,
 } from "@/lib/dingry-heritage-content";
 
 export const STOREFRONT_COPY_LIMITS = {
   catalogLabel: 28,
-  heritageTitleLine: 26,
+  heritageBandTitle: 56,
+  /** Accroche bandeau portrait Origines (texte validé ≈ 230 car.). */
+  heritageBandTeaser: 280,
   heritageShort: 90,
   heritageBody: 220,
-  heritageKicker: 40,
   footerManifesto: 40,
   footerColumn: 22,
   heritageCta: 32,
@@ -32,17 +30,11 @@ export const STOREFRONT_COPY_LIMITS = {
 
 export type ShopStorefrontCatalogCopy = Partial<Record<CatalogFilter, string>>;
 
+/** Bandeau portrait Origines sur l’accueil vitrine (titre, accroche, CTA). */
 export type ShopStorefrontHeritagePreviewCopy = {
-  titleLine1: string;
-  titleLine2: string;
-  philosophyLead: string;
-  philosophyHook: string;
-  founderKicker: string;
-  founderHook: string;
-  founderOutro: string;
-  homepageHook: string;
-  ctaPhilosophy: string;
-  ctaFounder: string;
+  bandTitle: string;
+  bandTeaser: string;
+  bandCta: string;
 };
 
 export type ShopStorefrontHeritageDetailBlock = {
@@ -85,16 +77,9 @@ export const DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS: ShopStorefrontHeritageDet
 };
 
 export const DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW: ShopStorefrontHeritagePreviewCopy = {
-  titleLine1: "LE LUXE EST DANS",
-  titleLine2: "L'ATTITUDE",
-  philosophyLead: DINGRY_ORIGINES_PREVIEW_PHILOSOPHY_LEAD,
-  philosophyHook: DINGRY_ORIGINES_PREVIEW_PHILOSOPHY_HOOK,
-  founderKicker: DINGRY_ORIGINES_PREVIEW_FOUNDER_KICKER,
-  founderHook: DINGRY_ORIGINES_PREVIEW_FOUNDER_HOOK,
-  founderOutro: DINGRY_ORIGINES_PREVIEW_FOUNDER_OUTRO,
-  homepageHook: DINGRY_HERITAGE_HOMEPAGE_HOOK,
-  ctaPhilosophy: "Découvrir l'univers",
-  ctaFounder: "Découvrir son histoire",
+  bandTitle: DINGRY_ORIGINES_BAND_TITLE,
+  bandTeaser: DINGRY_ORIGINES_BAND_TEASER,
+  bandCta: DINGRY_ORIGINES_BAND_CTA,
 };
 
 export const DEFAULT_SHOP_STOREFRONT_FOOTER: ShopStorefrontFooterCopy = {
@@ -125,6 +110,23 @@ function clampMultilineBody(value: unknown, max: number, fallback: string): stri
   if (!trimmed) return fallback;
   if (trimmed.length <= max) return trimmed;
   return trimmed.slice(0, max).trimEnd();
+}
+
+const LEGACY_HERITAGE_BAND_TEASER_MAX = 220;
+
+function normalizeBandTeaser(value: unknown, fallback: string): string {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  const trimmed = value.trim();
+  const legacySlice = fallback.slice(0, LEGACY_HERITAGE_BAND_TEASER_MAX).trimEnd();
+  if (
+    trimmed.length >= LEGACY_HERITAGE_BAND_TEASER_MAX - 4 &&
+    trimmed.length <= LEGACY_HERITAGE_BAND_TEASER_MAX &&
+    fallback.startsWith(trimmed)
+  ) {
+    return fallback;
+  }
+  if (trimmed === legacySlice) return fallback;
+  return clampMultilineBody(trimmed, STOREFRONT_COPY_LIMITS.heritageBandTeaser, fallback);
 }
 
 function normalizeHeritageImageUrl(value: unknown, fallback: string): string {
@@ -193,55 +195,16 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
   return {
     catalog: normalizeCatalogCopy(record.catalog),
     heritagePreview: {
-      titleLine1: clampText(
-        heritageRecord.titleLine1,
-        STOREFRONT_COPY_LIMITS.heritageTitleLine,
-        heritageDefaults.titleLine1,
+      bandTitle: clampText(
+        heritageRecord.bandTitle,
+        STOREFRONT_COPY_LIMITS.heritageBandTitle,
+        heritageDefaults.bandTitle,
       ),
-      titleLine2: clampText(
-        heritageRecord.titleLine2,
-        STOREFRONT_COPY_LIMITS.heritageTitleLine,
-        heritageDefaults.titleLine2,
-      ),
-      philosophyLead: clampText(
-        heritageRecord.philosophyLead,
-        STOREFRONT_COPY_LIMITS.heritageShort,
-        heritageDefaults.philosophyLead,
-      ),
-      philosophyHook: clampText(
-        heritageRecord.philosophyHook,
-        STOREFRONT_COPY_LIMITS.heritageBody,
-        heritageDefaults.philosophyHook,
-      ),
-      founderKicker: clampText(
-        heritageRecord.founderKicker,
-        STOREFRONT_COPY_LIMITS.heritageKicker,
-        heritageDefaults.founderKicker,
-      ),
-      founderHook: clampText(
-        heritageRecord.founderHook,
-        STOREFRONT_COPY_LIMITS.heritageBody,
-        heritageDefaults.founderHook,
-      ),
-      founderOutro: clampText(
-        heritageRecord.founderOutro,
-        STOREFRONT_COPY_LIMITS.heritageShort,
-        heritageDefaults.founderOutro,
-      ),
-      homepageHook: clampText(
-        heritageRecord.homepageHook,
-        STOREFRONT_COPY_LIMITS.heritageBody,
-        heritageDefaults.homepageHook,
-      ),
-      ctaPhilosophy: clampText(
-        heritageRecord.ctaPhilosophy,
+      bandTeaser: normalizeBandTeaser(heritageRecord.bandTeaser, heritageDefaults.bandTeaser),
+      bandCta: clampText(
+        heritageRecord.bandCta,
         STOREFRONT_COPY_LIMITS.heritageCta,
-        heritageDefaults.ctaPhilosophy,
-      ),
-      ctaFounder: clampText(
-        heritageRecord.ctaFounder,
-        STOREFRONT_COPY_LIMITS.heritageCta,
-        heritageDefaults.ctaFounder,
+        heritageDefaults.bandCta,
       ),
     },
     heritageDetails: normalizeHeritageDetails(record.heritageDetails),

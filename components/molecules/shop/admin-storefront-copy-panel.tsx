@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
 import { CATALOG_FILTERS } from "@/lib/catalog-category";
+import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
+import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
+import { R2_VITRINE_HERITAGE_DETAIL_FOLDER } from "@/lib/client/admin-upload-image";
 import {
   STOREFRONT_COPY_LIMITS,
   type ShopStorefrontCopyConfig,
+  type ShopStorefrontHeritageDetailBlock,
 } from "@/lib/shop-storefront-copy";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
+
+const VITRINE_HERITAGE_FIELD_CLASS =
+  "w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white";
 
 type PanelMode = "catalog" | "heritage" | "footer";
 
@@ -60,14 +68,68 @@ function CharCount({ value, max }: { value: string; max: number }) {
   );
 }
 
+const STOREFRONT_COPY_OVERLAY_Z = 80;
+
 function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelProps & { onClose: () => void }) {
   const { copy, saveCopy, saving } = useShopStorefrontCopy();
   const [draft, setDraft] = useState<ShopStorefrontCopyConfig>(copy);
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [portalReady, setPortalReady] = useState(false);
+  const [uploadingDetail, setUploadingDetail] = useState<"philosophy" | "founder" | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
   useEffect(() => {
     setDraft(copy);
   }, [copy]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  function patchHeritageDetail(
+    block: "philosophy" | "founder",
+    patch: Partial<ShopStorefrontHeritageDetailBlock>,
+  ) {
+    setDraft((prev) => ({
+      ...prev,
+      heritageDetails: {
+        ...prev.heritageDetails,
+        [block]: { ...prev.heritageDetails[block], ...patch },
+      },
+    }));
+  }
+
+  async function uploadHeritageDetailImage(block: "philosophy" | "founder", file: File) {
+    setUploadError(null);
+    setUploadingDetail(block);
+    const result = await prepareAndUploadAdminImage(file, {
+      folder: R2_VITRINE_HERITAGE_DETAIL_FOLDER,
+      heritageDetailImage: true,
+    });
+    setUploadingDetail(null);
+    if (!result.ok) {
+      setUploadError(result.error);
+      return;
+    }
+    const url = result.uploaded?.url?.trim() ?? "";
+    if (url) {
+      patchHeritageDetail(block, { imageUrl: url });
+      return;
+    }
+    setUploadError(
+      result.file
+        ? "Stockage distant indisponible — réessaie dans quelques minutes."
+        : "Upload impossible — réessaie.",
+    );
+  }
 
   async function publish() {
     setStatus("idle");
@@ -82,9 +144,10 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
     if (ok) onClose();
   }
 
-  return (
+  const overlay = (
     <div
-      className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      className="fixed inset-0 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      style={{ zIndex: STOREFRONT_COPY_OVERLAY_Z }}
       role="presentation"
       onClick={onClose}
     >
@@ -142,18 +205,14 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
 
         {mode === "heritage" ? (
           <div className="grid gap-3">
+            <p className="text-[10px] leading-relaxed text-white/40">
+              Bandeau portrait + accroche affichés sur l&apos;accueil (section Origines).
+            </p>
             {(
               [
-                ["titleLine1", "Titre ligne 1", STOREFRONT_COPY_LIMITS.heritageTitleLine],
-                ["titleLine2", "Titre ligne 2", STOREFRONT_COPY_LIMITS.heritageTitleLine],
-                ["philosophyLead", "Accroche gauche", STOREFRONT_COPY_LIMITS.heritageShort],
-                ["philosophyHook", "Texte gauche", STOREFRONT_COPY_LIMITS.heritageBody],
-                ["founderKicker", "Surtitre droite", STOREFRONT_COPY_LIMITS.heritageKicker],
-                ["founderHook", "Texte droite", STOREFRONT_COPY_LIMITS.heritageBody],
-                ["founderOutro", "Fin colonne droite", STOREFRONT_COPY_LIMITS.heritageShort],
-                ["homepageHook", "Sous le bloc", STOREFRONT_COPY_LIMITS.heritageBody],
-                ["ctaPhilosophy", "Bouton gauche", STOREFRONT_COPY_LIMITS.heritageCta],
-                ["ctaFounder", "Bouton droite", STOREFRONT_COPY_LIMITS.heritageCta],
+                ["bandTitle", "Titre", STOREFRONT_COPY_LIMITS.heritageBandTitle],
+                ["bandTeaser", "Texte d'accroche", STOREFRONT_COPY_LIMITS.heritageBandTeaser],
+                ["bandCta", "Bouton", STOREFRONT_COPY_LIMITS.heritageCta],
               ] as const
             ).map(([key, label, max]) => (
               <label key={key} className="block">
@@ -191,82 +250,24 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
               </label>
             ))}
             <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-white/40">Cartes détaillées</p>
-            {(
-              [
-                ["philosophy", "Philosophie"],
-                ["founder", "Fondateur"],
-              ] as const
-            ).map(([key, label]) => (
-              <div key={key} className="grid gap-2 rounded border border-white/10 p-3">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#c9a227]/85">{label}</p>
-                <label className="block">
-                  <span className="mb-1 flex justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-white/45">
-                    Titre
-                    <CharCount
-                      value={draft.heritageDetails[key].title}
-                      max={STOREFRONT_COPY_LIMITS.heritageDetailTitle}
-                    />
-                  </span>
-                  <input
-                    type="text"
-                    maxLength={STOREFRONT_COPY_LIMITS.heritageDetailTitle}
-                    value={draft.heritageDetails[key].title}
-                    className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
-                    onChange={(event) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        heritageDetails: {
-                          ...prev.heritageDetails,
-                          [key]: { ...prev.heritageDetails[key], title: event.target.value },
-                        },
-                      }))
-                    }
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 flex justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-white/45">
-                    Texte
-                    <CharCount
-                      value={draft.heritageDetails[key].body}
-                      max={STOREFRONT_COPY_LIMITS.heritageDetailBody}
-                    />
-                  </span>
-                  <textarea
-                    rows={4}
-                    maxLength={STOREFRONT_COPY_LIMITS.heritageDetailBody}
-                    value={draft.heritageDetails[key].body}
-                    className="w-full resize-y border border-white/15 bg-black/50 px-3 py-2 text-sm leading-relaxed text-white"
-                    onChange={(event) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        heritageDetails: {
-                          ...prev.heritageDetails,
-                          [key]: { ...prev.heritageDetails[key], body: event.target.value },
-                        },
-                      }))
-                    }
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 text-[9px] uppercase tracking-[0.14em] text-white/45">URL image</span>
-                  <input
-                    type="url"
-                    maxLength={STOREFRONT_COPY_LIMITS.heritageDetailImageUrl}
-                    value={draft.heritageDetails[key].imageUrl}
-                    className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
-                    onChange={(event) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        heritageDetails: {
-                          ...prev.heritageDetails,
-                          [key]: { ...prev.heritageDetails[key], imageUrl: event.target.value },
-                        },
-                      }))
-                    }
-                  />
-                </label>
-              </div>
-            ))}
+            <HeritageDetailBlockEditor
+              label="Philosophie"
+              block={draft.heritageDetails.philosophy}
+              uploading={uploadingDetail === "philosophy"}
+              uploadError={uploadingDetail === null ? uploadError : null}
+              fieldClassName={VITRINE_HERITAGE_FIELD_CLASS}
+              onChange={(patch) => patchHeritageDetail("philosophy", patch)}
+              onFile={(file) => void uploadHeritageDetailImage("philosophy", file)}
+            />
+            <HeritageDetailBlockEditor
+              label="Fondateur"
+              block={draft.heritageDetails.founder}
+              uploading={uploadingDetail === "founder"}
+              uploadError={uploadingDetail === null ? uploadError : null}
+              fieldClassName={VITRINE_HERITAGE_FIELD_CLASS}
+              onChange={(patch) => patchHeritageDetail("founder", patch)}
+              onFile={(file) => void uploadHeritageDetailImage("founder", file)}
+            />
           </div>
         ) : null}
 
@@ -318,6 +319,9 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
       </StorefrontCopyDialog>
     </div>
   );
+
+  if (!portalReady) return null;
+  return createPortal(overlay, document.body);
 }
 
 function StorefrontCopyDialog({

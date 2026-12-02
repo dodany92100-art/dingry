@@ -130,8 +130,14 @@
 }
 
 .ctaRow {
-  margin-top: 0.25rem;
+  margin-top: 1rem;
   padding-top: 0;
+}
+
+@media (min-width: 768px) {
+  .ctaRow {
+    margin-top: 1.25rem;
+  }
 }
 
 .ctaBtn {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CATALOG_FILTERS } from "@/lib/catalog-category";
+import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_VITRINE_HERITAGE_DETAIL_FOLDER } from "@/lib/client/admin-upload-image";
 import {
@@ -55,6 +56,7 @@ export function VitrineStorefrontCopySection({
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [uploadingDetail, setUploadingDetail] = useState<"philosophy" | "founder" | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useAdminUploadGuard(uploadingDetail !== null);
 
@@ -152,15 +154,27 @@ export function VitrineStorefrontCopySection({
   }
 
   async function uploadHeritageDetailImage(block: "philosophy" | "founder", file: File) {
+    setUploadError(null);
     setUploadingDetail(block);
     const result = await prepareAndUploadAdminImage(file, {
       folder: R2_VITRINE_HERITAGE_DETAIL_FOLDER,
-      contentImage: true,
+      heritageDetailImage: true,
     });
     setUploadingDetail(null);
-    if (!result.ok) return;
+    if (!result.ok) {
+      setUploadError(result.error);
+      return;
+    }
     const url = result.uploaded?.url?.trim() ?? "";
-    if (url) patchHeritageDetail(block, { imageUrl: url });
+    if (url) {
+      patchHeritageDetail(block, { imageUrl: url });
+      return;
+    }
+    setUploadError(
+      result.file
+        ? "Stockage distant indisponible — réessaie dans quelques minutes."
+        : "Upload impossible — réessaie.",
+    );
   }
 
   async function publish() {
@@ -232,20 +246,16 @@ export function VitrineStorefrontCopySection({
       </div>
 
       <div className="space-y-4">
-        <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Bloc Origines (aperçu)</h4>
+        <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Bloc Origines (bandeau accueil)</h4>
+        <p className="max-w-2xl text-xs leading-relaxed text-white/45">
+          Titre, accroche et libellé du bouton du bandeau portrait sur la vitrine.
+        </p>
         <CopyFieldsGrid className="grid gap-3 lg:grid-cols-2">
           {(
             [
-              ["titleLine1", "Titre ligne 1", STOREFRONT_COPY_LIMITS.heritageTitleLine, false],
-              ["titleLine2", "Titre ligne 2", STOREFRONT_COPY_LIMITS.heritageTitleLine, false],
-              ["philosophyLead", "Accroche gauche", STOREFRONT_COPY_LIMITS.heritageShort, false],
-              ["philosophyHook", "Texte gauche", STOREFRONT_COPY_LIMITS.heritageBody, true],
-              ["founderKicker", "Surtitre droite", STOREFRONT_COPY_LIMITS.heritageKicker, false],
-              ["founderHook", "Texte droite", STOREFRONT_COPY_LIMITS.heritageBody, true],
-              ["founderOutro", "Fin colonne droite", STOREFRONT_COPY_LIMITS.heritageShort, false],
-              ["homepageHook", "Sous le bloc", STOREFRONT_COPY_LIMITS.heritageBody, true],
-              ["ctaPhilosophy", "Bouton gauche", STOREFRONT_COPY_LIMITS.heritageCta, false],
-              ["ctaFounder", "Bouton droite", STOREFRONT_COPY_LIMITS.heritageCta, false],
+              ["bandTitle", "Titre", STOREFRONT_COPY_LIMITS.heritageBandTitle, false],
+              ["bandTeaser", "Texte d'accroche", STOREFRONT_COPY_LIMITS.heritageBandTeaser, true],
+              ["bandCta", "Bouton", STOREFRONT_COPY_LIMITS.heritageCta, false],
             ] as const
           ).map(([key, label, max, multiline]) => (
             <label key={key} className="block">
@@ -287,7 +297,7 @@ export function VitrineStorefrontCopySection({
 
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">
-          Origines · cartes détaillées (après « Découvrir son histoire »)
+          Origines · cartes détaillées (après « Lire plus »)
         </h4>
         <p className="max-w-2xl text-xs leading-relaxed text-white/45">
           Titres, textes longs et visuels des deux cartes. Format portrait conseillé (3:4).
@@ -297,6 +307,7 @@ export function VitrineStorefrontCopySection({
             label="Philosophie · luxe & attitude"
             block={draft.heritageDetails.philosophy}
             uploading={uploadingDetail === "philosophy"}
+            uploadError={uploadingDetail === null ? uploadError : null}
             onChange={(patch) => patchHeritageDetail("philosophy", patch)}
             onFile={(file) => void uploadHeritageDetailImage("philosophy", file)}
           />
@@ -304,6 +315,7 @@ export function VitrineStorefrontCopySection({
             label="Fondateur · Sully Sefil"
             block={draft.heritageDetails.founder}
             uploading={uploadingDetail === "founder"}
+            uploadError={uploadingDetail === null ? uploadError : null}
             onChange={(patch) => patchHeritageDetail("founder", patch)}
             onFile={(file) => void uploadHeritageDetailImage("founder", file)}
           />
@@ -381,82 +393,4 @@ export function VitrineStorefrontCopySection({
 
 function CopyFieldsGrid({ className = "", children }: { className?: string; children?: ReactNode }) {
   return <div className={className}>{children}</div>;
-}
-
-type HeritageDetailBlockEditorProps = {
-  label: string;
-  block: ShopStorefrontHeritageDetailBlock;
-  uploading: boolean;
-  onChange: (patch: Partial<ShopStorefrontHeritageDetailBlock>) => void;
-  onFile: (file: File) => void;
-};
-
-function HeritageDetailBlockEditor({
-  label,
-  block,
-  uploading,
-  onChange,
-  onFile,
-}: HeritageDetailBlockEditorProps) {
-  return (
-    <div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-3 sm:p-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9a227]/90">{label}</p>
-      <label className="block">
-        <span className="mb-1 flex justify-between gap-2 text-[9px] uppercase tracking-[0.12em] text-white/40">
-          Titre
-          <CharCount value={block.title} max={STOREFRONT_COPY_LIMITS.heritageDetailTitle} />
-        </span>
-        <input
-          type="text"
-          maxLength={STOREFRONT_COPY_LIMITS.heritageDetailTitle}
-          value={block.title}
-          className="w-full rounded border border-white/12 bg-black/40 px-3 py-2 text-sm text-white"
-          onChange={(event) => onChange({ title: event.target.value })}
-        />
-      </label>
-      <label className="block">
-        <span className="mb-1 flex justify-between gap-2 text-[9px] uppercase tracking-[0.12em] text-white/40">
-          Texte
-          <CharCount value={block.body} max={STOREFRONT_COPY_LIMITS.heritageDetailBody} />
-        </span>
-        <textarea
-          rows={6}
-          maxLength={STOREFRONT_COPY_LIMITS.heritageDetailBody}
-          value={block.body}
-          className="w-full resize-y rounded border border-white/12 bg-black/40 px-3 py-2 text-sm leading-relaxed text-white"
-          onChange={(event) => onChange({ body: event.target.value })}
-        />
-      </label>
-      <div className="space-y-2">
-        <span className="block text-[9px] uppercase tracking-[0.12em] text-white/40">Photo</span>
-        <div className="overflow-hidden rounded-lg border border-white/10 bg-black">
-          {block.imageUrl.trim() ? (
-            <img
-              src={block.imageUrl}
-              alt=""
-              className="mx-auto block max-h-48 w-full object-contain"
-            />
-          ) : (
-            <p className="px-3 py-8 text-center text-[10px] uppercase tracking-[0.12em] text-white/35">
-              Aucune image
-            </p>
-          )}
-        </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70 transition hover:border-white/35 hover:text-white">
-          {uploading ? "Envoi…" : "Choisir une image"}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            disabled={uploading}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) onFile(file);
-            }}
-          />
-        </label>
-      </div>
-    </div>
-  );
 }

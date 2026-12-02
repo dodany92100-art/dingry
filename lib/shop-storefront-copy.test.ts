@@ -20,9 +20,18 @@ describe("shop-storefront-copy", () => {
     expect(merged.catalog["t-shirts"]).toBeUndefined();
   });
 
+  it("rétablit l’accroche Origines tronquée à 220 car.", () => {
+    const truncated =
+      "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers ch";
+    const next = normalizeShopStorefrontCopy({ heritagePreview: { bandTeaser: truncated } });
+    expect(next.heritagePreview.bandTeaser).toContain("chaque pièce");
+  });
+
   it("conserve les défauts heritage", () => {
     const next = normalizeShopStorefrontCopy(null);
-    expect(next.heritagePreview.titleLine1.length).toBeGreaterThan(3);
+    expect(next.heritagePreview.bandTitle.length).toBeGreaterThan(3);
+    expect(next.heritagePreview.bandTeaser.length).toBeGreaterThan(10);
+    expect(next.heritagePreview.bandTeaser).toContain("chaque pièce");
     expect(next.heritageDetails.philosophy.title.length).toBeGreaterThan(3);
     expect(next.heritageDetails.founder.imageUrl.length).toBeGreaterThan(1);
     expect(next.footer.manifesto).toContain("ATTITUDE");
