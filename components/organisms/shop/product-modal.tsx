@@ -28,12 +28,11 @@ import {
   pdpSecondaryDescription,
   showPdpCustomButton,
 } from "@/lib/storefront/pdp-display";
-import { shouldShowPdpColorPicker } from "@/lib/storefront/pdp-color-swatches";
 import { shopProductColorVariants, similarProductsForShop } from "@/lib/storefront/similar-products";
 import { ProductColorVariantGrid } from "@/components/molecules/product-color-variant-grid";
+import { shouldShowPdpColorPicker } from "@/lib/storefront/pdp-color-swatches";
 import { SimilarProductsStrip } from "@/components/molecules/similar-products-strip";
-import { isJerseyShopProduct, JERSEY_COLOR_OPTIONS } from "@/lib/jersey-shop";
-import { colorSwatchChipStyle } from "@/lib/storefront/color-swatch-chip";
+import { isJerseyShopProduct, JERSEY_COLOR_OPTIONS, type JerseyColorKey } from "@/lib/jersey-shop";
 import { isShopTeeCategory, resolveShopCategory } from "@/lib/shop-catalog";
 import type { ShopAtelierCustomConfig } from "@/lib/atelier-custom-config";
 import { IMAGES, TEE_VERSO_BY_RECTO_ID } from "@/lib/shop-data";
@@ -122,6 +121,7 @@ function ProductModalContent({
   onToggleWishlist,
   onAddToCart,
   onOpenCustom,
+  atelierConfig,
   purchaseDisabled = false,
 }: ContentProps) {
   const { ambience, objectPosition } = useShopVitrineAmbience();
@@ -142,7 +142,8 @@ function ProductModalContent({
   const saleProduct = resolveSaleProduct(product, products, jerseyColor);
   const outOfStock = !isShopProductInStock(saleProduct);
   const cannotPurchase = purchaseDisabled || outOfStock;
-  const showCustomCta = Boolean(onOpenCustom) && showPdpCustomButton(product.id);
+  const showCustomCta =
+    Boolean(onOpenCustom) && showPdpCustomButton(product, atelierConfig);
   const displayProduct = isJersey ? saleProduct : product;
 
   const activeView: Pick<ShopProduct, "image" | "name"> = activeFlipPair
@@ -177,6 +178,8 @@ function ProductModalContent({
 
   const rectoId = catalogRectoId(product.id);
   const detail = productDetailCopy(product, products);
+  const catalogColorPicker =
+    showCatalogColorGrid && shouldShowPdpColorPicker(catalogColorVariants);
   const showGalleryColorLine = catalogColorVariants.length > 1;
   const crossSellProducts = similarProductsForShop(product.id, products).crossSell;
   const wishlistActive = wishlistIds.includes(rectoId);
@@ -279,21 +282,25 @@ function ProductModalContent({
     onAddToCart(from);
   };
 
+  const renderCustomButton = () => {
+    if (!showCustomCta) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (!selectedSize || !onOpenCustom) return;
+          onOpenCustom(product, selectedSize);
+        }}
+        disabled={!selectedSize || cannotPurchase}
+        className={`dingry-gold-pill-btn ${styles.addCustomBtn} ${selectedSize && !cannotPurchase ? styles.addBtnOn : styles.addBtnOff}`}
+      >
+        <span className={`dingry-gold-foil-text ${styles.customCtaGoldText}`}>CUSTOM</span>
+      </button>
+    );
+  };
+
   const renderPurchaseActions = (className: string | undefined) => (
     <div className={className ?? styles.ctaStack}>
-      {showCustomCta ? (
-        <button
-          type="button"
-          onClick={() => {
-            if (!selectedSize || !onOpenCustom) return;
-            onOpenCustom(product, selectedSize);
-          }}
-          disabled={!selectedSize || cannotPurchase}
-          className={`dingry-gold-pill-btn ${styles.addCustomBtn} ${selectedSize && !cannotPurchase ? styles.addBtnOn : styles.addBtnOff}`}
-        >
-          <span className="gold-text">CUSTOM</span>
-        </button>
-      ) : null}
       <button
         type="button"
         onClick={(event) => handleAddToCart(event.currentTarget)}
@@ -478,13 +485,6 @@ function ProductModalContent({
                 {shortDescription || secondaryDescription || compositionText ? (
                   <div className={styles.priceCopyBlock}>
                     {shortDescription ? <p className={styles.description}>{shortDescription}</p> : null}
-                    {showCatalogColorGrid && shouldShowPdpColorPicker(catalogColorVariants) ? (
-                      <ProductColorVariantGrid
-                        variants={catalogColorVariants}
-                        onPickVariant={modal.switchProductVariant}
-                        presentation="pdp"
-                      />
-                    ) : null}
                     {secondaryDescription || compositionText ? (
                       <div className={styles.descriptionAccordionGroup}>
                         {secondaryDescription ? (
@@ -509,6 +509,11 @@ function ProductModalContent({
                         ) : null}
                       </div>
                     ) : null}
+                    {showCustomCta ? (
+                      <div className={styles.customCtaInline}>
+                        {renderCustomButton()}
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -530,46 +535,41 @@ function ProductModalContent({
             ) : null}
             {useParentOptions ? (
               <div className={styles.section}>
-                <p className={styles.sectionLabel}>Couleur</p>
-                <div className={styles.chipRow}>
-                  {parentOptions.map((option) => {
-                    const isActive = option.optionKey === selectedOptionKey;
-                    return (
-                      <button
-                        key={option.optionKey}
-                        type="button"
-                        onClick={() => switchParentOption(option.optionKey)}
-                        className={`${styles.chip} ${styles.colorSwatchChip} ${isActive ? styles.colorSwatchChipOn : ""}`}
-                        style={colorSwatchChipStyle(option.label, option.color, option.optionKey)}
-                        aria-pressed={isActive}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <ProductColorVariantGrid
+                  presentation="pdp"
+                  roundSwatches={parentOptions.map((option) => ({
+                    key: option.optionKey,
+                    label: option.label,
+                    isActive: option.optionKey === selectedOptionKey,
+                    styleHint: option.color || option.label,
+                  }))}
+                  onPickRoundSwatch={switchParentOption}
+                />
+              </div>
+            ) : null}
+            {catalogColorPicker ? (
+              <div className={styles.section}>
+                <ProductColorVariantGrid
+                  presentation="pdp"
+                  variants={catalogColorVariants}
+                  onPickVariant={modal.switchProductVariant}
+                />
               </div>
             ) : null}
             {isJersey ? (
               <div className={styles.section}>
-                <p className={styles.sectionLabel}>Couleur</p>
-                <div className={styles.chipRow}>
-                  {JERSEY_COLOR_OPTIONS.map((option) => {
-                    const isActive = jerseyColor === option.key;
-                    return (
-                      <button
-                        key={option.key}
-                        type="button"
-                        onClick={() => modal.setJerseyColor(option.key)}
-                        className={`${styles.chip} ${styles.colorSwatchChip} ${isActive ? styles.colorSwatchChipOn : ""}`}
-                        style={colorSwatchChipStyle(option.label, option.key)}
-                        aria-pressed={isActive}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <ProductColorVariantGrid
+                  presentation="pdp"
+                  roundSwatches={JERSEY_COLOR_OPTIONS.map((option) => ({
+                    key: option.key,
+                    label: option.label,
+                    isActive: jerseyColor === option.key,
+                    styleHint: option.key,
+                  }))}
+                  onPickRoundSwatch={(key) => {
+                    if (key === "BLANC" || key === "NOIR") modal.setJerseyColor(key as JerseyColorKey);
+                  }}
+                />
               </div>
             ) : null}
             {crossSellProducts.length > 0 ? (

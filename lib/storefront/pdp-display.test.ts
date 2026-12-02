@@ -69,9 +69,16 @@ describe("pdpLimitedEditionBadge", () => {
 });
 
 describe("showPdpCustomButton", () => {
-  it("uniquement id 24", () => {
-    expect(showPdpCustomButton(24)).toBe(true);
-    expect(showPdpCustomButton(11)).toBe(false);
+  it("affiche CUSTOM pour la fiche #24 et les tees atelier", () => {
+    const teeBlanc = PRODUCTS.find((item) => item.id === 11);
+    const teeNoir = PRODUCTS.find((item) => item.id === 21);
+    const hoody = PRODUCTS.find((item) => item.id === 25);
+    const crewneck = PRODUCTS.find((item) => item.category === "Crewnecks");
+    expect(showPdpCustomButton({ id: 24, category: "T-shirt" })).toBe(true);
+    expect(teeBlanc && showPdpCustomButton(teeBlanc)).toBe(true);
+    expect(teeNoir && showPdpCustomButton(teeNoir)).toBe(true);
+    expect(hoody && showPdpCustomButton(hoody)).toBe(true);
+    expect(crewneck && showPdpCustomButton(crewneck)).toBe(false);
   });
 });
 

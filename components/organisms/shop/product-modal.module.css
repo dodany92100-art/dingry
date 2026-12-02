@@ -1206,6 +1206,22 @@
   gap: 0;
 }
 
+.dingryPdpDark .customCtaInline {
+  margin-top: 1.1rem;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  max-width: 20rem;
+  text-align: right;
+}
+
+/** Reflet or · libellé CUSTOM seulement (pas de règle sur le bouton). */
+.dingryPdpDark .customCtaGoldText {
+  filter: drop-shadow(0 1px 8px rgb(0 0 0 / 0.5));
+}
+
 .dingryPdpDark .descriptionAccordionSummary {
   padding-block: 0.02rem 0.04rem;
   border-bottom: none;
