@@ -7,12 +7,7 @@ import {
   DINGRY_HERITAGE_FOUNDER_SRC,
   DINGRY_ORIGINES_BAND_PORTRAIT_SRC,
 } from "@/lib/dingry-brand";
-import {
-  DINGRY_HERITAGE_CHRONOLOGY,
-  DINGRY_ORIGINES_BAND_CTA,
-  DINGRY_ORIGINES_BAND_TEASER,
-  DINGRY_ORIGINES_BAND_TITLE,
-} from "@/lib/dingry-heritage-content";
+import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
@@ -84,6 +79,7 @@ export function HeritageSection({
   const chronology =
     dict.heritage.chronology.length > 0 ? dict.heritage.chronology : DINGRY_HERITAGE_CHRONOLOGY;
   const { copy } = useShopStorefrontCopy();
+  const band = copy.heritagePreview;
   const details = copy.heritageDetails;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [focusY, setFocusY] = useState(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
@@ -276,8 +272,8 @@ export function HeritageSection({
           />
         </figure>
         <div className={styles.previewStory}>
-          <h2 className={styles.previewStoryTitle}>{DINGRY_ORIGINES_BAND_TITLE}</h2>
-          <p className={styles.previewStoryBody}>{DINGRY_ORIGINES_BAND_TEASER}</p>
+          <h2 className={styles.previewStoryTitle}>{band.bandTitle}</h2>
+          <p className={styles.previewStoryBody}>{band.bandTeaser}</p>
           <div className={styles.ctaRow}>
             <button
               type="button"
@@ -285,7 +281,7 @@ export function HeritageSection({
               onClick={() => revealDetailsAndScroll("origines-philosophie")}
             >
               <span className="gold-text">
-                {DINGRY_ORIGINES_BAND_CTA}
+                {band.bandCta}
                 <span aria-hidden> →</span>
               </span>
             </button>
