@@ -1,3 +1,8 @@
+import {
+  type ShopAtelierCustomConfig,
+  SHOP_ATELIER_CUSTOM_DEFAULT,
+  isShopProductAtelierEligible,
+} from "@/lib/atelier-custom-config";
 import type { ShopProduct } from "@/lib/catalog";
 import { productStoryForShopProduct } from "@/lib/dingry-product-copy";
 import {
@@ -110,9 +115,14 @@ export const PDP_SECURE_PAYMENT_EN = "Secure payment";
 export const PDP_CHOOSE_SIZE_FR = "Choisissez une taille";
 export const PDP_ADDED_FR = "Ajouté au panier";
 
-/** Fiche produit #24 : bouton CUSTOM configurateur (cahier 23/11/2026). */
+/** Fiche personnalisation dédiée (#24). */
 export const PDP_CUSTOM_PRODUCT_ID = 24;
 
-export function showPdpCustomButton(productId: number): boolean {
-  return productId === PDP_CUSTOM_PRODUCT_ID;
+/** CTA CUSTOM sur la fiche produit (tees / sweats atelier + fiche #24). */
+export function showPdpCustomButton(
+  product: Pick<ShopProduct, "id" | "category">,
+  atelierConfig: ShopAtelierCustomConfig = SHOP_ATELIER_CUSTOM_DEFAULT,
+): boolean {
+  if (product.id === PDP_CUSTOM_PRODUCT_ID) return true;
+  return isShopProductAtelierEligible(product, atelierConfig);
 }
