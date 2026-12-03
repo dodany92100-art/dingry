@@ -1,6 +1,14 @@
 "use client";
 
-import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type SyntheticEvent,
+} from "react";
 import type { AtelierCustomModel } from "@/lib/atelier-custom-config";
 import { deliveryImageUrl } from "@/lib/media/delivery-image-url";
 import styles from "./personalize-preview-stage.module.css";
@@ -38,6 +46,30 @@ export function PersonalizePreviewStage({
 }: PersonalizePreviewStageProps) {
   const flatTee = isFlatAtelierTee(model.id);
   const safeImageUrl = deliveryImageUrl(imageUrl);
+  const photoRef = useRef<HTMLImageElement>(null);
+  const [intrinsicRatio, setIntrinsicRatio] = useState<number | null>(null);
+
+  function applyIntrinsicRatio(img: HTMLImageElement) {
+    const { naturalWidth, naturalHeight } = img;
+    if (naturalWidth > 0 && naturalHeight > 0) {
+      setIntrinsicRatio(naturalWidth / naturalHeight);
+    }
+  }
+
+  useEffect(() => {
+    setIntrinsicRatio(null);
+    const raf = requestAnimationFrame(() => {
+      const img = photoRef.current;
+      if (img?.complete && img.naturalWidth > 0) {
+        applyIntrinsicRatio(img);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [safeImageUrl]);
+
+  function onPhotoLoad(event: SyntheticEvent<HTMLImageElement>) {
+    applyIntrinsicRatio(event.currentTarget);
+  }
 
   const openFromStage = () => {
     onOpenZoom?.();
@@ -65,6 +97,8 @@ export function PersonalizePreviewStage({
       onKeyDown={onOpenZoom ? onStageKeyDown : undefined}
       aria-label={onOpenZoom ? "Agrandir l’aperçu du t-shirt" : undefined}
       data-flat-tee={flatTee ? "true" : undefined}
+      data-intrinsic-ratio={intrinsicRatio != null ? "true" : undefined}
+      style={intrinsicRatio != null ? { aspectRatio: intrinsicRatio } : undefined}
     >
       {onOpenZoom ? (
         <button type="button" className={styles.expandBtn} onClick={onExpandClick} aria-label="Agrandir l’aperçu">
@@ -80,10 +114,12 @@ export function PersonalizePreviewStage({
         <img src={safeImageUrl} alt="" aria-hidden className={styles.backdrop} />
       ) : null}
       <img
+        ref={photoRef}
         src={safeImageUrl}
         alt={`${model.label} — ${sideLabel.toLowerCase().includes("verso") ? "vue verso" : "vue recto"}`}
         className={flatTee ? styles.photo : styles.photoCover}
         draggable={false}
+        onLoad={onPhotoLoad}
       />
       {showCityOverlay && previewLabel ? (
         <div
