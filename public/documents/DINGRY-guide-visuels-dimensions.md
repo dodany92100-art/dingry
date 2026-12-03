@@ -26,16 +26,29 @@ Les tailles ci-dessous sont alignées sur le site actuel (boutique, fiche produi
 
 Visuels portés par les fiches **CRM** (`recto` + `verso` optionnel).
 
-| Usage | Ratio conseillé | Dimensions idéales (px) | Bord le plus long (max) | Poids cible |
-|--------|-----------------|-------------------------|-------------------------|-------------|
-| **Photo principale (recto)** | **3 : 4** (portrait) | **1800 × 2400** ou **1600 × 2133** | **2400 px** (compression auto) | ≤ **10 Mo** (WebP après upload) |
-| **Photo dos (verso)** | **3 : 4** | Idem recto | **2400 px** | ≤ **10 Mo** |
-| **Grille catalogue** (affichage) | 3 : 4 | Source ≥ **800 × 1067** recommandé | — | Livré ~**384 px** de large utile |
-| **Miniatures** (panier, cross-sell) | 3 : 4 | Source ≥ **480 × 640** | — | Livré ~**192–240 px** |
-| **Fiche produit (modale)** | 3 : 4 | Source ≥ **1200 × 1600** | — | Affichage ~**600 × 800**, zoom jusqu’à **1440 px** de large |
-| **Pastilles coloris** | 3 : 4 | **320 × 427** min. | — | ~**160 px** affiché |
+### Référence format (formats entrants — déc. 2026)
 
-**Cadrage produit :** pièce entière visible, marges latérales pour recadrages responsive ; fond neutre ou shooting DINGRY cohérent entre coloris d’une même famille.
+**Fichier maître à reproduire** pour chaque nouveau recto / verso e-commerce :
+
+| Élément | Valeur |
+|--------|--------|
+| **Dimensions exactes** | **1200 × 1600 px** |
+| **Ratio** | **3 : 4** (portrait) |
+| **Cadrage** | Pièce à plat, **entière**, centrée ; fond sombre type studio (dégradé discret) ; marges **haut / bas** visibles comme sur le hoodie marron de référence (déc. 2026) |
+| **Cohérence** | Même cadrage et même type de fond entre coloris d’une même famille |
+
+Les fichiers **plus grands** que 1200 × 1600 restent acceptés (compression CRM jusqu’à **2400 px** de bord), mais **ne pas viser 1800 × 2400** en standard : livrer **1200 × 1600** calqué sur la référence.
+
+| Usage | Ratio | Dimensions entrée | Bord le plus long (max upload) | Poids cible |
+|--------|-------|-------------------|-------------------------------|-------------|
+| **Photo principale (recto)** | **3 : 4** | **1200 × 1600** (référence) | **2400 px** (compression auto) | ≤ **10 Mo** (WebP après upload) |
+| **Photo dos (verso)** | **3 : 4** | **1200 × 1600** (même cadrage que recto) | **2400 px** | ≤ **10 Mo** |
+| **Grille catalogue** (affichage) | 3 : 4 | **1200 × 1600** source | — | Livré ~**384 px** de large utile |
+| **Miniatures** (panier, cross-sell) | 3 : 4 | Dérivées du même **1200 × 1600** | — | Livré ~**192–240 px** |
+| **Fiche produit (modale)** | 3 : 4 | **1200 × 1600** | — | Affichage ~**600 × 800**, zoom jusqu’à **1440 px** de large |
+| **Pastilles coloris** | 3 : 4 | Extrait recadré du **1200 × 1600** | — | ~**160 px** affiché |
+
+**Cadrage produit :** reprendre la **référence hoodie marron** (déc. 2026) : pièce entière, marges latérales et verticales, fond shooting DINGRY homogène.
 
 **Nommage R2 (variants) :** convention `dingry-{produit}-{couleur}.webp` (géré côté CRM pour les variantes).
 
@@ -118,8 +131,8 @@ Dossiers typiques : `dingry/brand/hero`, `dingry/brand/logo`, `dingry/brand/og`,
 
 | Je prépare… | Ratio | Taille idéale | Format final |
 |-------------|-------|---------------|--------------|
-| T-shirt / hoodie e-commerce | 3 : 4 | **1800 × 2400** | WebP |
-| Dos produit | 3 : 4 | **1800 × 2400** | WebP |
+| T-shirt / hoodie e-commerce | 3 : 4 | **1200 × 1600** (ref. hoodie déc. 2026) | WebP |
+| Dos produit | 3 : 4 | **1200 × 1600** | WebP |
 | Modèle atelier CUSTOM | 638 : 1024 | **638 × 1024** | WebP |
 | Lookbook | 3:4 / 1:1 / 4:3 | Bord **2400 px** | WebP ≤ 8 Mo |
 | Vidéo lookbook mobile | 9 : 16 | **1080 × 1920** | MP4 / WebM |
@@ -136,7 +149,7 @@ Dossiers typiques : `dingry/brand/hero`, `dingry/brand/logo`, `dingry/brand/og`,
 - Compression **WebP** adaptative (qualité ~0,86 → baisse si poids trop élevé).
 - Affichage responsive : plusieurs **largeurs de livraison** (ex. 384 px catalogue, 720–1440 px PDP) à partir d’**une seule** source haute définition.
 
-**Conseil client :** livrer **un master** par visuel aux dimensions idéales ci-dessus ; ne pas envoyer plusieurs tailles pour le même fichier.
+**Conseil client :** livrer **un master** **1200 × 1600** par visuel produit (aligné sur la référence hoodie) ; ne pas envoyer plusieurs tailles pour le même fichier.
 
 ---
 
@@ -144,4 +157,4 @@ Dossiers typiques : `dingry/brand/hero`, `dingry/brand/logo`, `dingry/brand/og`,
 
 Pour un nouveau type de visuel (campagne, collab, packaging) : valider **ratio + bord minimal** avec l’équipe DINGRY avant shooting, afin d’éviter des recadrages sur le configurateur CUSTOM ou le lookbook.
 
-*Document généré à partir des règles techniques du dépôt `dodany92100-art/dingry` (médias R2, limites CRM, composants boutique). Dernière révision : décembre 2025.*
+*Document généré à partir des règles techniques du dépôt `dodany92100-art/dingry` (médias R2, limites CRM, composants boutique). Dernière révision : décembre 2026 — format produit **1200 × 1600** (réf. photo hoodie marron).*

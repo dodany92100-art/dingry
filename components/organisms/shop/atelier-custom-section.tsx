@@ -5,8 +5,8 @@ import Image from "next/image";
 import { Pencil } from "lucide-react";
 import type { OpenCustomOptions } from "@/lib/shop/atelier-open-options";
 import {
-  CATALOG_SECTION_HEADING_CLASS,
-  CATALOG_VITRINE_SHELL_CLASS,
+  ATELIER_VITRINE_COPY_SHELL_CLASS,
+  CATALOG_SCROLL_OFFSET_CLASS,
   DINGRY_SECTION_SCROLL_OFFSET_CLASS,
 } from "@/components/organisms/shop/catalog-layout";
 import { bannerObjectPosition } from "@/lib/catalog-perso-banner-focus";
@@ -141,14 +141,19 @@ export function AtelierCustomSection({
         aria-labelledby="atelier-custom-headline"
         className={`dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] py-8 md:py-10`}
       >
-        <div className={`${CATALOG_VITRINE_SHELL_CLASS} space-y-4 md:space-y-5`}>
-          <p className="dingry-section-eyebrow dingry-catalog-collection-eyebrow m-0">{eyebrow}</p>
-          <h3 id="atelier-custom-headline" className={CATALOG_SECTION_HEADING_CLASS}>
-            {headline}
-          </h3>
+        <div className={`${ATELIER_VITRINE_COPY_SHELL_CLASS} flex flex-col gap-5 md:gap-6`}>
+          <div className="flex flex-col gap-4 md:gap-5">
+            <p className="dingry-section-eyebrow dingry-atelier-editorial__eyebrow m-0">{eyebrow}</p>
+            <h3
+              id="atelier-custom-headline"
+              className={`dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`}
+            >
+              {headline}
+            </h3>
+          </div>
           <div className="dingry-atelier-editorial__copy space-y-3 text-base leading-relaxed md:text-lg">
-            <p className="dingry-atelier-editorial__body m-0">{body}</p>
-            <p className="dingry-atelier-editorial__tagline m-0 font-semibold md:font-bold">{tagline}</p>
+            <p className="dingry-atelier-editorial__body m-0 font-normal">{body}</p>
+            <p className="dingry-atelier-editorial__tagline m-0 font-normal">{tagline}</p>
             <p className="dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base">
               {surchargeNote}
             </p>
@@ -167,10 +172,7 @@ export function AtelierCustomSection({
             focusX={sectionHero.imageFocusX}
             focusY={sectionHero.imageFocusY}
           />
-          <div
-            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black via-black/55 to-black/25"
-            aria-hidden
-          />
+          <div className="dingry-atelier-hero__scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
           {adminAdjust ? (
             shiftEditorOpen ? (
               <div className="pointer-events-auto absolute inset-x-3 top-3 z-[20] grid gap-3 rounded-lg border border-[#c9a227]/40 bg-black/88 p-4 sm:inset-x-6 sm:top-4 md:grid-cols-2 lg:max-w-3xl">
@@ -207,7 +209,9 @@ export function AtelierCustomSection({
               </button>
             )
           ) : null}
-          <div className="dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-12 z-[2] mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 sm:top-14 sm:px-6 md:top-16 md:gap-3">
+          <div
+            className={`dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-12 z-[2] flex flex-col gap-2 sm:top-14 md:top-16 md:gap-3 ${ATELIER_VITRINE_COPY_SHELL_CLASS}`}
+          >
             <h2
               id="dingry-atelier-hero-title"
               className="dingry-section-eyebrow dingry-atelier-hero__eyebrow gold-text dingry-typo-street m-0"
@@ -260,7 +264,7 @@ function AtelierHeroImage({
   const objectPosition = bannerObjectPosition(focusX, focusY);
   const isLocal = imageUrl.startsWith("/");
   return (
-    <div className="pointer-events-none absolute inset-0 z-0">
+    <div className="dingry-atelier-hero__backdrop pointer-events-none absolute inset-0 z-0">
       {isLocal ? (
         <Image
           src={imageUrl}
@@ -270,7 +274,7 @@ function AtelierHeroImage({
           fill
           sizes="100vw"
           loading="lazy"
-          className="object-cover opacity-95"
+          className="object-cover"
           style={{ objectPosition }}
         />
       ) : (
@@ -280,7 +284,7 @@ function AtelierHeroImage({
           aria-hidden
           decoding="async"
           loading="lazy"
-          className="h-full w-full object-cover opacity-95"
+          className="h-full w-full object-cover"
           style={{ objectPosition }}
         />
       )}
