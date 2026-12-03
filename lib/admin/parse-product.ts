@@ -39,6 +39,7 @@ export type ParsedProductFields = {
   price: number;
   sizes: ProductSize[];
   stock: number;
+  stockDelta?: number;
   publishStatus: ProductPublishStatus;
   colorDeclinations?: string[];
 };
@@ -141,12 +142,24 @@ export function parseProductFields(
     fields.price = Math.round(price * 100) / 100;
   }
 
-  if (!partial || has("stock")) {
-    const stock = Number(getValue("stock"));
-    if (!Number.isInteger(stock) || stock < 0 || stock > 9999) {
-      return { fields, error: "Stock invalide." };
+  if (!partial || has("stockDelta")) {
+    if (has("stockDelta")) {
+      const stockDelta = Number(getValue("stockDelta"));
+      if (!Number.isInteger(stockDelta) || stockDelta < -9999 || stockDelta > 9999) {
+        return { fields, error: "Écart de stock invalide." };
+      }
+      fields.stockDelta = stockDelta;
     }
-    fields.stock = stock;
+  }
+
+  if (!partial || has("stock")) {
+    if (has("stock") && !has("stockDelta")) {
+      const stock = Number(getValue("stock"));
+      if (!Number.isInteger(stock) || stock < 0 || stock > 9999) {
+        return { fields, error: "Stock invalide." };
+      }
+      fields.stock = stock;
+    }
   }
 
   if (!partial || has("publishStatus")) {

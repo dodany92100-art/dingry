@@ -82,10 +82,24 @@ export async function PATCH(
 
       const clearImage = formData.get("clearImage") === "1";
       const clearImageBack = formData.get("clearImageBack") === "1";
+
+      const patch = { ...parsed.fields };
+      if (patch.stock !== undefined && patch.stockDelta === undefined) {
+        const baseline = Math.floor(current.stock ?? 0);
+        const delta = Math.floor(patch.stock) - baseline;
+        delete patch.stock;
+        if (delta !== 0) {
+          patch.stockDelta = delta;
+        }
+      }
+
       const product = await updateProduct(
         id,
         {
-          ...parsed.fields,
+          ...patch,
+          ...(typeof patch.stockDelta === "number"
+            ? { strictStockDelta: true as const }
+            : {}),
           ...(clearImage ? { clearImage: true } : {}),
           ...(clearImageBack ? { clearImageBack: true } : {}),
           ...(fileBack ? { versoFile: fileBack } : {}),
@@ -106,7 +120,10 @@ export async function PATCH(
     }
 
     if (typeof body.stockDelta === "number") {
-      const product = await updateProduct(id, { stockDelta: body.stockDelta });
+      const product = await updateProduct(id, {
+        stockDelta: body.stockDelta,
+        strictStockDelta: true,
+      });
       revalidateShopCatalog();
       return jsonNoStore({ product });
     }
@@ -121,7 +138,21 @@ export async function PATCH(
     if (parsed.error) {
       return jsonNoStore({ error: parsed.error }, { status: 400 });
     }
-    const product = await updateProduct(id, parsed.fields);
+
+    const patch = { ...parsed.fields };
+    if (patch.stock !== undefined && patch.stockDelta === undefined) {
+      const baseline = Math.floor(current.stock ?? 0);
+      const delta = Math.floor(patch.stock) - baseline;
+      delete patch.stock;
+      if (delta !== 0) {
+        patch.stockDelta = delta;
+      }
+    }
+
+    const product = await updateProduct(id, {
+      ...patch,
+      ...(typeof patch.stockDelta === "number" ? { strictStockDelta: true as const } : {}),
+    });
     revalidateShopCatalog();
     return jsonNoStore({ product });
   } catch (error) {
