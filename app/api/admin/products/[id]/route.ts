@@ -17,6 +17,19 @@ import { jsonNoStore } from "@/lib/http";
 
 export const runtime = "nodejs";
 
+export const LEGACY_ABSOLUTE_STOCK_PATCH_ERROR =
+  "Cette page est obsolète, recharge-la pour modifier le stock.";
+
+function rejectLegacyAbsoluteStockPatch(fields: {
+  stock?: number;
+  stockDelta?: number;
+}): ReturnType<typeof jsonNoStore> | null {
+  if (fields.stock !== undefined && fields.stockDelta === undefined) {
+    return jsonNoStore({ error: LEGACY_ABSOLUTE_STOCK_PATCH_ERROR }, { status: 400 });
+  }
+  return null;
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -84,14 +97,8 @@ export async function PATCH(
       const clearImageBack = formData.get("clearImageBack") === "1";
 
       const patch = { ...parsed.fields };
-      if (patch.stock !== undefined && patch.stockDelta === undefined) {
-        const baseline = Math.floor(current.stock ?? 0);
-        const delta = Math.floor(patch.stock) - baseline;
-        delete patch.stock;
-        if (delta !== 0) {
-          patch.stockDelta = delta;
-        }
-      }
+      const legacyStock = rejectLegacyAbsoluteStockPatch(patch);
+      if (legacyStock) return legacyStock;
 
       const product = await updateProduct(
         id,
@@ -140,14 +147,8 @@ export async function PATCH(
     }
 
     const patch = { ...parsed.fields };
-    if (patch.stock !== undefined && patch.stockDelta === undefined) {
-      const baseline = Math.floor(current.stock ?? 0);
-      const delta = Math.floor(patch.stock) - baseline;
-      delete patch.stock;
-      if (delta !== 0) {
-        patch.stockDelta = delta;
-      }
-    }
+    const legacyStock = rejectLegacyAbsoluteStockPatch(patch);
+    if (legacyStock) return legacyStock;
 
     const product = await updateProduct(id, {
       ...patch,
