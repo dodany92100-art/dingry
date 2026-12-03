@@ -1423,8 +1423,9 @@
 /* —— CUSTOM configurateur : coque futuriste (distincte de la fiche produit) —— */
 .customConfiguratorShell {
   --custom-shell-r: 1.75rem;
-  --custom-card-r: 1.25rem;
-  --custom-control-r: 0.875rem;
+  --custom-card-r: 1.35rem;
+  --custom-control-r: 0.85rem;
+  --custom-size-r: 0.9rem;
   --custom-ring: rgb(191 149 63 / 0.28);
   --pdp-radius: var(--custom-card-r);
 }
@@ -1496,21 +1497,63 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
-.customConfiguratorShell :global(.sizeBtn) {
-  border-radius: var(--custom-control-r);
+.customConfiguratorShell :global([class*="sizeBtn"]) {
+  border-radius: var(--custom-size-r);
 }
 
-.customConfiguratorShell :global(.qtyControl) {
-  border-radius: var(--custom-control-r);
+.customConfiguratorShell :global([class*="qtyControl"]):not([class*="qtyControlColumn"]) {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
   overflow: hidden;
-  border-color: rgb(243 239 232 / 0.16);
+  border-color: rgb(243 239 232 / 0.18);
+  background: rgb(255 255 255 / 0.04);
+  padding: 0.12rem 0.2rem;
+  gap: 0.15rem;
 }
 
-.customConfiguratorShell :global(.jerseyChip) {
+.customConfiguratorShell :global([class*="qtyBtn"]) {
+  border-radius: 9999px;
+  height: 2.35rem;
+  width: 2.35rem;
+}
+
+.customConfiguratorShell .sheetSizeGrid {
+  gap: 0.45rem;
+}
+
+.customConfiguratorShell .customStepBlock[data-personalize-step="size"] {
+  border-radius: var(--custom-card-r);
+  padding: 1rem 1.1rem 1.05rem;
+}
+
+.customConfiguratorShell .customStepBlock[data-personalize-step="size"] :global([class*="sizeBtn"]) {
+  border-radius: var(--custom-size-r);
+  min-height: 2.45rem;
+  border-color: rgb(243 239 232 / 0.22);
+  background: rgb(10 10 12 / 0.75);
+}
+
+.customConfiguratorShell .customStepBlock[data-personalize-step="size"] :global([class*="sizeOn"]) {
+  border-radius: var(--custom-size-r);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(191 149 63 / 0.35);
+}
+
+.customConfiguratorShell .customStepBlock[data-personalize-step="size"] :global([class*="qtyControlColumn"]) {
+  align-items: flex-start;
+}
+
+.customConfiguratorShell .customStepBlock[data-personalize-step="size"] :global([class*="qtyLabel"]) {
+  margin-bottom: 0.45rem;
+}
+
+.customConfiguratorShell :global([class*="jerseyChip"]) {
   border-radius: 9999px;
 }
 
-.customConfiguratorShell :global(.addBtnPdp) {
+.customConfiguratorShell :global([class*="addBtnPdp"]) {
   border-radius: 9999px;
   min-height: 2.85rem;
   border-color: rgb(255 255 255 / 0.92);
@@ -1519,14 +1562,14 @@
     0 14px 36px rgb(0 0 0 / 0.5);
 }
 
-.customConfiguratorShell :global(.addBtnPdp:hover:not(:disabled)) {
+.customConfiguratorShell :global([class*="addBtnPdp"]:hover:not(:disabled)) {
   box-shadow:
     0 0 0 1px rgb(252 246 186 / 0.35),
     0 0 24px rgb(191 149 63 / 0.22),
     0 14px 36px rgb(0 0 0 / 0.5);
 }
 
-.customConfiguratorShell :global(.close) {
+.customConfiguratorShell :global([class*="__close"]) {
   border-radius: 9999px;
   border: 1px solid rgb(243 239 232 / 0.12);
   background: rgb(12 12 14 / 0.65);
@@ -1540,7 +1583,7 @@
   background: rgb(12 12 14 / 0.65);
 }
 
-.customConfiguratorShell :global(.descriptionAccordion) {
+.customConfiguratorShell :global([class*="descriptionAccordion"]) {
   border-radius: var(--custom-card-r);
   overflow: hidden;
   border: 1px solid rgb(243 239 232 / 0.08);
@@ -1558,7 +1601,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .customConfiguratorShell :global(.addBtnPdp:hover:not(:disabled)) {
+  .customConfiguratorShell :global([class*="addBtnPdp"]:hover:not(:disabled)) {
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.08),
       0 14px 36px rgb(0 0 0 / 0.5);
