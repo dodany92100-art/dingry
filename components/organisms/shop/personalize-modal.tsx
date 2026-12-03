@@ -21,6 +21,7 @@ import {
   type ShopAtelierCustomConfig,
 } from "@/lib/atelier-custom-config";
 import { AtelierModelPicker } from "@/components/molecules/shop/atelier-model-picker";
+import { ProductColorVariantGrid } from "@/components/molecules/product-color-variant-grid";
 import { PersonalizePreviewStage } from "@/components/molecules/shop/personalize-preview-stage";
 import { PersonalizePreviewZoom } from "@/components/molecules/shop/personalize-preview-zoom";
 import { PERSONALIZATION_MAX_LABEL_LENGTH, PRODUCTS } from "@/lib/shop-data";
@@ -459,6 +460,35 @@ export function PersonalizeModal({
     if (size && !option.sizes.includes(size)) setSize("");
   }
 
+  const garmentColorModels = useMemo(() => {
+    const anchor = model ?? models[0];
+    if (!anchor) return [];
+    const groupId = atelierModelPickerGroupForProduct(anchor.productId);
+    return models.filter((entry) => atelierModelPickerGroupForProduct(entry.productId) === groupId);
+  }, [model, models]);
+
+  const garmentColorSwatches = useMemo(
+    () =>
+      garmentColorModels.map((entry) => ({
+        key: entry.id,
+        label: entry.label,
+        isActive: entry.id === modelId,
+        styleHint: entry.swatch || entry.label,
+      })),
+    [garmentColorModels, modelId],
+  );
+
+  const garmentColorPicker = (
+    <ProductColorVariantGrid
+      presentation="pdp"
+      roundSwatches={garmentColorSwatches}
+      onPickRoundSwatch={(key) => {
+        const next = garmentColorModels.find((entry) => entry.id === key);
+        if (next) pickModel(next);
+      }}
+    />
+  );
+
   const modelPicker = (
     <AtelierModelPicker models={models} activeModelId={modelId} onSelect={pickModel} />
   );
@@ -553,6 +583,7 @@ export function PersonalizeModal({
       <p className={`${modalStyles.sectionLabel} ${styles.customStepHeading} ${styles.mobileOnlyBlock}`}>
         {personalizeStepHeading("model")}
       </p>
+      <div className={`${modalStyles.section} ${styles.customGarmentColor}`}>{garmentColorPicker}</div>
       <div className={styles.mobileOnlyBlock}>{modelPicker}</div>
     </div>
   );
@@ -828,6 +859,9 @@ export function PersonalizeModal({
                         </div>
                         {customBrandHeader}
                         {priceHeroBlock}
+                        <div className={`${modalStyles.section} ${styles.customGarmentColor}`}>
+                          {garmentColorPicker}
+                        </div>
                       </>
                     ) : null}
 

@@ -1211,6 +1211,15 @@
   margin-top: 0.55rem;
 }
 
+.customGarmentColor {
+  margin-bottom: 0.35rem;
+}
+
+.sheetPanel:global(.dingry-pdp-dark) .customGarmentColor :global([class*="rootPdp"]) {
+  margin-top: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
 .customPurchaseDock {
   flex-shrink: 0;
 }
