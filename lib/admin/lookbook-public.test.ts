@@ -13,6 +13,8 @@ describe("publicLookbookSlides", () => {
       blobPathname: null,
       sortOrder: 3,
       createdAt: "2026-10-01T10:00:00.000Z",
+      frameStyle: null,
+      pieceAspect: null,
     };
     const slides = publicLookbookSlides({
       version: 4,

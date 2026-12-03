@@ -1,0 +1,53 @@
+.panel {
+  margin-bottom: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(201 162 39 / 0.38);
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.88);
+}
+
+.label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(201 162 39 / 0.95);
+}
+
+.moduleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.moduleBtn {
+  border: 1px solid rgb(201 162 39 / 0.35);
+  background: rgb(0 0 0 / 0.55);
+  padding: 0.35rem 0.55rem;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.moduleBtnActive {
+  border-color: rgb(201 162 39 / 0.9);
+  background: rgb(201 162 39 / 0.14);
+  color: rgb(201 162 39 / 0.98);
+}
+
+.pickable {
+  cursor: pointer;
+}
+
+.pick {
+  outline: 1px solid rgb(201 162 39 / 0.85);
+  outline-offset: 5px;
+  border-radius: 2px;
+}

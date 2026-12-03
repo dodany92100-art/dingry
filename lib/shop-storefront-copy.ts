@@ -22,16 +22,17 @@ import {
 
 export const STOREFRONT_COPY_LIMITS = {
   catalogLabel: 28,
-  heritageBandTitle: 56,
-  /** Accroche bandeau portrait Origines (texte validé ≈ 230 car.). */
-  heritageBandTeaser: 280,
-  heritageShort: 90,
-  heritageBody: 220,
+  /** Titre bandeau Origines — retours à la ligne possibles en vitrine. */
+  heritageBandTitle: 120,
+  /** Accroche bandeau portrait Origines (mise en page fluide). */
+  heritageBandTeaser: 720,
+  heritageShort: 180,
+  heritageBody: 480,
   footerManifesto: 40,
   footerColumn: 22,
-  heritageCta: 32,
-  heritageDetailTitle: 96,
-  heritageDetailBody: 900,
+  heritageCta: 56,
+  heritageDetailTitle: 140,
+  heritageDetailBody: 1400,
   heritageDetailImageUrl: 2048,
   editorialTitle: 160,
   editorialLead: 96,

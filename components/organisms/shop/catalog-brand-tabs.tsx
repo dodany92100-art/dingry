@@ -25,6 +25,8 @@ export type CatalogBrandTabsProps = {
   placement?: "nav" | "menu";
   /** Une seule règle dorée : surligner la marque seulement quand le catalogue est la section active. */
   showNavActiveRule?: boolean;
+  /** Surcharge libellés (ex. menu Collection : FYMA → nom complet). */
+  labelForTab?: (tabKey: string) => string;
 };
 
 /** Onglets marque DINGRY · ROCK THE STREET · FYMA (barre principale). */
@@ -36,6 +38,7 @@ export function CatalogBrandTabs({
   scrollActiveIntoView = false,
   placement = "nav",
   showNavActiveRule = true,
+  labelForTab,
 }: CatalogBrandTabsProps) {
   const { t } = useTranslation();
   const tabValue = value ?? "all";
@@ -56,7 +59,9 @@ export function CatalogBrandTabs({
       aria-label={t("catalog.brandFiltersAria")}
       variant="underline"
       scrollActiveIntoView={scrollActiveIntoView}
-      labelForTab={(tab) => catalogBrandFilterLabel(tabKeyToBrand(tab))}
+      labelForTab={
+        labelForTab ?? ((tab) => catalogBrandFilterLabel(tabKeyToBrand(tab)))
+      }
       classNameForTab={() =>
         inNav
           ? "dingry-nav-menu-link dingry-interactive-luxe relative min-h-10 shrink-0 px-1 text-[11px] tracking-[0.14em] text-white/45 uppercase hover:text-white lg:min-h-11 lg:px-1.5 lg:text-xs lg:tracking-[0.18em]"

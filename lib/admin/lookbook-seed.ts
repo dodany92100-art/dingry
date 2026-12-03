@@ -17,5 +17,7 @@ export function seededLookbookSlides(): AdminLookbookSlide[] {
     blobPathname: null,
     sortOrder: index,
     createdAt: "2026-10-01T10:00:00.000Z",
+    frameStyle: null,
+    pieceAspect: null,
   }));
 }

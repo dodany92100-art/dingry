@@ -2,7 +2,14 @@
 
 import { useMemo } from "react";
 import type { AdminLookbookSlideView } from "@/lib/admin/types";
-import { collageSlotForIndex, isLookbookVideoUrl, partitionLookbookMontage } from "@/lib/lookbook-moodboard";
+import {
+  buildLookbookMatrix,
+  collageSlotForIndex,
+  isLookbookVideoUrl,
+  LOOKBOOK_MATRIX_SLOT_COUNT,
+  partitionLookbookMontage,
+  resolveLookbookPieceStyle,
+} from "@/lib/lookbook-moodboard";
 import { CATALOG_BRAND_BAND_LOGO_ASSETS } from "@/lib/catalog-brand-logos";
 import styles from "./lookbook-site-preview.module.css";
 
@@ -18,7 +25,13 @@ export function LookbookSitePreview({ slides }: LookbookSitePreviewProps) {
   );
 
   const montageRows = useMemo(
-    () => ordered.map((slide) => ({ ...slide, image: slide.imageUrl })),
+    () =>
+      ordered.map((slide) => ({
+        ...slide,
+        image: slide.imageUrl,
+        frameStyle: slide.frameStyle ?? undefined,
+        pieceAspect: slide.pieceAspect ?? undefined,
+      })),
     [ordered],
   );
 
@@ -35,21 +48,19 @@ export function LookbookSitePreview({ slides }: LookbookSitePreviewProps) {
   return (
     <div className={styles.frame} aria-label="Aperçu lookbook sur la boutique">
       <header className={styles.header}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- aligné vitrine */}
-        <img
-          src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
-          alt="DINGRY Paris"
-          className={styles.brandMarkLogo}
-          decoding="async"
-        />
-        <p className={styles.titleHeading}>
-          <span>LOOKBOOK</span>
-          <span className={styles.titleSep} aria-hidden>
-            {" "}
-            /{" "}
-          </span>
-          <span>ARCHIVES</span>
-        </p>
+        <div className={styles.headerLogoCenter} aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element -- aligné vitrine */}
+          <img
+            src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
+            alt="DINGRY Paris"
+            className={styles.brandMarkLogo}
+            decoding="async"
+          />
+        </div>
+        <div className={styles.headerTitles}>
+          <p className={styles.eyebrow}>Lookbook</p>
+          <p className={styles.titleHeading}>Lookbook - Archives</p>
+        </div>
       </header>
       <div className={styles.stage}>
         {phoneSlide ? (
@@ -71,28 +82,55 @@ export function LookbookSitePreview({ slides }: LookbookSitePreviewProps) {
             )}
           </figure>
         ) : null}
-        {collage.map((slide, index) => {
-          const isVideo = isLookbookVideoUrl(slide.imageUrl);
-          const slot = collageSlotForIndex(index, collage.length);
+        {buildLookbookMatrix(collage).map(({ slotIndex, slide }, renderIndex) => {
+          const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
+          const piece = resolveLookbookPieceStyle(slot, {
+            frameStyle: slide?.frameStyle ?? null,
+            pieceAspect: slide?.pieceAspect ?? null,
+          });
+          const aspectRatio = piece.videoEncart
+            ? "9 / 16"
+            : piece.aspect === "portrait"
+              ? "3 / 4"
+              : piece.aspect === "square"
+                ? "1 / 1"
+                : "4 / 3";
+          if (!slide) {
+            return (
+              <figure
+                key={`preview-slot-${slotIndex}`}
+                className={`${styles.tile} ${styles.tilePlaceholder}`}
+                data-frame={piece.frame}
+                style={{
+                  top: slot.top,
+                  left: slot.left,
+                  width: slot.width,
+                  aspectRatio,
+                  zIndex: slot.zIndex,
+                }}
+                aria-hidden
+              />
+            );
+          }
+          const isVideo = isLookbookVideoUrl(slide.image);
           return (
             <figure
               key={slide.id}
               className={styles.tile}
-              data-frame={slot.frame}
+              data-frame={piece.frame}
               style={{
                 top: slot.top,
                 left: slot.left,
                 width: slot.width,
-                aspectRatio:
-                  slot.aspect === "portrait" ? "3 / 4" : slot.aspect === "square" ? "1 / 1" : "4 / 3",
+                aspectRatio,
                 zIndex: slot.zIndex,
               }}
             >
-              <span className={styles.badge}>{index + (phoneSlide ? 2 : 1)}</span>
+              <span className={styles.badge}>{renderIndex + (phoneSlide ? 2 : 1)}</span>
               {isVideo ? (
                 <video
                   className={styles.tileMedia}
-                  src={slide.imageUrl}
+                  src={slide.image}
                   muted
                   playsInline
                   loop
@@ -101,7 +139,7 @@ export function LookbookSitePreview({ slides }: LookbookSitePreviewProps) {
                   aria-label={slide.title}
                 />
               ) : (
-                <img className={styles.tileMedia} src={slide.imageUrl} alt="" loading="lazy" decoding="async" />
+                <img className={styles.tileMedia} src={slide.image} alt="" loading="lazy" decoding="async" />
               )}
             </figure>
           );

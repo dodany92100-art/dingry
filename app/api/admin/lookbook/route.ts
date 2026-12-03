@@ -114,6 +114,8 @@ export async function POST(request: Request) {
       title: parsed.fields.title,
       caption: parsed.fields.caption ?? "",
       sortOrder: parsed.fields.sortOrder,
+      frameStyle: parsed.fields.frameStyle ?? null,
+      pieceAspect: parsed.fields.pieceAspect ?? null,
       file: hasFile ? (image as File) : undefined,
       preuploadedImage,
     });

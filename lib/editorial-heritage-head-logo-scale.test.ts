@@ -9,7 +9,8 @@ import {
 describe("editorial-heritage-head-logo-scale", () => {
   it("clamp les valeurs hors bornes", () => {
     expect(clampEditorialHeadLogoScale(50)).toBe(65);
-    expect(clampEditorialHeadLogoScale(200)).toBe(180);
+    expect(clampEditorialHeadLogoScale(200)).toBe(200);
+    expect(clampEditorialHeadLogoScale(260, "rockTheStreet")).toBe(240);
     expect(clampEditorialHeadLogoScale(102.2)).toBe(102);
   });
 

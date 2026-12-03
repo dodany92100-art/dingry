@@ -59,7 +59,7 @@ export function LookbookTab({
           <p className="text-[10px] uppercase tracking-[0.22em] text-white/40">Lookbook boutique</p>
           <p className="mt-1 max-w-md text-[10px] leading-relaxed tracking-[0.08em] text-white/30">
             Importez jusqu&apos;à {LOOKBOOK_BATCH_UPLOAD_MAX} visuels en une fois (JPG/PNG → WebP · 8 Mo max) · ordre =
-            moodboard vitrine (1 = cadre mobile). Glissez pour réordonner · aperçu site à droite.
+            moodbook vitrine (1 = cadre mobile). Cadre / format par visuel via Modifier · aperçu à droite.
           </p>
           <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/55">
             {ordered.length} visuel{ordered.length > 1 ? "s" : ""} en ligne
@@ -131,7 +131,11 @@ export function LookbookTab({
                       </p>
                     ) : null}
                     <p className="mt-1 text-[9px] tracking-[0.12em] text-white/25">
-                      {index === 0 ? "Vitrine · cadre vidéo (si .mp4) ou 1ʳᵉ photo" : "Vitrine · montage"}
+                      {index === 0
+                        ? "Vitrine · cadre téléphone 9:16 (1ʳᵉ .mp4/.webm ou 1ʳᵉ photo)"
+                        : /\.(mp4|webm)(\?|#|$)/i.test(slide.imageUrl)
+                          ? "Vitrine · encart vidéo 9:16 (2e ou 3e clip max)"
+                          : "Vitrine · montage photo"}
                       {isSeed ? " · défaut code" : " · CRM"}
                     </p>
                   </div>

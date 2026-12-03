@@ -44,13 +44,13 @@ function LegalDocPanel({
   onRequestClose: () => void;
 }) {
   return (
-    <div className="dingry-legal-panel relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col border border-white/[0.08] bg-[#0a0a0a]">
+    <div className="dingry-legal-panel dingry-legal-panel--paper relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col border border-black/10 bg-white text-[#161616]">
       <div className="absolute right-4 top-4 z-20 flex items-start gap-2 sm:right-6 sm:top-6 md:right-8 md:top-8">
         <LegalDocumentLetterhead />
         <button
           type="button"
           onClick={onRequestClose}
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-white/40 transition-colors hover:text-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-black/40 transition-colors hover:text-black"
           aria-label={closeAriaLabel}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -59,24 +59,31 @@ function LegalDocPanel({
           </svg>
         </button>
       </div>
-      <div className="shrink-0 border-b border-white/[0.06] p-6 pe-28 pt-14 sm:pe-32 md:p-8 md:pe-36 md:pt-16">
-        <p className="dingry-section-eyebrow">{legalModalEyebrow}</p>
-        <h2 id="legal-modal-title" className="mt-2 text-xl font-bold uppercase tracking-wide md:text-2xl">
+      <div className="shrink-0 border-b border-black/10 p-6 pe-28 pt-14 sm:pe-32 md:p-8 md:pe-36 md:pt-16">
+        <p className="m-0 text-[10px] font-normal uppercase tracking-[0.28em] text-[#8a7020]">
+          {legalModalEyebrow}
+        </p>
+        <h2
+          id="legal-modal-title"
+          className="mt-2 text-lg font-normal uppercase tracking-[0.06em] text-[#161616] md:text-xl"
+        >
           {document.title}
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-white/40">{document.subtitle}</p>
+        <p className="mt-2 text-xs font-normal leading-relaxed text-black/50">{document.subtitle}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 md:p-8">
         <div className="space-y-6">
           {document.sections.map((section) => (
             <section key={section.heading}>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/80">{section.heading}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/45">{section.body}</p>
+              <h3 className="text-sm font-normal uppercase tracking-[0.08em] text-black/75">
+                {section.heading}
+              </h3>
+              <p className="mt-2 text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
             </section>
           ))}
         </div>
         {showLegalClosing ? (
-          <p className="dingry-gold-rule-top relative mt-8 block pt-4 text-sm tracking-normal text-white/90 normal-case">
+          <p className="relative mt-8 block border-t border-black/12 pt-4 text-sm font-normal tracking-normal text-black/80 normal-case">
             {legalClosing}
           </p>
         ) : null}

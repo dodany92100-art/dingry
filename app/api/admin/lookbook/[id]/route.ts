@@ -89,6 +89,8 @@ export async function PATCH(
           title: parsed.fields.title,
           caption: parsed.fields.caption,
           sortOrder: parsed.fields.sortOrder,
+          frameStyle: parsed.fields.frameStyle,
+          pieceAspect: parsed.fields.pieceAspect,
           preuploadedImage: preuploadedImage ?? undefined,
         },
         file,

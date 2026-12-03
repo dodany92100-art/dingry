@@ -1,4 +1,8 @@
 import type { AdminLookbookSlide } from "@/lib/admin/types";
+import {
+  normalizeStoredLookbookFrameStyle,
+  normalizeStoredLookbookPieceAspect,
+} from "@/lib/lookbook-piece-prefs";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 export type LookbookSlideRow = {
@@ -10,6 +14,8 @@ export type LookbookSlideRow = {
   image_blob_pathname: string | null;
   display_order: number;
   is_active: boolean;
+  frame_style?: string;
+  piece_aspect?: string;
   created_at: string;
   updated_at: string;
 };
@@ -24,6 +30,8 @@ export function rowToAdminLookbookSlide(row: LookbookSlideRow): AdminLookbookSli
     blobPathname: row.image_blob_pathname,
     sortOrder: row.display_order,
     createdAt: row.created_at,
+    frameStyle: normalizeStoredLookbookFrameStyle(row.frame_style ?? ""),
+    pieceAspect: normalizeStoredLookbookPieceAspect(row.piece_aspect ?? ""),
   };
 }
 
@@ -41,6 +49,8 @@ function adminSlideToRow(
     image_blob_pathname: slide.blobPathname,
     display_order: slide.sortOrder,
     is_active: extra?.isActive ?? true,
+    frame_style: slide.frameStyle ?? "",
+    piece_aspect: slide.pieceAspect ?? "",
     updated_at: now,
   };
 }
@@ -85,6 +95,8 @@ export async function updateSupabaseLookbookSlide(
       image_blob_pathname: row.image_blob_pathname,
       display_order: row.display_order,
       is_active: row.is_active,
+      frame_style: row.frame_style,
+      piece_aspect: row.piece_aspect,
       updated_at: row.updated_at,
     })
     .eq("id", slide.id)

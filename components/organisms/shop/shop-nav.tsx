@@ -9,8 +9,12 @@ import { useFlyAnimationOptional } from "@/hooks/use-fly-animation";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { DINGRY_SHOP_SHELL_CLASS } from "@/components/organisms/shop/catalog-layout";
 import { CatalogBrandTabs } from "@/components/organisms/shop/catalog-brand-tabs";
-import type { CatalogBrandFilter } from "@/lib/catalog-brand";
-import { NAV_COLLECTION_BRAND_MENU } from "@/lib/catalog-brand";
+import {
+  catalogBrandNavCollectionLabel,
+  NAV_COLLECTION_BRAND_MENU,
+  type CatalogBrandFilter,
+} from "@/lib/catalog-brand";
+import type { Brand } from "@/lib/admin/types";
 import { shopHref, type ShopBasePath } from "@/lib/shop-base-path";
 import { shopSectionHref } from "@/lib/shop-section-href";
 import { cn } from "@/lib/utils";
@@ -67,7 +71,8 @@ function ShopNavCatalogMenu({
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, minWidth: 248 });
+  const [submenuEntered, setSubmenuEntered] = useState(false);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, minWidth: 260 });
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -87,8 +92,8 @@ function ShopNavCatalogMenu({
     const rect = trigger.getBoundingClientRect();
     setMenuPos({
       top: rect.bottom,
-      left: rect.left,
-      minWidth: Math.max(rect.width, 200),
+      left: Math.max(8, rect.left),
+      minWidth: Math.max(260, rect.width + 24),
     });
   }, []);
 
@@ -114,6 +119,17 @@ function ShopNavCatalogMenu({
   useEffect(() => {
     setMenuMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      setSubmenuEntered(false);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      setSubmenuEntered(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -164,11 +180,14 @@ function ShopNavCatalogMenu({
               paddingTop: 8,
               zIndex: 120,
             }}
-            className="dingry-nav-catalog-submenu"
+            className={cn(
+              "dingry-nav-catalog-submenu dingry-nav-catalog-submenu--column",
+              submenuEntered && "dingry-nav-catalog-submenu--open",
+            )}
             onMouseEnter={openMenu}
             onMouseLeave={scheduleClose}
           >
-            <ul className="dingry-gold-rule-top border border-white/12 bg-[#12151c]/98 py-1.5 shadow-[0_16px_40px_rgb(0_0_0/0.45)] backdrop-blur-md">
+            <ul className="dingry-gold-rule-top dingry-nav-catalog-submenu-panel m-0 list-none py-1.5">
               {NAV_COLLECTION_BRAND_MENU.map((entry) => {
                 const selected = brandValue === entry.brand;
                 return (
@@ -199,7 +218,10 @@ function ShopNavCatalogMenu({
 
   return (
     <div
-      className="dingry-nav-catalog-menu group relative inline-flex"
+      className={cn(
+        "dingry-nav-catalog-menu group relative inline-flex",
+        menuOpen && "dingry-nav-catalog-menu--open",
+      )}
       onMouseEnter={openMenu}
       onMouseLeave={scheduleClose}
       onFocusCapture={openMenu}
@@ -325,6 +347,7 @@ function ShopNavMobileMenuPanel({
               layoutId="dingry-nav-brand-tabs-mobile"
               placement="menu"
               scrollActiveIntoView
+              labelForTab={(tab: string) => catalogBrandNavCollectionLabel(tab as Brand)}
             />
           </li>
         ) : null}

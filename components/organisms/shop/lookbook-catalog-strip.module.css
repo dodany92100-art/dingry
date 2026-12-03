@@ -1,6 +1,7 @@
 .band {
   background-color: #070707;
-  overflow-x: clip;
+  overflow-x: visible;
+  overflow-y: visible;
 }
 
 .shell {
@@ -23,12 +24,21 @@
 }
 
 .header {
+  position: relative;
+  margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  min-height: clamp(3.5rem, 7vw, 5rem);
+}
+
+.headerLogoCenter {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
-  text-align: center;
+  justify-content: center;
+  width: min(100%, 14rem);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .brandMarkLogo {
@@ -40,34 +50,42 @@
   object-fit: contain;
 }
 
-.editorialRule {
-  width: clamp(3.5rem, 14vw, 6rem);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #c9a86a 20%, #f5e6b8 50%, #c9a86a 80%, transparent);
-  opacity: 0.9;
+.headerTitles {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: min(100%, 26rem);
+  padding-top: clamp(0.15rem, 0.6vw, 0.35rem);
+  text-align: left;
 }
 
-.subtitleHeading {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0;
+.titleHeading {
   margin: 0;
-  max-width: 100%;
-  font-size: clamp(1.1rem, 2.4vw, 1.55rem);
+  font-size: clamp(1.35rem, 2.8vw, 2rem);
   font-weight: 700;
-  letter-spacing: 0.2em;
-  line-height: 1.15;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
   text-transform: uppercase;
   color: #fff;
   white-space: nowrap;
 }
 
-.subtitleSep {
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: rgb(201 168 106 / 0.95);
+.matrixOuter {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 96rem);
+  margin-inline: auto;
+  padding-inline: clamp(0.1rem, 0.45vw, 0.35rem);
+}
+
+.matrixOuter[data-mobile-matrix="true"] {
+  overflow-x: auto;
+  overflow-y: visible;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
 
 .stage {
@@ -82,12 +100,47 @@
   view-timeline-axis: block;
 }
 
-.phoneFrame {
+.stage[data-lookbook-matrix="true"] {
+  min-height: clamp(36rem, 54vw, 46rem);
+  padding-bottom: clamp(2rem, 6vw, 3.5rem);
+  overflow: visible;
+}
+
+.matrixOuter[data-lookbook-canvas="true"] {
+  overflow: visible;
+  padding-bottom: 0.5rem;
+}
+
+.matrixOuter[data-lookbook-canvas="true"]::after {
+  content: "";
   position: absolute;
-  top: 8%;
-  left: 0;
+  inset: auto 0 -2rem;
+  height: 5rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgb(7 7 7 / 0.85) 88%);
+}
+
+@media (max-width: 767px) {
+  .stage[data-lookbook-matrix="true"] {
+    min-width: 52rem;
+    overflow: visible;
+  }
+}
+
+.phoneAnchor {
+  position: absolute;
+  top: 5%;
+  left: 32%;
   z-index: 15;
-  width: clamp(10.5rem, 26%, 17rem);
+  width: clamp(10.5rem, 20%, 17rem);
+  transform: translateX(-48%);
+}
+
+.phoneFrame {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
   padding: 0.4rem;
   border-radius: 1.05rem;
   background: rgb(8 8 8 / 0.95);
@@ -168,6 +221,20 @@
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.stage[data-lookbook-matrix="true"] .collageInner {
+  transform: rotate(var(--lookbook-tilt, 0deg));
+  filter: drop-shadow(0 16px 28px rgb(0 0 0 / 0.42));
+}
+
+.stage[data-lookbook-matrix="true"] .collagePiece[data-placeholder="true"] .collageInner {
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.28));
+  opacity: 0.88;
+}
+
+.stage[data-lookbook-matrix="true"] .phoneInner {
+  transform: rotate(var(--lookbook-phone-tilt, -2.75deg));
+}
+
 .collagePiece[data-frame="archive"] .collageInner {
   border: 3px solid rgb(255 255 255 / 0.92);
   box-shadow:
@@ -222,6 +289,23 @@
   aspect-ratio: 4 / 3;
 }
 
+.collagePiece[data-video-encart="true"] {
+  aspect-ratio: 9 / 16;
+}
+
+.collagePiece[data-video-encart="true"] .collageInner {
+  border-radius: 0.5rem;
+  box-shadow:
+    0 18px 48px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(201 168 106 / 0.28);
+}
+
+.collagePiece[data-video-encart="true"] .collageMedia {
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #0a0a0a;
+}
+
 .collageMedia {
   display: block;
   width: 100%;
@@ -229,20 +313,55 @@
   object-fit: cover;
 }
 
+.collagePiece[data-placeholder="true"] {
+  cursor: default;
+  pointer-events: none;
+}
+
+.collagePlaceholderSurface,
+.phonePlaceholderSurface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  background:
+    linear-gradient(145deg, rgb(22 22 22 / 0.95), rgb(10 10 10 / 0.98)),
+    repeating-linear-gradient(
+      -18deg,
+      rgb(255 255 255 / 0.04) 0,
+      rgb(255 255 255 / 0.04) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+}
+
+.collagePiece[data-frame="polaroid"] .collagePlaceholderSurface {
+  background: rgb(235 235 232 / 0.22);
+}
+
+.phonePlaceholderSurface {
+  aspect-ratio: 9 / 16;
+  border-radius: 0.5rem;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .phoneFrame:hover {
+  .phoneAnchor:hover {
     z-index: 18;
   }
 
-  .phoneFrame:hover .phoneInner {
-    transform: scale(1.02);
+  .phoneAnchor:hover .phoneInner {
+    transform: rotate(var(--lookbook-phone-tilt, -2.75deg)) scale(1.02);
   }
 
   .collagePiece:hover {
     z-index: 22 !important;
   }
 
-  .collagePiece:hover .collageInner {
+  .stage[data-lookbook-matrix="true"] .collagePiece:hover .collageInner {
+    transform: rotate(var(--lookbook-tilt, 0deg)) scale(1.03);
+  }
+
+  .stage:not([data-lookbook-matrix="true"]) .collagePiece:hover .collageInner {
     transform: scale(1.03);
   }
 }
@@ -257,9 +376,10 @@
 
 .skeletonPhone {
   position: absolute;
-  top: 8%;
-  left: 0;
-  width: clamp(10.5rem, 26%, 17rem);
+  top: 5%;
+  left: 32%;
+  width: clamp(10.5rem, 20%, 17rem);
+  transform: translateX(-48%);
   aspect-ratio: 9 / 16;
   border-radius: 0.75rem;
   background: rgb(255 255 255 / 0.07);
@@ -292,6 +412,10 @@
       animation-range: entry 0% cover 100%;
     }
 
+    .stage[data-lookbook-matrix="true"] .collagePiece {
+      animation-name: lookbook-collage-parallax-deep;
+    }
+
     @keyframes lookbook-collage-parallax {
       from {
         transform: translateY(calc(var(--lookbook-parallax, 20px) * 0.75));
@@ -302,7 +426,23 @@
       }
     }
 
-    .phoneFrame {
+    @keyframes lookbook-collage-parallax-deep {
+      from {
+        transform: translateY(
+            calc(var(--lookbook-parallax, 20px) * var(--lookbook-parallax-mul, 1) * 1.1)
+          )
+          scale(var(--lookbook-depth-scale, 1));
+      }
+
+      to {
+        transform: translateY(
+            calc(var(--lookbook-parallax, 20px) * var(--lookbook-parallax-mul, 1) * -0.55)
+          )
+          scale(var(--lookbook-depth-scale, 1));
+      }
+    }
+
+    .phoneAnchor {
       animation: lookbook-phone-parallax linear both;
       animation-timeline: --dingry-lookbook-stage;
       animation-range: entry 0% cover 100%;
@@ -310,11 +450,11 @@
 
     @keyframes lookbook-phone-parallax {
       from {
-        transform: translateY(12px);
+        transform: translateX(-48%) translateY(12px);
       }
 
       to {
-        transform: translateY(-8px);
+        transform: translateX(-48%) translateY(-8px);
       }
     }
   }
@@ -507,7 +647,7 @@
 }
 
 @media (max-width: 767px) {
-  .stage {
+  .stage:not([data-lookbook-matrix="true"]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.85rem 0.65rem;
@@ -516,7 +656,7 @@
     overflow: hidden;
   }
 
-  .phoneFrame {
+  .stage:not([data-lookbook-matrix="true"]) .phoneFrame {
     position: relative;
     top: auto;
     left: auto;
@@ -529,12 +669,12 @@
     transform: none !important;
   }
 
-  .phoneInner {
+  .stage:not([data-lookbook-matrix="true"]) .phoneInner {
     max-width: min(72vw, 18rem);
     margin-inline: auto;
   }
 
-  .collagePiece {
+  .stage:not([data-lookbook-matrix="true"]) .collagePiece {
     position: relative;
     top: auto !important;
     left: auto !important;
@@ -544,25 +684,30 @@
     transform: none !important;
   }
 
-  .collagePiece:nth-child(odd) {
+  .stage:not([data-lookbook-matrix="true"]) .collagePiece:nth-child(odd) {
     transform: translateY(0.65rem);
   }
 
-  .pieceTag {
+  .stage:not([data-lookbook-matrix="true"]) .pieceTag {
     opacity: 1;
     transform: none;
+  }
+
+  .stage[data-lookbook-matrix="true"] .phoneFrame {
+    animation: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .collagePiece,
-  .phoneFrame {
+  .phoneAnchor {
     animation: none !important;
   }
 
   .collageInner,
   .phoneInner {
     transition: none;
+    transform: none;
   }
 
   .skeletonPhone,

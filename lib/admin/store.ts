@@ -72,6 +72,10 @@ import {
 } from "@/lib/admin/lookbook-seed";
 import { validateLookbookOrderedIds } from "@/lib/admin/lookbook-limits";
 import {
+  normalizeStoredLookbookFrameStyle,
+  normalizeStoredLookbookPieceAspect,
+} from "@/lib/lookbook-piece-prefs";
+import {
   isVersoCatalogId,
   resolveRectoCatalogId,
   VERSO_TO_RECTO_CATALOG_ID,
@@ -467,6 +471,8 @@ function normalizeLookbookSlide(value: unknown): AdminLookbookSlide | null {
     blobPathname: typeof record.blobPathname === "string" ? record.blobPathname : null,
     sortOrder,
     createdAt: typeof record.createdAt === "string" ? record.createdAt : new Date().toISOString(),
+    frameStyle: normalizeStoredLookbookFrameStyle(record.frameStyle),
+    pieceAspect: normalizeStoredLookbookPieceAspect(record.pieceAspect),
   };
 }
 
@@ -1686,6 +1692,8 @@ export type LookbookInput = {
   title: string;
   caption: string;
   sortOrder?: number;
+  frameStyle?: AdminLookbookSlide["frameStyle"];
+  pieceAspect?: AdminLookbookSlide["pieceAspect"];
 };
 
 const LOOKBOOK_STORE_WRITE_OPTIONS: StoreOptimisticOptions = { adminRelaxedFinalize: true };
@@ -1714,6 +1722,8 @@ export async function createLookbookSlide(
       blobPathname: uploaded.blobPathname,
       sortOrder,
       createdAt: new Date().toISOString(),
+      frameStyle: input.frameStyle ?? null,
+      pieceAspect: input.pieceAspect ?? null,
     };
     return insertSupabaseLookbookSlide(slide);
   }
@@ -1739,6 +1749,8 @@ export async function createLookbookSlide(
     blobPathname: uploaded.blobPathname,
     sortOrder,
     createdAt: new Date().toISOString(),
+    frameStyle: input.frameStyle ?? null,
+    pieceAspect: input.pieceAspect ?? null,
   };
 
   return withStoreOptimistic(
@@ -1773,6 +1785,8 @@ export async function updateLookbookSlide(
       ...(lookbookFields.title !== undefined ? { title: lookbookFields.title } : {}),
       ...(lookbookFields.caption !== undefined ? { caption: lookbookFields.caption } : {}),
       ...(lookbookFields.sortOrder !== undefined ? { sortOrder: lookbookFields.sortOrder } : {}),
+      ...(lookbookFields.frameStyle !== undefined ? { frameStyle: lookbookFields.frameStyle } : {}),
+      ...(lookbookFields.pieceAspect !== undefined ? { pieceAspect: lookbookFields.pieceAspect } : {}),
       ...(uploaded
         ? {
             imageUrl: uploaded.imageUrl,
@@ -1815,6 +1829,8 @@ export async function updateLookbookSlide(
         ...(lookbookFields.title !== undefined ? { title: lookbookFields.title } : {}),
         ...(lookbookFields.caption !== undefined ? { caption: lookbookFields.caption } : {}),
         ...(lookbookFields.sortOrder !== undefined ? { sortOrder: lookbookFields.sortOrder } : {}),
+        ...(lookbookFields.frameStyle !== undefined ? { frameStyle: lookbookFields.frameStyle } : {}),
+        ...(lookbookFields.pieceAspect !== undefined ? { pieceAspect: lookbookFields.pieceAspect } : {}),
         ...(uploaded
           ? {
               imageUrl: uploaded.imageUrl,
@@ -1877,6 +1893,8 @@ export async function removeLookbookSlide(id: string): Promise<boolean> {
             blobPathname: null,
             sortOrder: 0,
             createdAt: "",
+            frameStyle: null,
+            pieceAspect: null,
           },
         };
       }

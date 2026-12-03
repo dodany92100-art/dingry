@@ -19,6 +19,44 @@
   color: rgb(201 162 39 / 0.95);
 }
 
+.bannerAdminModuleRow,
+.triptychShiftModuleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bannerAdminModuleBtn,
+.triptychShiftModuleBtn {
+  border: 1px solid rgb(201 162 39 / 0.35);
+  background: rgb(0 0 0 / 0.55);
+  padding: 0.35rem 0.55rem;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.bannerAdminModuleBtnActive,
+.triptychShiftModuleBtnActive {
+  border-color: rgb(201 162 39 / 0.9);
+  background: rgb(201 162 39 / 0.14);
+  color: rgb(201 162 39 / 0.98);
+}
+
+.bannerAdminPickable,
+.triptychShiftPickable {
+  cursor: pointer;
+}
+
+.bannerAdminPick,
+.triptychShiftPick {
+  outline: 1px solid rgb(201 162 39 / 0.85);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
 .bannerHead {
   position: relative;
   display: flex;
@@ -112,10 +150,17 @@
     align-items: center;
   }
 
-  .bannerHeadWithRail .bannerBrandLogo {
+  .bannerHeadWithRail .bannerBrandLogo:not(.bannerBrandLogoScaled) {
     grid-column: 1;
     grid-row: 1;
     max-width: min(72%, 14rem);
+  }
+
+  .bannerHeadWithRail .bannerBrandLogoScaled {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: calc(var(--e-head-max-w, 11) * 1rem);
   }
 
   .bannerHeadWithRail > button {
@@ -288,14 +333,22 @@
   }
 }
 
+.previewCard.previewCardRts,
 .previewCardRts {
   background: #000;
-  min-height: clamp(22rem, 48vw, 30rem);
+  min-height: 0;
 }
 
 .previewCardFymaFull {
   background: #000;
   overflow: hidden;
+  min-height: 0;
+}
+
+@media (min-width: 768px) {
+  .previewCard.previewCardFymaFull {
+    min-height: 0;
+  }
 }
 
 .fymaStage {
@@ -303,16 +356,17 @@
   z-index: 1;
   display: grid;
   width: 100%;
-  min-height: clamp(26rem, 48vw, 36rem);
+  min-height: 0;
   grid-template-columns: minmax(11.25rem, 28%) minmax(0, 1fr);
-  grid-template-rows: auto minmax(16rem, 1fr);
+  grid-template-rows: auto auto;
   grid-template-areas:
     "logo rail"
     "copy photo";
   column-gap: clamp(1.15rem, 2.8vw, 2.15rem);
-  row-gap: clamp(0.7rem, 1.5vw, 1.1rem);
-  align-items: center;
-  padding: clamp(1.15rem, 2.2vw, 1.7rem) 0 0 clamp(1.15rem, 2.4vw, 1.85rem);
+  row-gap: clamp(0.45rem, 1vw, 0.75rem);
+  align-items: start;
+  padding: clamp(0.85rem, 1.6vw, 1.25rem) 0 clamp(0.65rem, 1.2vw, 0.95rem)
+    clamp(1.15rem, 2.4vw, 1.85rem);
   background: #000;
 }
 
@@ -348,23 +402,24 @@
   grid-area: copy;
   display: flex;
   min-width: 0;
-  align-self: center;
+  align-self: start;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(1.15rem, 2.4vw, 1.7rem);
+  gap: clamp(0.65rem, 1.4vw, 1rem);
   padding-inline-start: clamp(0.65rem, 3.2vw, 1.35rem);
-  padding-bottom: clamp(1rem, 2vw, 1.5rem);
+  padding-bottom: clamp(0.35rem, 0.9vw, 0.65rem);
 }
 
 .fymaStageMedia {
   grid-area: photo;
   position: relative;
-  align-self: stretch;
+  align-self: start;
   justify-self: end;
-  width: auto;
+  width: min(100%, clamp(16rem, 38vw, 30rem));
   max-width: 100%;
-  height: 100%;
-  min-height: clamp(18rem, 36vw, 30rem);
+  height: auto;
+  min-height: 0;
+  max-height: clamp(14rem, 30vw, 24rem);
   aspect-ratio: 1024 / 606;
   overflow: hidden;
   background: #000;
@@ -416,13 +471,13 @@
 @media (max-width: 767px) {
   .fymaStage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(16rem, 1fr);
+    grid-template-rows: auto auto auto auto;
     grid-template-areas:
       "logo"
       "rail"
       "copy"
       "photo";
-    padding: 1.15rem 0 0 1.1rem;
+    padding: 0.95rem 0 0.65rem 1.1rem;
   }
 
   .fymaStageRail {
@@ -435,6 +490,7 @@
     width: 100%;
     height: auto;
     min-height: 0;
+    max-height: none;
     aspect-ratio: 1024 / 606;
   }
 }
@@ -474,13 +530,18 @@
 }
 
 .triptychCenter {
+  --e-rts-symbol-y: 0px;
+  --e-rts-title-y: 0px;
+  --e-rts-copy-y: 0px;
+  --e-rts-cta-y: 0px;
   display: flex;
   min-width: 0;
+  min-height: 100%;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
-  gap: 0.65rem;
-  padding: clamp(1.1rem, 3vw, 1.75rem) clamp(0.85rem, 2.5vw, 1.35rem);
+  justify-content: space-evenly;
+  gap: clamp(0.55rem, 1.15vw, 0.85rem);
+  padding: clamp(0.9rem, 2vw, 1.35rem) clamp(0.85rem, 2.5vw, 1.35rem);
   background: #000;
 }
 
@@ -494,9 +555,12 @@
 .triptychCopy {
   display: flex;
   width: 100%;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.55rem;
+  justify-content: center;
+  gap: clamp(0.6rem, 1.1vw, 0.85rem);
   padding-inline: clamp(0.15rem, 1.2vw, 0.65rem);
+  transform: translateY(var(--e-rts-copy-y, 0px));
 }
 
 .triptychCopy .triptychBody {
@@ -509,6 +573,7 @@
   width: min(10.5rem, 46vw);
   height: auto;
   margin-bottom: 0.15rem;
+  transform: translateY(var(--e-rts-symbol-y, 0px));
 }
 
 .previewTitle,
@@ -520,12 +585,13 @@
 }
 
 .triptychTitle {
-  margin: 0;
+  margin: clamp(0.55rem, 1.35vw, 0.95rem) 0 0;
   max-width: min(100%, 20.5rem);
   font-size: clamp(1.15rem, 2vw, 1.75rem);
   font-style: normal;
   line-height: 1.08;
   letter-spacing: -0.02em;
+  transform: translateY(var(--e-rts-title-y, 0px));
 }
 
 .triptychTitleLine {
@@ -554,8 +620,9 @@
 }
 
 .triptychCtaRow {
-  margin-top: 0.35rem;
-  padding-top: 0.25rem;
+  margin-top: clamp(0.1rem, 0.45vw, 0.3rem);
+  padding-top: 0;
+  transform: translateY(var(--e-rts-cta-y, 0px));
 }
 
 @media (max-width: 767px) {
@@ -569,7 +636,10 @@
 
   .triptychCenter {
     grid-area: center;
-    padding-bottom: 1rem;
+    min-height: 0;
+    justify-content: space-evenly;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
   }
 
   .triptychSideLeft {
@@ -586,8 +656,8 @@
 }
 
 @media (min-width: 768px) {
-  .previewCardRts {
-    min-height: clamp(26rem, 34vw, 32rem);
+  .previewCard.previewCardRts {
+    min-height: 0;
   }
 
   .triptychGrid {
@@ -605,8 +675,23 @@
   }
 
   .triptychCenter {
-    gap: 0.75rem;
+    justify-content: space-evenly;
+    gap: clamp(0.65rem, 1.25vw, 0.95rem);
+    padding-top: clamp(1rem, 1.85vw, 1.35rem);
+    padding-bottom: clamp(0.45rem, 0.95vw, 0.7rem);
     padding-inline: clamp(1rem, 2.2vw, 1.5rem);
+  }
+
+  .triptychTitle {
+    margin-top: clamp(1rem, 2.2vw, 1.65rem);
+  }
+
+  .triptychBody {
+    line-height: 1.5;
+  }
+
+  .triptychCtaRow {
+    margin-top: clamp(0.1rem, 0.45vw, 0.3rem);
   }
 }
 

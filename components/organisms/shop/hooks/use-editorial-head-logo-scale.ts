@@ -24,7 +24,7 @@ export function useEditorialHeadLogoScale(adminAdjust: boolean) {
 
   const updateHeadLogoScale = useCallback(
     (id: EditorialBannerId, value: number) => {
-      updateKey(id, clampEditorialHeadLogoScale(value));
+      updateKey(id, clampEditorialHeadLogoScale(value, id));
     },
     [updateKey],
   );

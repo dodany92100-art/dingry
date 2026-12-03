@@ -5,10 +5,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ShopProduct } from "@/lib/catalog";
 import { parseLookbookProductId } from "@/lib/lookbook-product-link";
 import {
+  buildLookbookMatrix,
   collageSlotForIndex,
   isLookbookVideoUrl,
   lookbookStageMinHeightCss,
+  LOOKBOOK_MATRIX_SLOT_COUNT,
+  LOOKBOOK_PHONE_TILT_DEG,
+  lookbookSlotDepthScale,
+  lookbookSlotParallaxMul,
+  lookbookSlotTiltDeg,
   partitionLookbookMontage,
+  resolveLookbookPieceStyle,
 } from "@/lib/lookbook-moodboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { LookbookLightbox } from "@/components/organisms/shop/lookbook-lightbox";
@@ -20,6 +27,8 @@ export type LookbookSlide = {
   title: string;
   caption: string;
   image: string;
+  frameStyle?: "bare" | "archive" | "polaroid";
+  pieceAspect?: "portrait" | "square" | "landscape";
 };
 
 type LookbookLoadState = "idle" | "ready" | "error";
@@ -38,6 +47,70 @@ function pieceHoverLabel(
   const caption = slide.caption.trim();
   if (caption && !/^(product:\s*)?\d+$/i.test(caption)) return caption;
   return slide.title;
+}
+
+/** Vidéo collage : lecture au survol ou quand la tuile est au centre du viewport. */
+function LookbookMoodboardVideo({
+  src,
+  title,
+  className,
+}: {
+  src: string;
+  title: string;
+  className: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const hoverRef = useRef(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const syncPlayback = (inView: boolean) => {
+      if (hoverRef.current) {
+        void video.play().catch(() => undefined);
+        return;
+      }
+      if (inView) void video.play().catch(() => undefined);
+      else video.pause();
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        syncPlayback(entry.isIntersecting && entry.intersectionRatio >= 0.42);
+      },
+      { threshold: [0, 0.42, 0.65] },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      className={className}
+      src={src}
+      muted
+      playsInline
+      loop
+      preload="metadata"
+      aria-label={title}
+      onMouseEnter={() => {
+        hoverRef.current = true;
+        void videoRef.current?.play().catch(() => undefined);
+      }}
+      onMouseLeave={() => {
+        hoverRef.current = false;
+        const node = videoRef.current;
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        const focusY = rect.top + rect.height * 0.5;
+        const inBand = focusY > window.innerHeight * 0.28 && focusY < window.innerHeight * 0.72;
+        if (!inBand) node.pause();
+      }}
+    />
+  );
 }
 
 /** Section lookbook éditorial — moodboard, cadre vidéo 9:16, lightbox. */
@@ -109,30 +182,30 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
 
   return (
     <section
-      className={`dingry-lookbook-band dingry-gold-rule-top scroll-mt-28 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-x-clip py-16 md:py-20 ${styles.band}`}
+      className={`dingry-lookbook-band dingry-gold-rule-top scroll-mt-28 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-x-visible py-16 md:py-20 ${styles.band}`}
     >
       <div className={styles.shell}>
         <header className={styles.header}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
-          <img
-            src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
-            alt={t("lookbookTeaser.brandLine")}
-            className={styles.brandMarkLogo}
-            decoding="async"
-          />
-          <div className={styles.editorialRule} aria-hidden />
-          <h2 className={styles.subtitleHeading}>
-            <span>{t("lookbookTeaser.titleLine1")}</span>
-            <span className={styles.subtitleSep} aria-hidden>
-              {" "}
-              /{" "}
-            </span>
-            <span>{t("lookbookTeaser.titleLine2")}</span>
-          </h2>
+          <div className={styles.headerLogoCenter}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
+            <img
+              src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
+              alt={t("lookbookTeaser.brandLine")}
+              className={styles.brandMarkLogo}
+              decoding="async"
+            />
+          </div>
+          <div className={styles.headerTitles}>
+            <p className="dingry-section-eyebrow m-0">{t("lookbookTeaser.eyebrow")}</p>
+            <h2 className={styles.titleHeading}>{t("lookbookTeaser.subtitle")}</h2>
+          </div>
         </header>
 
-        {loadState === "idle" ? (
-          <div className={styles.skeletonStage} aria-hidden>
+      </div>
+
+      {loadState === "idle" ? (
+        <div className={styles.matrixOuter} aria-hidden>
+          <div className={styles.skeletonStage}>
             <div className={styles.skeletonPhone} />
             <div
               className={styles.skeletonTile}
@@ -143,43 +216,63 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
               style={{ top: "38%", left: "56%", width: "26%", aspectRatio: "4/3" }}
             />
           </div>
-        ) : phoneSlide || collageSlides.length > 0 ? (
+        </div>
+      ) : null}
+
+      {loadState === "ready" && (phoneSlide || collageSlides.length > 0) ? (
+        <div className={styles.matrixOuter} data-mobile-matrix="true" data-lookbook-canvas="true">
           <div
             className={styles.stage}
-            style={{ minHeight: lookbookStageMinHeightCss(collageSlides.length, Boolean(phoneSlide)) }}
+            data-lookbook-matrix="true"
+            aria-label={t("lookbookTeaser.subtitle")}
+            style={{
+              minHeight: lookbookStageMinHeightCss(
+                collageSlides.length,
+                true,
+                true,
+              ),
+            }}
           >
-            {phoneSlide ? (
+            <div
+              className={styles.phoneAnchor}
+              style={{ ["--lookbook-phone-tilt" as string]: `${LOOKBOOK_PHONE_TILT_DEG}deg` }}
+              aria-hidden={false}
+            >
               <div className={styles.phoneFrame}>
                 <div className={styles.phoneInner}>
-                  {phoneIsVideo ? (
-                    <video
-                      ref={heroVideoRef}
-                      className={styles.phoneMedia}
-                      src={phoneSlide.image}
-                      muted
-                      playsInline
-                      loop
-                      autoPlay
-                      preload="metadata"
-                      aria-label={phoneSlide.title}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="block w-full border-0 bg-transparent p-0"
-                      onClick={() => setLightboxSlide(phoneSlide)}
-                      aria-label={phoneSlide.title}
-                    >
-                      <img
+                  {phoneSlide ? (
+                    phoneIsVideo ? (
+                      <video
+                        ref={heroVideoRef}
                         className={styles.phoneMedia}
                         src={phoneSlide.image}
-                        alt={phoneSlide.title}
-                        loading="eager"
-                        decoding="async"
+                        muted
+                        playsInline
+                        loop
+                        autoPlay
+                        preload="metadata"
+                        aria-label={phoneSlide.title}
                       />
-                    </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="block w-full border-0 bg-transparent p-0"
+                        onClick={() => setLightboxSlide(phoneSlide)}
+                        aria-label={phoneSlide.title}
+                      >
+                        <img
+                          className={styles.phoneMedia}
+                          src={phoneSlide.image}
+                          alt={phoneSlide.title}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </button>
+                    )
+                  ) : (
+                    <div className={styles.phonePlaceholderSurface} aria-hidden />
                   )}
-                  {phoneIsVideo ? (
+                  {phoneSlide && phoneIsVideo ? (
                     <button
                       type="button"
                       className={styles.audioToggle}
@@ -198,10 +291,44 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
                   ) : null}
                 </div>
               </div>
-            ) : null}
+            </div>
 
-            {collageSlides.map((slide, index) => {
-              const slot = collageSlotForIndex(index, collageSlides.length);
+            {buildLookbookMatrix(collageSlides).map(({ slotIndex, slide }, renderIndex) => {
+              const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
+              const piece = resolveLookbookPieceStyle(slot, {
+                frameStyle: slide?.frameStyle ?? null,
+                pieceAspect: slide?.pieceAspect ?? null,
+              });
+              const isPlaceholder = slide === null;
+
+              if (isPlaceholder) {
+                return (
+                  <div
+                    key={`lookbook-slot-${slotIndex}`}
+                    className={styles.collagePiece}
+                    data-placeholder="true"
+                    data-aspect={piece.aspect}
+                    data-frame={piece.frame}
+                    data-video-encart={piece.videoEncart ? "true" : undefined}
+                    style={{
+                      top: slot.top,
+                      left: slot.left,
+                      width: slot.width,
+                      zIndex: slot.zIndex,
+                      ["--lookbook-parallax" as string]: `${slot.parallax}px`,
+                      ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
+                      ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
+                      ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
+                    }}
+                    aria-hidden
+                  >
+                    <span className={styles.collageInner}>
+                      <span className={styles.collagePlaceholderSurface} />
+                    </span>
+                  </div>
+                );
+              }
+
               const isVideo = isLookbookVideoUrl(slide.image);
               const linkedProduct = resolveProduct(slide);
               const hoverLabel = pieceHoverLabel(slide, linkedProduct, t("lookbookTeaser.shopTheLook"));
@@ -210,36 +337,35 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
                   key={slide.id}
                   type="button"
                   className={styles.collagePiece}
-                  data-aspect={slot.aspect}
-                  data-frame={slot.frame}
+                  data-aspect={piece.aspect}
+                  data-frame={piece.frame}
+                  data-video-encart={piece.videoEncart ? "true" : undefined}
                   style={{
                     top: slot.top,
                     left: slot.left,
                     width: slot.width,
                     zIndex: slot.zIndex,
                     ["--lookbook-parallax" as string]: `${slot.parallax}px`,
+                    ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
+                    ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
+                    ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
                   }}
                   onClick={() => setLightboxSlide(slide)}
                   aria-label={slide.title}
                 >
                   <span className={styles.collageInner}>
                     {isVideo ? (
-                      <video
-                        className={styles.collageMedia}
+                      <LookbookMoodboardVideo
+                        className={styles.collageMedia ?? ""}
                         src={slide.image}
-                        muted
-                        playsInline
-                        loop
-                        autoPlay
-                        preload="metadata"
-                        aria-label={slide.title}
+                        title={slide.title}
                       />
                     ) : (
                       <img
                         className={styles.collageMedia}
                         src={slide.image}
                         alt=""
-                        loading={index < 4 ? "eager" : "lazy"}
+                        loading={renderIndex < 4 ? "eager" : "lazy"}
                         decoding="async"
                       />
                     )}
@@ -249,8 +375,8 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
               );
             })}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <LookbookLightbox
         open={lightboxSlide !== null}

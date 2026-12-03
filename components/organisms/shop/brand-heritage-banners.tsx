@@ -3,12 +3,13 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Pencil, SlidersHorizontal } from "lucide-react";
+import { MoveVertical, Pencil, SlidersHorizontal } from "lucide-react";
 import type { Brand } from "@/lib/admin/types";
 import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
@@ -25,21 +26,44 @@ import {
 } from "@/lib/editorial-banner-focus";
 import { FYMA_COPY_WIDTH_MAX, FYMA_COPY_WIDTH_MIN, fymaCopyBlockStyle } from "@/lib/editorial-fyma-copy-width";
 import {
-  EDITORIAL_HEAD_LOGO_SCALE_MAX,
+  FYMA_MEDIA_SCALE_MAX,
+  FYMA_MEDIA_SCALE_MIN,
+  fymaStageMediaStyle,
+} from "@/lib/editorial-fyma-media-scale";
+import {
   EDITORIAL_HEAD_LOGO_SCALE_MIN,
   editorialHeadLogoCssVars,
   editorialHeadLogoScaleLabel,
+  editorialHeadLogoScaleMax,
 } from "@/lib/editorial-heritage-head-logo-scale";
 import { useEditorialBannerFocusMap } from "@/components/organisms/shop/hooks/use-editorial-banner-focus-map";
 import { useEditorialFymaCopyWidth } from "@/components/organisms/shop/hooks/use-editorial-fyma-copy-width";
+import { useEditorialFymaMediaScale } from "@/components/organisms/shop/hooks/use-editorial-fyma-media-scale";
 import { useEditorialHeadLogoScale } from "@/components/organisms/shop/hooks/use-editorial-head-logo-scale";
+import { useEditorialRtsTriptychCenterShift } from "@/components/organisms/shop/hooks/use-editorial-rts-triptych-center-shift";
+import {
+  RTS_TRIPTYCH_BLOCK_IDS,
+  RTS_TRIPTYCH_BLOCK_LABELS,
+  RTS_TRIPTYCH_CENTER_SHIFT_MAX,
+  RTS_TRIPTYCH_CENTER_SHIFT_MIN,
+  rtsTriptychCenterShiftStyle,
+  type RtsTriptychBlockId,
+  type RtsTriptychBlockShifts,
+} from "@/lib/editorial-rts-triptych-center-shift";
 import { EDITORIAL_HERITAGE_HEAD_LOGOS } from "@/lib/catalog-brand-logos";
 import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { useTranslation } from "@/hooks/use-translation";
+import {
+  BannerAdminSmartTunePanel,
+  type BannerAdminTuneModule,
+  adminPickSurfaceClass,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import styles from "./brand-heritage-banners.module.css";
 
 const FOCUS_DRAG_SENSITIVITY = 0.12;
 const FOCUS_SAVE_DEBOUNCE_MS = 400;
+
+type HeadTuneModuleId = "headLogo" | "fymaPhoto" | "fymaCopyWidth";
 
 type BrandHeritageBannersProps = {
   onDiscoverBrand: (brand: Brand) => void;
@@ -53,14 +77,24 @@ function HeritageBannerCard({
   adminAdjust,
   headLogoScale,
   fymaCopyWidthPercent,
+  fymaMediaScalePercent,
   headTuningOpen,
   onToggleHeadTuning,
   onHeadLogoScaleChange,
   onFymaCopyWidthChange,
+  onFymaMediaScaleChange,
   onSaveTuning,
   onResetTuning,
   tuningSaveDisabled,
   tuningSaving,
+  rtsTriptychBlockShifts,
+  triptychShiftEditorOpen,
+  onToggleTriptychShift,
+  onRtsTriptychBlockShiftChange,
+  onSaveTriptychShift,
+  onResetTriptychShift,
+  triptychShiftSaveDisabled,
+  triptychShiftSaving,
   focus,
   onFocusChange,
 }: {
@@ -71,14 +105,24 @@ function HeritageBannerCard({
   onFocusChange: (next: EditorialBannerFocus) => void;
   headLogoScale: number;
   fymaCopyWidthPercent: number;
+  fymaMediaScalePercent: number;
   headTuningOpen: boolean;
   onToggleHeadTuning: () => void;
   onHeadLogoScaleChange: (value: number) => void;
   onFymaCopyWidthChange: (value: number) => void;
+  onFymaMediaScaleChange: (value: number) => void;
   onSaveTuning: () => void;
   onResetTuning: () => void;
   tuningSaveDisabled: boolean;
   tuningSaving: boolean;
+  rtsTriptychBlockShifts: RtsTriptychBlockShifts;
+  triptychShiftEditorOpen: boolean;
+  onToggleTriptychShift: () => void;
+  onRtsTriptychBlockShiftChange: (id: RtsTriptychBlockId, value: number) => void;
+  onSaveTriptychShift: () => void;
+  onResetTriptychShift: () => void;
+  triptychShiftSaveDisabled: boolean;
+  triptychShiftSaving: boolean;
 }) {
   const { t } = useTranslation();
   const { copy } = useShopStorefrontCopy();
@@ -88,6 +132,8 @@ function HeritageBannerCard({
   const [sideLeftSrc, setSideLeftSrc] = useState(def.sideSrcLeft ?? def.backgroundSrc);
   const [sideRightSrc, setSideRightSrc] = useState(def.sideSrcRight ?? def.backgroundSrc);
   const [focusEditorOpen, setFocusEditorOpen] = useState(false);
+  const [rtsShiftTarget, setRtsShiftTarget] = useState<RtsTriptychBlockId>("title");
+  const [headTuneTarget, setHeadTuneTarget] = useState<HeadTuneModuleId>("headLogo");
   const [dragging, setDragging] = useState(false);
   const [focusStatus, setFocusStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const dragRef = useRef<{ x: number; y: number; focus: EditorialBannerFocus } | null>(null);
@@ -101,6 +147,104 @@ function HeritageBannerCard({
   const isLeftPane = def.mediaLayout === "leftPane";
   const isRightPane = def.mediaLayout === "rightPane";
   const isFyma = def.id === "fyma";
+  const isRtsTriptych = def.id === "rockTheStreet" && isTriptych;
+  const triptychShiftPickMode = adminAdjust && isRtsTriptych && triptychShiftEditorOpen;
+  const pickTriptychBlock = useCallback(
+    (blockId: RtsTriptychBlockId) => {
+      if (!triptychShiftPickMode) return;
+      setRtsShiftTarget(blockId);
+    },
+    [triptychShiftPickMode],
+  );
+  const headTunePickMode = adminAdjust && headTuningOpen;
+  const pickHeadModule = useCallback(
+    (moduleId: HeadTuneModuleId) => {
+      if (!headTunePickMode) return;
+      setHeadTuneTarget(moduleId);
+    },
+    [headTunePickMode],
+  );
+  const triptychPickSurface = useCallback(
+    (blockId: RtsTriptychBlockId, className: string) =>
+      adminPickSurfaceClass(triptychShiftPickMode, rtsShiftTarget === blockId, className),
+    [rtsShiftTarget, triptychShiftPickMode],
+  );
+  const headPickSurface = useCallback(
+    (moduleId: HeadTuneModuleId, className: string) =>
+      adminPickSurfaceClass(headTunePickMode, headTuneTarget === moduleId, className),
+    [headTunePickMode, headTuneTarget],
+  );
+
+  const headTuneModules = useMemo((): BannerAdminTuneModule[] => {
+    const modules: BannerAdminTuneModule[] = [
+      {
+        id: "headLogo",
+        label: "Logo",
+        value: headLogoScale,
+        min: EDITORIAL_HEAD_LOGO_SCALE_MIN,
+        max: editorialHeadLogoScaleMax(def.id),
+        valueLabel: `${editorialHeadLogoScaleLabel(def.id)} · logo · ${headLogoScale}%`,
+        onChange: onHeadLogoScaleChange,
+        ariaLabel: `Taille logo ${headLogo.label}`,
+      },
+    ];
+    if (isFyma) {
+      modules.push(
+        {
+          id: "fymaPhoto",
+          label: "Photo",
+          value: fymaMediaScalePercent,
+          min: FYMA_MEDIA_SCALE_MIN,
+          max: FYMA_MEDIA_SCALE_MAX,
+          valueLabel: `FYMA · photo · ${fymaMediaScalePercent}%`,
+          onChange: onFymaMediaScaleChange,
+          ariaLabel: "Taille photo principale FYMA",
+        },
+        {
+          id: "fymaCopyWidth",
+          label: "Texte",
+          value: fymaCopyWidthPercent,
+          min: FYMA_COPY_WIDTH_MIN,
+          max: FYMA_COPY_WIDTH_MAX,
+          valueLabel: `FYMA · largeur texte · ${fymaCopyWidthPercent}%`,
+          onChange: onFymaCopyWidthChange,
+          ariaLabel: "Largeur bloc texte FYMA",
+        },
+      );
+    }
+    return modules;
+  }, [
+    def.id,
+    fymaCopyWidthPercent,
+    fymaMediaScalePercent,
+    headLogo.label,
+    headLogoScale,
+    isFyma,
+    onFymaCopyWidthChange,
+    onFymaMediaScaleChange,
+    onHeadLogoScaleChange,
+  ]);
+
+  const triptychShiftModules = useMemo((): BannerAdminTuneModule[] => {
+    if (!isRtsTriptych) return [];
+    return RTS_TRIPTYCH_BLOCK_IDS.map((blockId) => {
+      const shift = rtsTriptychBlockShifts[blockId];
+      return {
+        id: blockId,
+        label: RTS_TRIPTYCH_BLOCK_LABELS[blockId],
+        value: shift,
+        min: RTS_TRIPTYCH_CENTER_SHIFT_MIN,
+        max: RTS_TRIPTYCH_CENTER_SHIFT_MAX,
+        valueLabel: `${RTS_TRIPTYCH_BLOCK_LABELS[blockId]} · ${shift > 0 ? "+" : ""}${shift}px`,
+        onChange: (value: number) => onRtsTriptychBlockShiftChange(blockId, value),
+        ariaLabel: `Décalage ${RTS_TRIPTYCH_BLOCK_LABELS[blockId]}`,
+      };
+    });
+  }, [isRtsTriptych, onRtsTriptychBlockShiftChange, rtsTriptychBlockShifts]);
+
+  useEffect(() => {
+    if (headTuningOpen) setHeadTuneTarget("headLogo");
+  }, [def.id, headTuningOpen]);
   const isPhotoFullBleed = Boolean(def.photoFullBleed);
   const veilClass = isLeftPane
       ? styles.previewVeilLeftPane
@@ -258,6 +402,17 @@ function HeritageBannerCard({
       >
         <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
+      {isRtsTriptych ? (
+        <button
+          type="button"
+          className={ADMIN_STOREFRONT_PENCIL_BTN_CLASS}
+          aria-label="Déplacer titre, texte et bouton du triptych Rock The Street"
+          aria-pressed={triptychShiftEditorOpen}
+          onClick={onToggleTriptychShift}
+        >
+          <MoveVertical className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        </button>
+      ) : null}
     </div>
   ) : null;
 
@@ -282,9 +437,13 @@ function HeritageBannerCard({
         <img
           src={headLogo.src}
           alt={headLogo.label}
-          className={cn(styles.bannerBrandLogo, styles.bannerBrandLogoScaled)}
+          className={headPickSurface(
+            "headLogo",
+            cn(styles.bannerBrandLogo, styles.bannerBrandLogoScaled) ?? "",
+          )}
           style={editorialHeadLogoCssVars(def.id, headLogoScale) as CSSProperties}
           decoding="async"
+          onClick={() => pickHeadModule("headLogo")}
         />
         {def.headerLeadRail ? (
           <div className={styles.bannerHeadRail}>
@@ -298,56 +457,31 @@ function HeritageBannerCard({
       )}
 
       {adminAdjust && headTuningOpen ? (
-        <div className={styles.bannerAdminTune}>
-          <label className={styles.bannerAdminTuneLabel}>
-            <span>
-              {editorialHeadLogoScaleLabel(def.id)} · logo · {headLogoScale}%
-            </span>
-            <input
-              type="range"
-              min={EDITORIAL_HEAD_LOGO_SCALE_MIN}
-              max={EDITORIAL_HEAD_LOGO_SCALE_MAX}
-              step={1}
-              value={headLogoScale}
-              aria-label={`Taille logo ${headLogo.label}`}
-              className="dingry-footer-shift-range"
-              onChange={(event) => onHeadLogoScaleChange(Number(event.target.value))}
-            />
-          </label>
-          {isFyma ? (
-            <label className={styles.bannerAdminTuneLabel}>
-              <span>FYMA · largeur bloc texte · {fymaCopyWidthPercent}%</span>
-              <input
-                type="range"
-                min={FYMA_COPY_WIDTH_MIN}
-                max={FYMA_COPY_WIDTH_MAX}
-                step={1}
-                value={fymaCopyWidthPercent}
-                aria-label="Largeur bloc texte FYMA"
-                className="dingry-footer-shift-range"
-                onChange={(event) => onFymaCopyWidthChange(Number(event.target.value))}
-              />
-            </label>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="h-9 border border-[#c9a227]/70 px-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#c9a227] disabled:opacity-40"
-              disabled={tuningSaveDisabled || tuningSaving}
-              onClick={onSaveTuning}
-            >
-              {tuningSaving ? "Enregistrement…" : "Enregistrer"}
-            </button>
-            <button
-              type="button"
-              className="h-9 border border-white/25 px-3 text-[9px] uppercase tracking-[0.12em] text-white/75 disabled:opacity-40"
-              disabled={tuningSaving}
-              onClick={onResetTuning}
-            >
-              Réinitialiser
-            </button>
-          </div>
-        </div>
+        <BannerAdminSmartTunePanel
+          hint="Cliquez un élément du bandeau (contour or) ou choisissez un module · un curseur."
+          modules={headTuneModules}
+          activeId={headTuneTarget}
+          onSelect={(id) => setHeadTuneTarget(id as HeadTuneModuleId)}
+          onSave={onSaveTuning}
+          onReset={onResetTuning}
+          onClose={onToggleHeadTuning}
+          saveDisabled={tuningSaveDisabled}
+          saving={tuningSaving}
+        />
+      ) : null}
+
+      {adminAdjust && isRtsTriptych && triptychShiftEditorOpen ? (
+        <BannerAdminSmartTunePanel
+          hint="Cliquez un bloc du triptych (contour or) ou choisissez le module · + = descend."
+          modules={triptychShiftModules}
+          activeId={rtsShiftTarget}
+          onSelect={(id) => setRtsShiftTarget(id as RtsTriptychBlockId)}
+          onSave={onSaveTriptychShift}
+          onReset={onResetTriptychShift}
+          onClose={onToggleTriptychShift}
+          saveDisabled={triptychShiftSaveDisabled}
+          saving={triptychShiftSaving}
+        />
       ) : null}
 
       {framingActive ? (
@@ -405,18 +539,40 @@ function HeritageBannerCard({
                 </>
               ) : null}
             </div>
-            <div className={styles.triptychCenter}>
+            <div
+              className={styles.triptychCenter}
+              style={
+                isRtsTriptych
+                  ? (rtsTriptychCenterShiftStyle(rtsTriptychBlockShifts) as CSSProperties)
+                  : undefined
+              }
+            >
               {def.centerSymbolSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={def.centerSymbolSrc}
                   alt=""
-                  className={styles.triptychSymbol}
+                  className={triptychPickSurface("symbol", styles.triptychSymbol ?? "")}
                   decoding="async"
-                  aria-hidden
+                  aria-hidden={!triptychShiftPickMode}
+                  onClick={() => pickTriptychBlock("symbol")}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") pickTriptychBlock("symbol");
+                  }}
+                  role={triptychShiftPickMode ? "button" : undefined}
+                  tabIndex={triptychShiftPickMode ? 0 : undefined}
                 />
               ) : null}
-              <h2 id={`${def.id}-banner-title`} className={`${styles.triptychTitle} gold-text`}>
+              <h2
+                id={`${def.id}-banner-title`}
+                className={triptychPickSurface("title", `${styles.triptychTitle} gold-text`)}
+                onClick={() => pickTriptychBlock("title")}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") pickTriptychBlock("title");
+                }}
+                role={triptychShiftPickMode ? "button" : undefined}
+                tabIndex={triptychShiftPickMode ? 0 : undefined}
+              >
                 {titleLines[0]}
                 {titleLines.length > 1 ? (
                   <>
@@ -425,17 +581,36 @@ function HeritageBannerCard({
                   </>
                 ) : null}
               </h2>
-              <div className={styles.triptychCopy}>
+              <div
+                className={triptychPickSurface("copy", styles.triptychCopy ?? "")}
+                onClick={() => pickTriptychBlock("copy")}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") pickTriptychBlock("copy");
+                }}
+                role={triptychShiftPickMode ? "button" : undefined}
+                tabIndex={triptychShiftPickMode ? 0 : undefined}
+              >
                 {editorial.hookLeft.trim() ? (
                   <p className={styles.triptychBody}>{editorial.hookLeft}</p>
                 ) : null}
                 <p className={styles.triptychBody}>{editorial.bodyRight}</p>
               </div>
-              <div className={styles.triptychCtaRow}>
+              <div
+                className={triptychPickSurface("cta", styles.triptychCtaRow ?? "")}
+                onClick={() => pickTriptychBlock("cta")}
+              >
                 <button
                   type="button"
                   className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
-                  onClick={onCta}
+                  onClick={(event) => {
+                    if (triptychShiftPickMode) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      pickTriptychBlock("cta");
+                      return;
+                    }
+                    onCta();
+                  }}
                 >
                   <span className="gold-text">{t("editorialBanners.discoverCta")}</span>
                 </button>
@@ -469,9 +644,13 @@ function HeritageBannerCard({
             <img
               src={headLogo.src}
               alt={headLogo.label}
-              className={cn(styles.bannerBrandLogo, styles.fymaStageLogo)}
+              className={headPickSurface(
+                "headLogo",
+                cn(styles.bannerBrandLogo, styles.fymaStageLogo) ?? "",
+              )}
               style={editorialHeadLogoCssVars(def.id, headLogoScale) as CSSProperties}
               decoding="async"
+              onClick={() => pickHeadModule("headLogo")}
             />
             <div className={styles.fymaStageRail}>
               {def.headerLeadRail ? (
@@ -488,8 +667,14 @@ function HeritageBannerCard({
                 {title}
               </h2>
               <div
-                className={styles.fymaCopyBlock}
+                className={headPickSurface("fymaCopyWidth", styles.fymaCopyBlock ?? "")}
                 style={isFyma ? fymaCopyBlockStyle(fymaCopyWidthPercent) : undefined}
+                onClick={() => pickHeadModule("fymaCopyWidth")}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") pickHeadModule("fymaCopyWidth");
+                }}
+                role={headTunePickMode ? "button" : undefined}
+                tabIndex={headTunePickMode ? 0 : undefined}
               >
                 <p className={styles.previewManifest}>{editorial.bodyRight}</p>
                 <p className={`${styles.previewSignOff} ${styles.previewSignOffFyma}`}>
@@ -506,7 +691,16 @@ function HeritageBannerCard({
                 </button>
               </div>
             </div>
-            <div className={styles.fymaStageMedia}>
+            <div
+              className={headPickSurface("fymaPhoto", styles.fymaStageMedia ?? "")}
+              style={isFyma ? (fymaStageMediaStyle(fymaMediaScalePercent) as CSSProperties) : undefined}
+              onClick={() => pickHeadModule("fymaPhoto")}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") pickHeadModule("fymaPhoto");
+              }}
+              role={headTunePickMode ? "button" : undefined}
+              tabIndex={headTunePickMode ? 0 : undefined}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- URLs locales / R2 */}
               <img
                 src={src}
@@ -691,42 +885,107 @@ export function BrandHeritageBanners({ onDiscoverBrand, adminAdjust = false }: B
     saveStatus: fymaCopySaveStatus,
     dirty: fymaCopyDirty,
   } = useEditorialFymaCopyWidth(adminAdjust);
+  const {
+    fymaMediaScalePercent,
+    updateFymaMediaScale,
+    saveMediaScale,
+    resetMediaScale,
+    saveStatus: fymaMediaSaveStatus,
+    dirty: fymaMediaDirty,
+  } = useEditorialFymaMediaScale(adminAdjust);
+  const {
+    rtsTriptychBlockShifts,
+    updateRtsTriptychBlockShift,
+    saveShift,
+    resetShift,
+    saveStatus: rtsShiftSaveStatus,
+    dirty: rtsShiftDirty,
+  } = useEditorialRtsTriptychCenterShift(adminAdjust);
   const { focusMap, setFocusForBanner } = useEditorialBannerFocusMap();
   const [headScaleEditorBannerId, setHeadScaleEditorBannerId] = useState<EditorialBannerId | null>(
     null,
   );
+  const [triptychShiftEditorBannerId, setTriptychShiftEditorBannerId] =
+    useState<EditorialBannerId | null>(null);
 
   const saveHeadLogoScales = useCallback(() => {
-    if (!adminAdjust || headScaleSaveStatus === "saving" || fymaCopySaveStatus === "saving") return;
+    if (
+      !adminAdjust ||
+      headScaleSaveStatus === "saving" ||
+      fymaCopySaveStatus === "saving" ||
+      fymaMediaSaveStatus === "saving"
+    ) {
+      return;
+    }
     if (headScaleDirty) saveScales();
     if (fymaCopyDirty) saveWidth();
+    if (fymaMediaDirty) saveMediaScale();
   }, [
     adminAdjust,
     fymaCopyDirty,
     fymaCopySaveStatus,
+    fymaMediaDirty,
+    fymaMediaSaveStatus,
     headScaleDirty,
     headScaleSaveStatus,
+    saveMediaScale,
     saveScales,
     saveWidth,
   ]);
 
   const resetHeadLogoScales = useCallback(() => {
-    if (!adminAdjust || headScaleSaveStatus === "saving" || fymaCopySaveStatus === "saving") return;
+    if (
+      !adminAdjust ||
+      headScaleSaveStatus === "saving" ||
+      fymaCopySaveStatus === "saving" ||
+      fymaMediaSaveStatus === "saving"
+    ) {
+      return;
+    }
     resetScales();
     resetWidth();
-  }, [adminAdjust, fymaCopySaveStatus, headScaleSaveStatus, resetScales, resetWidth]);
+    resetMediaScale();
+  }, [
+    adminAdjust,
+    fymaCopySaveStatus,
+    fymaMediaSaveStatus,
+    headScaleSaveStatus,
+    resetMediaScale,
+    resetScales,
+    resetWidth,
+  ]);
 
   const toggleHeadTuningForBanner = useCallback((id: EditorialBannerId) => {
     setHeadScaleEditorBannerId((current) => (current === id ? null : id));
   }, []);
 
-  const tuningSaving = headScaleSaveStatus === "saving" || fymaCopySaveStatus === "saving";
-  const tuningSaveDisabled = !headScaleDirty && !fymaCopyDirty;
+  const toggleTriptychShiftForBanner = useCallback((id: EditorialBannerId) => {
+    setTriptychShiftEditorBannerId((current) => (current === id ? null : id));
+  }, []);
+
+  const saveTriptychShift = useCallback(() => {
+    if (!adminAdjust || rtsShiftSaveStatus === "saving") return;
+    if (rtsShiftDirty) saveShift();
+  }, [adminAdjust, rtsShiftDirty, rtsShiftSaveStatus, saveShift]);
+
+  const resetTriptychShift = useCallback(() => {
+    if (!adminAdjust || rtsShiftSaveStatus === "saving") return;
+    resetShift();
+  }, [adminAdjust, rtsShiftSaveStatus, resetShift]);
+
+  const tuningSaving =
+    headScaleSaveStatus === "saving" ||
+    fymaCopySaveStatus === "saving" ||
+    fymaMediaSaveStatus === "saving";
+  const tuningSaveDisabled = !headScaleDirty && !fymaCopyDirty && !fymaMediaDirty;
+
+  const triptychShiftSaving = rtsShiftSaveStatus === "saving";
+  const triptychShiftSaveDisabled = !rtsShiftDirty;
 
   return (
     <section
       id="editorial-banners"
-      className="dingry-editorial-banners-band dingry-gold-rule-top relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-x-clip py-10 md:py-14"
+      className="dingry-editorial-banners-band dingry-gold-rule-top relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-x-clip pt-10 pb-0 md:pt-14 md:pb-2"
       aria-label={t("editorialBanners.sectionAria")}
     >
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
@@ -741,14 +1000,24 @@ export function BrandHeritageBanners({ onDiscoverBrand, adminAdjust = false }: B
             onFocusChange={(next) => setFocusForBanner(def.id, next)}
             headLogoScale={headLogoScales[def.id]}
             fymaCopyWidthPercent={fymaCopyWidthPercent}
+            fymaMediaScalePercent={fymaMediaScalePercent}
             headTuningOpen={headScaleEditorBannerId === def.id}
             onToggleHeadTuning={() => toggleHeadTuningForBanner(def.id)}
             onHeadLogoScaleChange={(value) => updateHeadLogoScale(def.id, value)}
             onFymaCopyWidthChange={updateFymaCopyWidth}
+            onFymaMediaScaleChange={updateFymaMediaScale}
             onSaveTuning={saveHeadLogoScales}
             onResetTuning={resetHeadLogoScales}
             tuningSaveDisabled={tuningSaveDisabled}
             tuningSaving={tuningSaving}
+            rtsTriptychBlockShifts={rtsTriptychBlockShifts}
+            triptychShiftEditorOpen={triptychShiftEditorBannerId === def.id}
+            onToggleTriptychShift={() => toggleTriptychShiftForBanner(def.id)}
+            onRtsTriptychBlockShiftChange={updateRtsTriptychBlockShift}
+            onSaveTriptychShift={saveTriptychShift}
+            onResetTriptychShift={resetTriptychShift}
+            triptychShiftSaveDisabled={triptychShiftSaveDisabled}
+            triptychShiftSaving={triptychShiftSaving}
           />
         ))}
       </div>

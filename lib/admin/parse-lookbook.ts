@@ -1,11 +1,20 @@
+import type { LookbookCollageAspect, LookbookFrameStyle } from "@/lib/lookbook-moodboard";
+import { parseLookbookFrameStyleInput, parseLookbookPieceAspectInput } from "@/lib/lookbook-piece-prefs";
+
 type ParseResult = {
   error?: string;
   fields: {
     title?: string;
     caption?: string;
     sortOrder?: number;
+    frameStyle?: LookbookFrameStyle | null;
+    pieceAspect?: LookbookCollageAspect | null;
   };
 };
+
+function formHasKey(source: FormData | Record<string, unknown>, key: string): boolean {
+  return source instanceof FormData ? source.has(key) : Object.prototype.hasOwnProperty.call(source, key);
+}
 
 function readString(value: FormDataEntryValue | unknown): string {
   if (typeof value === "string") return value.trim();
@@ -37,11 +46,27 @@ export function parseLookbookFields(
     return { error: "Le titre est requis.", fields: {} };
   }
 
-  return {
-    fields: {
-      ...(title ? { title } : {}),
-      ...(caption || partial ? { caption } : {}),
-      ...(sortOrder !== undefined ? { sortOrder } : {}),
-    },
+  const fields: ParseResult["fields"] = {
+    ...(title ? { title } : {}),
+    ...(caption || partial ? { caption } : {}),
+    ...(sortOrder !== undefined ? { sortOrder } : {}),
   };
+
+  if (formHasKey(source, "frameStyle")) {
+    const frameStyle = parseLookbookFrameStyleInput(readString(get("frameStyle")));
+    if (frameStyle === undefined) {
+      return { error: "Cadre invalide (auto, nu, contour blanc ou polaroid).", fields: {} };
+    }
+    fields.frameStyle = frameStyle;
+  }
+
+  if (formHasKey(source, "pieceAspect")) {
+    const pieceAspect = parseLookbookPieceAspectInput(readString(get("pieceAspect")));
+    if (pieceAspect === undefined) {
+      return { error: "Format invalide (auto, portrait, carré ou paysage).", fields: {} };
+    }
+    fields.pieceAspect = pieceAspect;
+  }
+
+  return { fields };
 }

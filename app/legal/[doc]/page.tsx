@@ -37,7 +37,7 @@ export default async function LegalDocPage({ params }: PageProps) {
       <header className="relative mb-2 min-h-10">
         <Link
           href="/"
-          className="text-[10px] uppercase tracking-[0.22em] text-white/45 transition hover:text-white"
+          className="text-[10px] font-normal uppercase tracking-[0.22em] text-black/45 transition hover:text-black"
         >
           ← Boutique
         </Link>
@@ -45,20 +45,24 @@ export default async function LegalDocPage({ params }: PageProps) {
           <LegalDocumentLetterhead />
         </div>
       </header>
-      <h1 className="mt-6 text-2xl font-bold uppercase tracking-wide">{content.title}</h1>
-      <p className="mt-2 text-sm text-white/50">{content.subtitle}</p>
+      <h1 className="mt-6 text-lg font-normal uppercase tracking-[0.06em] text-[#161616] md:text-xl">
+        {content.title}
+      </h1>
+      <p className="mt-2 text-sm font-normal text-black/50">{content.subtitle}</p>
       <div className="mt-8 space-y-6">
         {content.sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/80">
+            <h2 className="text-sm font-normal uppercase tracking-[0.08em] text-black/75">
               {section.heading}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/65">{section.body}</p>
+            <p className="mt-2 text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
           </section>
         ))}
       </div>
       {CLOSING_DOCS.has(doc) ? (
-        <p className="mt-8 border-t border-white/20 pt-4 text-sm text-white/90">{DINGRY_LEGAL_CLOSING}</p>
+        <p className="mt-8 border-t border-black/12 pt-4 text-sm font-normal text-black/80">
+          {DINGRY_LEGAL_CLOSING}
+        </p>
       ) : null}
     </article>
   );
