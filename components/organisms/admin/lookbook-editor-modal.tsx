@@ -29,6 +29,8 @@ export function LookbookEditorModal({
 }: LookbookEditorModalProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [caption, setCaption] = useState(initial?.caption ?? "");
+  const [frameStyle, setFrameStyle] = useState(initial?.frameStyle ?? "");
+  const [pieceAspect, setPieceAspect] = useState(initial?.pieceAspect ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [preuploaded, setPreuploaded] = useState<AdminImageUploadResponse | null>(null);
   const [imagePreview, setImagePreview] = useState(initial?.imageUrl ?? "");
@@ -98,6 +100,8 @@ export function LookbookEditorModal({
     const formData = new FormData();
     formData.set("title", title.trim());
     formData.set("caption", caption.trim());
+    formData.set("frameStyle", frameStyle || "auto");
+    formData.set("pieceAspect", pieceAspect || "auto");
     if (imageFile) formData.set("image", imageFile);
     else appendPreuploadedImageFields(formData, preuploaded);
     const result = await onSubmit(editingId, formData);
@@ -156,6 +160,43 @@ export function LookbookEditorModal({
             className="w-full border border-white/15 bg-[#080808] px-3 py-2.5 text-sm text-white"
           />
         </label>
+
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-2 block text-[10px] uppercase tracking-[0.22em] text-white/45">
+              Cadre vitrine
+            </span>
+            <select
+              value={frameStyle}
+              onChange={(event) => setFrameStyle(event.target.value)}
+              className="w-full border border-white/15 bg-[#080808] px-3 py-2.5 text-sm text-white"
+            >
+              <option value="">Auto (emplacement moodboard)</option>
+              <option value="bare">Nu · sans encadrement</option>
+              <option value="archive">Contour blanc</option>
+              <option value="polaroid">Polaroid</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-[10px] uppercase tracking-[0.22em] text-white/45">
+              Format photo
+            </span>
+            <select
+              value={pieceAspect}
+              onChange={(event) => setPieceAspect(event.target.value)}
+              className="w-full border border-white/15 bg-[#080808] px-3 py-2.5 text-sm text-white"
+            >
+              <option value="">Auto (emplacement moodboard)</option>
+              <option value="portrait">Portrait 3:4</option>
+              <option value="square">Carré 1:1</option>
+              <option value="landscape">Paysage 4:3</option>
+            </select>
+          </label>
+        </div>
+        <p className="mb-4 text-[9px] leading-relaxed tracking-[0.08em] text-white/28">
+          Auto conserve le montage actuel (formes variées). Choix manuel pour imposer polaroid, contour blanc ou
+          ratio sur ce visuel uniquement.
+        </p>
 
         <div className="mb-6">
           <span className="mb-2 block text-[10px] uppercase tracking-[0.22em] text-white/45">

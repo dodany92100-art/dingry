@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Pencil } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { DINGRY_HERITAGE_FOUNDER_SRC, DINGRY_ORIGINES_BAND_PORTRAIT_SRC } from "@/lib/dingry-brand";
 import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
@@ -10,6 +10,10 @@ import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
   AdminStorefrontCopyTrigger,
 } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  BannerAdminSmartTunePanel,
+  type BannerAdminTuneModule,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
   clampOriginesPreviewFocusY,
   clampOriginesPreviewOpacity,
@@ -40,6 +44,7 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const [focusStatus, setFocusStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [focusDirty, setFocusDirty] = useState(false);
   const [focusEditorOpen, setFocusEditorOpen] = useState(false);
+  const [focusActiveModule, setFocusActiveModule] = useState<"focusY" | "opacity">("focusY");
   const adjustRef = useRef({ y: DEFAULT_ORIGINES_PREVIEW_FOCUS_Y, opacity: DEFAULT_ORIGINES_PREVIEW_OPACITY });
   const focusTouchedRef = useRef(false);
 
@@ -66,6 +71,19 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
       cancelled = true;
     };
   }, [adminAdjust]);
+
+  function resetOriginesAdjust() {
+    if (focusStatus === "saving") return;
+    focusTouchedRef.current = true;
+    adjustRef.current = {
+      y: DEFAULT_ORIGINES_PREVIEW_FOCUS_Y,
+      opacity: DEFAULT_ORIGINES_PREVIEW_OPACITY,
+    };
+    setFocusY(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
+    setOpacity(DEFAULT_ORIGINES_PREVIEW_OPACITY);
+    setFocusDirty(true);
+    setFocusStatus("idle");
+  }
 
   function saveOriginesAdjust() {
     if (!adminAdjust || focusStatus === "saving") return;
@@ -105,6 +123,33 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
     setFocusStatus("idle");
   }
 
+  const originesTuneModules = useMemo((): BannerAdminTuneModule[] => {
+    return [
+      {
+        id: "focusY",
+        label: "Cadrage",
+        value: focusY,
+        min: 0,
+        max: 100,
+        step: 1,
+        valueLabel: `Cadrage du visuel · ${focusY}`,
+        ariaLabel: "Cadrage vertical du visuel Origines",
+        onChange: (value: number) => updateFocusY(value),
+      },
+      {
+        id: "opacity",
+        label: "Opacité",
+        value: opacity,
+        min: 0,
+        max: 100,
+        step: 1,
+        valueLabel: `Opacité du visuel · ${opacity}`,
+        ariaLabel: "Opacité du visuel Origines",
+        onChange: (value: number) => updateOpacity(value),
+      },
+    ];
+  }, [focusY, opacity]);
+
   function toggleDetails() {
     setDetailsOpen((open) => !open);
   }
@@ -142,75 +187,53 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
               aria-label="Régler le visuel Origines"
               onClick={() => setFocusEditorOpen(true)}
             >
-              <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             </button>
           ) : null}
         </div>
       </div>
 
       {adminAdjust && focusEditorOpen ? (
-        <div className={styles.focusControls}>
-          <label className={styles.focusControl}>
-            <span>Cadrage du visuel · {focusY}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={focusY}
-              aria-label="Cadrage vertical du visuel Origines"
-              className="dingry-footer-shift-range"
-              onChange={(event) => updateFocusY(Number(event.target.value))}
-            />
-          </label>
-          <label className={styles.focusControl}>
-            <span>Opacité du visuel · {opacity}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={opacity}
-              aria-label="Opacité du visuel Origines"
-              className="dingry-footer-shift-range"
-              onChange={(event) => updateOpacity(Number(event.target.value))}
-            />
-          </label>
-          <button
-            type="button"
-            className="h-11 min-w-28 border border-[#c9a227]/70 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9a227] disabled:cursor-not-allowed disabled:opacity-40 md:col-span-2 md:justify-self-start"
-            disabled={focusStatus === "saving"}
-            onClick={() => {
-              if (!focusDirty) {
-                setFocusEditorOpen(false);
-                return;
-              }
-              saveOriginesAdjust();
-            }}
-          >
-            {focusStatus === "saving"
-              ? "Enregistrement"
-              : focusDirty
-                ? focusStatus === "error"
+        <BannerAdminSmartTunePanel
+          hint="Choisissez Cadrage ou Opacité · un curseur."
+          modules={originesTuneModules}
+          activeId={focusActiveModule}
+          onSelect={(id) => setFocusActiveModule(id as "focusY" | "opacity")}
+          onSave={saveOriginesAdjust}
+          onReset={resetOriginesAdjust}
+          onClose={() => setFocusEditorOpen(false)}
+          saveDisabled={!focusDirty}
+          saving={focusStatus === "saving"}
+          saveLabel={
+            focusStatus === "saving"
+              ? "Enregistrement…"
+              : !focusDirty
+                ? "Fermer"
+                : focusStatus === "error"
                   ? "Réessayer"
                   : "Enregistrer"
-                : "Fermer"}
-          </button>
-        </div>
+          }
+        />
       ) : null}
 
       <div className={styles.previewCard}>
-        <figure className={styles.previewFigure}>
+        <figure
+          className={styles.previewFigure}
+          style={
+            adminAdjust
+              ? ({
+                  "--origines-portrait-brightness": (0.35 + 0.65 * (opacity / 100)).toFixed(3),
+                } as CSSProperties)
+              : undefined
+          }
+        >
           <img
             src={DINGRY_ORIGINES_BAND_PORTRAIT_SRC}
             alt=""
             className={styles.previewFigureMedia}
             style={
               adminAdjust
-                ? {
-                    objectPosition: originesPreviewObjectPosition(focusY),
-                    filter: `grayscale(1) contrast(1.08) brightness(${(0.35 + 0.65 * (opacity / 100)).toFixed(3)})`,
-                  }
+                ? { objectPosition: originesPreviewObjectPosition(focusY) }
                 : undefined
             }
             width={640}

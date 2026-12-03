@@ -59,6 +59,13 @@ export const NAV_COLLECTION_BRAND_MENU: readonly { brand: Brand; label: string }
   { brand: "ROCK THE STREET", label: "Rock The Street" },
 ];
 
+/** Libellés nav « Collection » (noms complets vitrine). */
+export function catalogBrandNavCollectionLabel(brand: CatalogBrandFilter): string {
+  if (!brand) return catalogBrandFilterLabel(brand);
+  const entry = NAV_COLLECTION_BRAND_MENU.find((item) => item.brand === brand);
+  return entry?.label ?? brand;
+}
+
 export function catalogBrandFilterQueryValue(brand: CatalogBrandFilter): string | null {
   return brand;
 }

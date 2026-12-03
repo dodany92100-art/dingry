@@ -19,6 +19,27 @@ describe("lookbook_slides row mapping", () => {
     expect(slide.caption).toBe("Editorial");
     expect(slide.sortOrder).toBe(1);
     expect(slide.imageUrl).toBe("https://cdn.example/rue.webp");
+    expect(slide.frameStyle).toBeNull();
+    expect(slide.pieceAspect).toBeNull();
+  });
+
+  it("mappe frame_style et piece_aspect", () => {
+    const slide = rowToAdminLookbookSlide({
+      id: "lb-2",
+      title: "Rue",
+      subtitle: "",
+      image_url: "https://cdn.example/rue.webp",
+      link_url: "",
+      image_blob_pathname: null,
+      display_order: 0,
+      is_active: true,
+      frame_style: "archive",
+      piece_aspect: "landscape",
+      created_at: "2026-11-10T12:00:00.000Z",
+      updated_at: "2026-11-10T12:00:00.000Z",
+    });
+    expect(slide.frameStyle).toBe("archive");
+    expect(slide.pieceAspect).toBe("landscape");
   });
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Pencil } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { DingryContactModal } from "@/components/molecules/dingry-contact-modal";
 import { DingryLegalDocModal } from "@/components/molecules/dingry-legal-doc-modal";
@@ -17,7 +17,14 @@ import type { ShopBasePath } from "@/lib/shop-base-path";
 import { BRAND_PAGE_SLUGS } from "@/lib/shop-brand-page-config";
 import { shopBrandPageHref } from "@/lib/shop-brand-page-slug";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
-import { AdminStorefrontCopyTrigger } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
+  AdminStorefrontCopyTrigger,
+} from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  BannerAdminSmartTunePanel,
+  type BannerAdminTuneModule,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
   clampFooterColumnShift,
   DEFAULT_FOOTER_COLUMN_SHIFT,
@@ -173,6 +180,7 @@ export function ShopFooter({
   const [shiftStatus, setShiftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
+  const [shiftActiveColumn, setShiftActiveColumn] = useState<keyof FooterColumnShift>("marque");
   const shiftRef = useRef<FooterColumnShift>(DEFAULT_FOOTER_COLUMN_SHIFT);
   const shiftTouchedRef = useRef(false);
   const legalBundle = legalDocumentsForLocale(locale);
@@ -203,6 +211,36 @@ export function ShopFooter({
     setShiftDirty(true);
     setShiftStatus("idle");
   }
+
+  function resetColumnShift() {
+    if (shiftStatus === "saving") return;
+    shiftTouchedRef.current = true;
+    shiftRef.current = DEFAULT_FOOTER_COLUMN_SHIFT;
+    setColumnShift(DEFAULT_FOOTER_COLUMN_SHIFT);
+    setShiftDirty(true);
+    setShiftStatus("idle");
+  }
+
+  const footerShiftModules = useMemo((): BannerAdminTuneModule[] => {
+    const labels: Record<keyof FooterColumnShift, string> = {
+      marque: t("footer.brandColumn"),
+      boutique: t("footer.boutiqueColumn"),
+      legal: t("footer.legalModalEyebrow"),
+      logo: "Logo",
+      instagram: "Instagram",
+    };
+    return (Object.keys(DEFAULT_FOOTER_COLUMN_SHIFT) as (keyof FooterColumnShift)[]).map((key) => ({
+      id: key,
+      label: labels[key],
+      value: columnShift[key],
+      min: FOOTER_COLUMN_SHIFT_MIN,
+      max: FOOTER_COLUMN_SHIFT_MAX,
+      step: 1,
+      valueLabel: `${labels[key]} · ${columnShift[key]}px`,
+      ariaLabel: `Décalage horizontal · ${labels[key]}`,
+      onChange: (value: number) => updateColumnShift(key, value),
+    }));
+  }, [columnShift, t]);
 
   function saveColumnShift() {
     if (!adminAdjust || shiftStatus === "saving") return;
@@ -278,64 +316,34 @@ export function ShopFooter({
           ) : null}
           {adminAdjust ? (
             shiftEditorOpen ? (
-              <div className="mb-5 grid gap-4 lg:grid-cols-3 lg:items-end">
-                {(
-                  [
-                    ["marque", t("footer.brandColumn")],
-                    ["boutique", t("footer.boutiqueColumn")],
-                    ["legal", t("footer.legalModalEyebrow")],
-                    ["logo", "Logo"],
-                    ["instagram", "Instagram"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label
-                    key={key}
-                    className="grid gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#c9a227]"
-                  >
-                    <span>
-                      {label} · {columnShift[key]}px
-                    </span>
-                    <input
-                      type="range"
-                      min={FOOTER_COLUMN_SHIFT_MIN}
-                      max={FOOTER_COLUMN_SHIFT_MAX}
-                      step={1}
-                      value={columnShift[key]}
-                      aria-label={`Décalage horizontal de ${label}`}
-                      className="dingry-footer-shift-range"
-                      onChange={(event) => updateColumnShift(key, Number(event.target.value))}
-                    />
-                  </label>
-                ))}
-                <button
-                  type="button"
-                  className="h-11 min-w-28 border border-[#c9a227]/70 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9a227] disabled:cursor-not-allowed disabled:opacity-40"
-                  disabled={shiftStatus === "saving"}
-                  onClick={() => {
-                    if (!shiftDirty) {
-                      setShiftEditorOpen(false);
-                      return;
-                    }
-                    saveColumnShift();
-                  }}
-                >
-                  {shiftStatus === "saving"
-                    ? "Enregistrement"
-                    : shiftDirty
-                      ? shiftStatus === "error"
+              <BannerAdminSmartTunePanel
+                hint="Choisissez une colonne du footer · un curseur horizontal."
+                modules={footerShiftModules}
+                activeId={shiftActiveColumn}
+                onSelect={(id) => setShiftActiveColumn(id as keyof FooterColumnShift)}
+                onSave={saveColumnShift}
+                onReset={resetColumnShift}
+                onClose={() => setShiftEditorOpen(false)}
+                saveDisabled={!shiftDirty}
+                saving={shiftStatus === "saving"}
+                saveLabel={
+                  shiftStatus === "saving"
+                    ? "Enregistrement…"
+                    : !shiftDirty
+                      ? "Fermer"
+                      : shiftStatus === "error"
                         ? "Réessayer"
                         : "Enregistrer"
-                      : "Fermer"}
-                </button>
-              </div>
+                }
+              />
             ) : (
               <button
                 type="button"
-                className="mb-3 inline-flex h-9 w-9 items-center justify-center text-[#c9a227]"
+                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} mb-3`}
                 aria-label="Régler le placement du footer"
                 onClick={() => setShiftEditorOpen(true)}
               >
-                <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               </button>
             )
           ) : null}

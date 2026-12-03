@@ -294,6 +294,12 @@ export type AdminOrder = {
   trackingNumber?: string;
 };
 
+/** Cadre vitrine lookbook · null = auto (emplacement moodboard). */
+export type LookbookFrameStyle = "bare" | "archive" | "polaroid";
+
+/** Ratio vitrine lookbook · null = auto (emplacement moodboard). */
+export type LookbookPieceAspect = "portrait" | "square" | "landscape";
+
 export type AdminLookbookSlide = {
   id: string;
   title: string;
@@ -303,6 +309,8 @@ export type AdminLookbookSlide = {
   blobPathname: string | null;
   sortOrder: number;
   createdAt: string;
+  frameStyle: LookbookFrameStyle | null;
+  pieceAspect: LookbookPieceAspect | null;
 };
 
 export type AdminLookbookSlideSource = "stored" | "seed";

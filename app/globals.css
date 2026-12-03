@@ -2116,6 +2116,157 @@ body {
   left: 0.2rem;
 }
 
+/** Sous-menu Collection : colonne · vitreux + léger effet loupe. */
+.dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel {
+  position: relative;
+  overflow: hidden;
+  min-width: 15.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    155deg,
+    rgb(32 36 44 / 0.62) 0%,
+    rgb(10 12 16 / 0.86) 58%,
+    rgb(6 7 10 / 0.92) 100%
+  );
+  backdrop-filter: blur(22px) saturate(1.45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(201 168 106 / 0.14),
+    0 22px 50px rgb(0 0 0 / 0.58),
+    0 10px 28px rgb(191 149 63 / 0.1);
+  opacity: 0;
+  transform: scale(0.94) translateY(-5px);
+  transform-origin: top left;
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dingry-nav-catalog-submenu--column.dingry-nav-catalog-submenu--open .dingry-nav-catalog-submenu-panel {
+  opacity: 1;
+  transform: scale(1.028) translateY(0);
+}
+
+.dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 95% at 18% -25%, rgb(255 255 255 / 0.16), transparent 58%);
+}
+
+.dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(191 149 63 / 0.35) 22%,
+    rgb(252 246 186 / 0.55) 50%,
+    rgb(191 149 63 / 0.35) 78%,
+    transparent 100%
+  );
+  opacity: 0.85;
+}
+
+.dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel [role="menuitem"] {
+  position: relative;
+  z-index: 1;
+  line-height: 1.35;
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dingry-nav-catalog-menu--open > .dingry-nav-menu-link {
+  color: rgb(252 246 186 / 0.95) !important;
+  text-shadow: 0 0 14px rgb(191 149 63 / 0.38);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel [role="menuitem"]:hover {
+    transform: scale(1.02);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel [role="menuitem"] {
+    transition: none;
+  }
+
+  .dingry-nav-catalog-submenu--column .dingry-nav-catalog-submenu-panel [role="menuitem"]:hover {
+    transform: none;
+  }
+}
+
+/** Sous-menu Collection : marques en ligne (legacy). */
+.dingry-nav-catalog-submenu--linear .dingry-nav-catalog-submenu-panel {
+  padding: 0.4rem 0.55rem 0.5rem;
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-catalog-brand-tabs-scroll {
+  width: 100%;
+  max-width: none;
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-catalog-brand-tabs-scroll [role="tablist"] {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  padding: 0;
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-nav-brand-tab {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 12rem;
+  padding: 0.45rem 0.65rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  border-radius: 0;
+  color: rgb(255 255 255 / 0.55);
+  transition: color 0.2s ease;
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-nav-brand-tab:hover {
+  color: rgb(255 255 255 / 0.92);
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-nav-brand-tab[aria-selected="true"] {
+  color: rgb(252 246 186);
+  text-shadow: 0 0 12px rgb(191 149 63 / 0.35);
+}
+
+.dingry-nav-catalog-submenu--linear .dingry-nav-brand-tab[aria-selected="true"] .dingry-tab-underline-gold {
+  display: block;
+  right: 0.35rem;
+  left: 0.35rem;
+  bottom: 0.15rem;
+  width: auto;
+  height: 1px;
+  transform: none;
+  background: var(--dingry-gold-rule-gradient);
+  box-shadow: 0 0 8px rgb(191 149 63 / 0.45);
+}
+
 /** Bandeau marque : largeur = contenu (s’arrête après le dernier onglet). */
 .dingry-catalog-brand-bar .dingry-catalog-brand-tabs-scroll {
   width: max-content;
@@ -3514,6 +3665,26 @@ body {
 
 .dingry-legal-panel {
   animation: dingry-panel-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/** Documents légaux : lisibilité papier (hors Anton condensé). */
+.dingry-legal-doc-surface,
+.dingry-legal-panel--paper {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: weight;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dingry-legal-doc-surface :is(h1, h2, h3, h4, p, li, strong, b),
+.dingry-legal-panel--paper :is(h1, h2, h3, h4, p, li, strong, b) {
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.dingry-legal-doc-surface :is(h1, h2, h3),
+.dingry-legal-panel--paper :is(h1, h2, h3) {
+  letter-spacing: 0.04em;
 }
 
 .dingry-sticky-panel-fade {

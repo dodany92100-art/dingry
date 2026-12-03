@@ -323,7 +323,9 @@ export function PersonalizeModal({
   const canSubmit =
     Boolean(model) && Boolean(size) && cityChoiceOk && surchargeAccepted && inStock;
   const citySuggestions = atelierConfig.suggestedCities;
-  const unitPrice = (saleProduct?.price ?? 0) + PERSONALIZATION_SURCHARGE_EUR;
+  const baseUnitPrice = saleProduct?.price ?? 0;
+  const unitPrice = baseUnitPrice + (surchargeAccepted ? PERSONALIZATION_SURCHARGE_EUR : 0);
+  const lineTotal = unitPrice * qty;
   const secondaryDescription = saleProduct ? pdpSecondaryDescription(saleProduct) : null;
   const compositionText = saleProduct ? pdpCompositionText(saleProduct, products) : null;
   const cityPresentation = model
@@ -410,20 +412,31 @@ export function PersonalizeModal({
     <div className={`${modalStyles.priceBlock} ${styles.desktopOnlyBlock} ${styles.customPriceHero}`}>
       <div className={modalStyles.qtyLead}>
         <p className={`${modalStyles.priceValue} gold-text`} aria-live="polite">
-          {saleProduct ? `${unitPrice * qty}€` : "—"}
+          {saleProduct ? `${lineTotal}€` : "—"}
         </p>
         <p className={`${modalStyles.description} ${styles.customSurchargeLine}`}>
-          Personnalisation :{" "}
-          <span className="dingry-numeric dingry-gold-foil-text font-semibold">
-            +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
-          </span>{" "}
-          / pièce
-          {saleProduct ? (
+          {surchargeAccepted ? (
             <>
-              {" "}
-              · base {saleProduct.price}€
+              Total avec personnalisation · base{" "}
+              <span className="dingry-numeric">{baseUnitPrice}€</span>
+              {" + "}
+              <span className="dingry-numeric dingry-gold-foil-text font-semibold">
+                {PERSONALIZATION_SURCHARGE_EUR}€
+              </span>
             </>
-          ) : null}
+          ) : (
+            <>
+              Prix article{" "}
+              <span className="dingry-numeric dingry-gold-foil-text font-semibold">
+                {baseUnitPrice}€
+              </span>
+              {" · personnalisation "}
+              <span className="dingry-numeric dingry-gold-foil-text font-semibold">
+                +{PERSONALIZATION_SURCHARGE_EUR}€
+              </span>{" "}
+              si acceptée
+            </>
+          )}
         </p>
         {productInfoAccordions ? (
           <div className={modalStyles.priceCopyBlock}>{productInfoAccordions}</div>
@@ -450,7 +463,7 @@ export function PersonalizeModal({
         <strong className="dingry-numeric dingry-gold-foil-text">
           +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
         </strong>{" "}
-        / pièce (inclus dans le total affiché).
+        / pièce · ajouté au total une fois cochée.
       </span>
     </label>
   );
@@ -553,7 +566,7 @@ export function PersonalizeModal({
       <div className={modalStyles.qtyLead}>
         <span className={modalStyles.qtyLabel}>Quantité</span>
         {mobileStepMount ? (
-          <p className={`${modalStyles.qtyPrice} dingry-gold-foil-text`}>{unitPrice * qty}€</p>
+          <p className={`${modalStyles.qtyPrice} dingry-gold-foil-text`}>{lineTotal}€</p>
         ) : null}
       </div>
       <div className={modalStyles.qtyControl}>
@@ -617,7 +630,7 @@ export function PersonalizeModal({
           </span>
           <span className={styles.customRecapSummaryEnd}>
             <span className={`${styles.customRecapSummaryTotal} dingry-gold-foil-text dingry-numeric`}>
-              {saleProduct ? `${unitPrice * qty}€` : "—"}
+              {saleProduct ? `${lineTotal}€` : "—"}
             </span>
             <span className={styles.customRecapSummaryChevron} aria-hidden>
               ▾
@@ -647,15 +660,16 @@ export function PersonalizeModal({
               <dd className={`${modalStyles.metaText} dingry-numeric`}>
                 {saleProduct ? `${unitPrice}€` : "—"}
                 <span className={styles.customRecapSurcharge}>
-                  {" "}
-                  (incl. +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€ custom)
+                  {surchargeAccepted
+                    ? ` (incl. +${PERSONALIZATION_SURCHARGE_EUR}€ custom)`
+                    : ` (article · +${PERSONALIZATION_SURCHARGE_EUR}€ si acceptée)`}
                 </span>
               </dd>
             </div>
             <div className={`${styles.customRecapRow} ${styles.customRecapTotal}`}>
               <dt className={modalStyles.metaLabel}>Total</dt>
               <dd className={`${modalStyles.metaText} dingry-numeric dingry-gold-foil-text font-semibold`}>
-                {saleProduct ? `${unitPrice * qty}€` : "—"}
+                {saleProduct ? `${lineTotal}€` : "—"}
               </dd>
             </div>
           </dl>
@@ -925,7 +939,7 @@ export function PersonalizeModal({
               <footer className={`${styles.sheetFooter} ${styles.mobileOnlyBlock}`}>
                 <div className={styles.sheetFooterMeta}>
                   <span>Total</span>
-                  <span className={`${styles.sheetFooterPrice} dingry-gold-foil-text`}>{unitPrice * qty}€</span>
+                  <span className={`${styles.sheetFooterPrice} dingry-gold-foil-text`}>{lineTotal}€</span>
                 </div>
                 <button type="button" onClick={handleAdd} disabled={!canSubmit} className={addBtnClass}>
                   {addLabel}

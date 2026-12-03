@@ -9,7 +9,7 @@ export function LegalDocumentLetterhead({ className }: { className?: string }) {
       src={DINGRY_LOGO_URL}
       alt="DINGRY Paris"
       className={cn(
-        "dingry-legal-letterhead-logo block h-8 w-auto max-w-[7.75rem] shrink-0 object-contain object-right md:h-9",
+        "dingry-legal-letterhead-logo dingry-logo-on-light block h-8 w-auto max-w-[7.75rem] shrink-0 object-contain object-right md:h-9",
         className,
       )}
       decoding="async"

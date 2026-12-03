@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#0a0a0a] text-white">
+    <div className="dingry-legal-doc-surface min-h-dvh bg-white text-[#161616]">
       <div className="mx-auto max-w-2xl px-6 py-10">{children}</div>
     </div>
   );

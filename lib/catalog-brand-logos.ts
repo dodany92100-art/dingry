@@ -59,7 +59,7 @@ export const EDITORIAL_HERITAGE_HEAD_LOGOS: Record<EditorialBannerId, EditorialH
   rockTheStreet: {
     src: CATALOG_BRAND_BAND_LOGO_ASSETS.rockTheStreet,
     label: "Rock The Street",
-    headClassName: "h-[1.45rem] w-auto max-w-[11rem] sm:h-[1.6rem]",
+    headClassName: "h-[2.05rem] w-auto max-w-[13.5rem] sm:h-[2.3rem]",
   },
   fyma: {
     src: CATALOG_BRAND_BAND_LOGO_ASSETS.fyma,

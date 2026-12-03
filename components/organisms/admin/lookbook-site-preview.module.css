@@ -6,12 +6,19 @@
 }
 
 .header {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0.85rem 0.75rem 0.65rem;
+}
+
+.headerLogoCenter {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 1rem 0.75rem 0.85rem;
-  text-align: center;
+  justify-content: center;
+  width: 6rem;
+  transform: translateX(-50%);
 }
 
 .brandMarkLogo {
@@ -23,24 +30,35 @@
   object-fit: contain;
 }
 
-.titleHeading {
+.headerTitles {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  text-align: left;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgb(201 168 106 / 0.95);
+}
+
+.titleHeading {
   margin: 0;
   max-width: 100%;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
   text-transform: uppercase;
   color: #fff;
   white-space: nowrap;
-}
-
-.titleSep {
-  font-weight: 500;
-  color: rgb(201 168 106 / 0.95);
 }
 
 .brand {
@@ -113,6 +131,11 @@
   margin: 0;
   overflow: hidden;
   background: #101010;
+}
+
+.tilePlaceholder {
+  background: rgb(22 22 22 / 0.9);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 .tile[data-bordered="true"] {

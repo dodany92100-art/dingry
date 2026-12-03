@@ -178,10 +178,10 @@ function DingryShopPageInner() {
   );
   const handleDiscoverBrandBanner = useCallback(
     (brand: Brand) => {
-      selectBrand(brand);
+      handleCatalogBrandChange(brand);
       scrollToSection("catalogue");
     },
-    [scrollToSection, selectBrand],
+    [handleCatalogBrandChange, scrollToSection],
   );
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);

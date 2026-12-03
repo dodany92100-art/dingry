@@ -3,7 +3,7 @@
 import { useEffect, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
-import { CATALOG_FILTERS } from "@/lib/catalog-category";
+import { CATALOG_FILTERS, type CatalogFilter } from "@/lib/catalog-category";
 import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { EditorialBannerCopyFields } from "@/components/molecules/shop/editorial-banner-copy-fields";
 import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
@@ -15,6 +15,10 @@ import {
   type ShopStorefrontHeritageDetailBlock,
 } from "@/lib/shop-storefront-copy";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
+import {
+  BannerAdminSmartModuleShell,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
+import tuneStyles from "@/components/molecules/shop/banner-admin-smart-tune-panel.module.css";
 
 const VITRINE_HERITAGE_FIELD_CLASS =
   "w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white";
@@ -103,6 +107,13 @@ function AdminStorefrontCopyPanel({
   const [portalReady, setPortalReady] = useState(false);
   const [uploadingDetail, setUploadingDetail] = useState<"philosophy" | "founder" | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [catalogField, setCatalogField] = useState<CatalogFilter>("all");
+  const [heritageBandField, setHeritageBandField] = useState<
+    "bandTitle" | "bandTeaser" | "bandCta"
+  >("bandTitle");
+  const [footerField, setFooterField] = useState<
+    "manifesto" | "brandColumn" | "boutiqueColumn" | "legalColumn"
+  >("manifesto");
 
   useEffect(() => {
     setPortalReady(true);
@@ -198,7 +209,9 @@ function AdminStorefrontCopyPanel({
                 : MODE_TITLES[mode as Exclude<PanelMode, "editorial">]}
             </p>
             <p className="mt-1 text-[10px] leading-relaxed text-white/45">
-              Limites de caractères pour garder la mise en page.
+              {mode === "heritage"
+                ? "Plafonds souples — la colonne Origines s’adapte en hauteur."
+                : "Limites de caractères pour garder la mise en page."}
             </p>
           </div>
           <button
@@ -212,77 +225,110 @@ function AdminStorefrontCopyPanel({
         </div>
 
         {mode === "catalog" ? (
-          <h3 className="grid gap-3">
-            {CATALOG_FILTERS.map((filter) => (
-              <label key={filter} className="block">
-                <span className="mb-1 flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-white/45">
-                  {filter}
-                  <CharCount value={draft.catalog[filter] ?? ""} max={STOREFRONT_COPY_LIMITS.catalogLabel} />
-                </span>
-                <input
-                  type="text"
-                  maxLength={STOREFRONT_COPY_LIMITS.catalogLabel}
-                  value={draft.catalog[filter] ?? ""}
-                  placeholder={copy.catalog[filter] ?? filter}
-                  className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
-                  onChange={(event) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      catalog: { ...prev.catalog, [filter]: event.target.value },
-                    }))
-                  }
+          <BannerAdminSmartModuleShell
+            hint="Choisissez un filtre du menu · un champ à la fois."
+            tabs={CATALOG_FILTERS.map((filter) => ({ id: filter, label: filter }))}
+            activeId={catalogField}
+            onSelect={(id) => setCatalogField(id as CatalogFilter)}
+            className="border-0 bg-transparent p-0"
+          >
+            <label className={tuneStyles.label}>
+              <span className="flex w-full items-center justify-between gap-2">
+                {catalogField}
+                <CharCount
+                  value={draft.catalog[catalogField] ?? ""}
+                  max={STOREFRONT_COPY_LIMITS.catalogLabel}
                 />
-              </label>
-            ))}
-          </h3>
+              </span>
+              <input
+                type="text"
+                maxLength={STOREFRONT_COPY_LIMITS.catalogLabel}
+                value={draft.catalog[catalogField] ?? ""}
+                placeholder={copy.catalog[catalogField] ?? catalogField}
+                className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm font-normal normal-case tracking-normal text-white"
+                onChange={(event) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    catalog: { ...prev.catalog, [catalogField]: event.target.value },
+                  }))
+                }
+              />
+            </label>
+          </BannerAdminSmartModuleShell>
         ) : null}
 
         {mode === "heritage" ? (
           <div className="grid gap-3">
-            <p className="text-[10px] leading-relaxed text-white/40">
-              Bandeau portrait + accroche affichés sur l&apos;accueil (section Origines).
-            </p>
-            {(
-              [
-                ["bandTitle", "Titre", STOREFRONT_COPY_LIMITS.heritageBandTitle],
-                ["bandTeaser", "Texte d'accroche", STOREFRONT_COPY_LIMITS.heritageBandTeaser],
-                ["bandCta", "Bouton", STOREFRONT_COPY_LIMITS.heritageCta],
-              ] as const
-            ).map(([key, label, max]) => (
-              <label key={key} className="block">
-                <span className="mb-1 flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-white/45">
-                  {label}
-                  <CharCount value={draft.heritagePreview[key]} max={max} />
-                </span>
-                {max > 100 ? (
-                  <textarea
-                    rows={3}
-                    maxLength={max}
-                    value={draft.heritagePreview[key]}
-                    className="w-full resize-y border border-white/15 bg-black/50 px-3 py-2 text-sm leading-relaxed text-white"
-                    onChange={(event) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        heritagePreview: { ...prev.heritagePreview, [key]: event.target.value },
-                      }))
-                    }
-                  />
-                ) : (
-                  <input
-                    type="text"
-                    maxLength={max}
-                    value={draft.heritagePreview[key]}
-                    className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
-                    onChange={(event) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        heritagePreview: { ...prev.heritagePreview, [key]: event.target.value },
-                      }))
-                    }
-                  />
-                )}
-              </label>
-            ))}
+            <BannerAdminSmartModuleShell
+              hint="Bandeau Origines · choisissez un module texte."
+              tabs={[
+                { id: "bandTitle", label: "Titre" },
+                { id: "bandTeaser", label: "Accroche" },
+                { id: "bandCta", label: "Bouton" },
+              ]}
+              activeId={heritageBandField}
+              onSelect={(id) =>
+                setHeritageBandField(id as "bandTitle" | "bandTeaser" | "bandCta")
+              }
+              className="border-0 bg-transparent p-0"
+            >
+              {(() => {
+                const heritageFieldMeta: Record<
+                  typeof heritageBandField,
+                  { label: string; max: number }
+                > = {
+                  bandTitle: { label: "Titre", max: STOREFRONT_COPY_LIMITS.heritageBandTitle },
+                  bandTeaser: {
+                    label: "Texte d'accroche",
+                    max: STOREFRONT_COPY_LIMITS.heritageBandTeaser,
+                  },
+                  bandCta: { label: "Bouton", max: STOREFRONT_COPY_LIMITS.heritageCta },
+                };
+                const { label, max } = heritageFieldMeta[heritageBandField];
+                const value = draft.heritagePreview[heritageBandField];
+                return (
+                  <label className={tuneStyles.label}>
+                    <span className="flex w-full items-center justify-between gap-2">
+                      {label}
+                      <CharCount value={value} max={max} />
+                    </span>
+                    {max > 100 ? (
+                      <textarea
+                        rows={heritageBandField === "bandTeaser" ? 6 : 4}
+                        maxLength={max}
+                        value={value}
+                        className="w-full resize-y border border-white/15 bg-black/50 px-3 py-2 text-sm font-normal normal-case leading-relaxed tracking-normal text-white"
+                        onChange={(event) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            heritagePreview: {
+                              ...prev.heritagePreview,
+                              [heritageBandField]: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        maxLength={max}
+                        value={value}
+                        className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm font-normal normal-case tracking-normal text-white"
+                        onChange={(event) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            heritagePreview: {
+                              ...prev.heritagePreview,
+                              [heritageBandField]: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    )}
+                  </label>
+                );
+              })()}
+            </BannerAdminSmartModuleShell>
             <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-white/40">Cartes détaillées</p>
             <HeritageDetailBlockEditor
               label="Philosophie"
@@ -323,35 +369,67 @@ function AdminStorefrontCopyPanel({
         ) : null}
 
         {mode === "footer" ? (
-          <div className="grid gap-3">
-            {(
-              [
-                ["manifesto", "Accroche sous le logo", STOREFRONT_COPY_LIMITS.footerManifesto],
-                ["brandColumn", "Colonne La marque", STOREFRONT_COPY_LIMITS.footerColumn],
-                ["boutiqueColumn", "Colonne Boutique", STOREFRONT_COPY_LIMITS.footerColumn],
-                ["legalColumn", "Colonne Légal", STOREFRONT_COPY_LIMITS.footerColumn],
-              ] as const
-            ).map(([key, label, max]) => (
-              <label key={key} className="block">
-                <span className="mb-1 flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-white/45">
-                  {label}
-                  <CharCount value={draft.footer[key]} max={max} />
-                </span>
-                <input
-                  type="text"
-                  maxLength={max}
-                  value={draft.footer[key]}
-                  className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
-                  onChange={(event) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      footer: { ...prev.footer, [key]: event.target.value },
-                    }))
-                  }
-                />
-              </label>
-            ))}
-          </div>
+          <BannerAdminSmartModuleShell
+            hint="Choisissez une zone du footer · un champ à la fois."
+            tabs={[
+              { id: "manifesto", label: "Accroche" },
+              { id: "brandColumn", label: "Marque" },
+              { id: "boutiqueColumn", label: "Boutique" },
+              { id: "legalColumn", label: "Légal" },
+            ]}
+            activeId={footerField}
+            onSelect={(id) =>
+              setFooterField(
+                id as "manifesto" | "brandColumn" | "boutiqueColumn" | "legalColumn",
+              )
+            }
+            className="border-0 bg-transparent p-0"
+          >
+            {(() => {
+              const footerFieldMeta: Record<
+                typeof footerField,
+                { label: string; max: number }
+              > = {
+                manifesto: {
+                  label: "Accroche sous le logo",
+                  max: STOREFRONT_COPY_LIMITS.footerManifesto,
+                },
+                brandColumn: {
+                  label: "Colonne La marque",
+                  max: STOREFRONT_COPY_LIMITS.footerColumn,
+                },
+                boutiqueColumn: {
+                  label: "Colonne Boutique",
+                  max: STOREFRONT_COPY_LIMITS.footerColumn,
+                },
+                legalColumn: {
+                  label: "Colonne Légal",
+                  max: STOREFRONT_COPY_LIMITS.footerColumn,
+                },
+              };
+              const { label, max } = footerFieldMeta[footerField];
+              return (
+                <label className={tuneStyles.label}>
+                  <span className="flex w-full items-center justify-between gap-2">
+                    {label}
+                    <CharCount value={draft.footer[footerField]} max={max} />
+                  </span>
+                  <input
+                    type="text"
+                    maxLength={max}
+                    value={draft.footer[footerField]}
+                    className="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm font-normal normal-case tracking-normal text-white"
+                    onChange={(event) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        footer: { ...prev.footer, [footerField]: event.target.value },
+                      }))
+                    }
+                  />
+                </label>
+              );
+            })()}
+          </BannerAdminSmartModuleShell>
         ) : null}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">

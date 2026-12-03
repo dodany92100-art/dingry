@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { Pencil } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
+import {
+  ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
+} from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  BannerAdminSmartTunePanel,
+  type BannerAdminTuneModule,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import type { OpenCustomOptions } from "@/lib/shop/atelier-open-options";
 import {
   ATELIER_VITRINE_COPY_SHELL_CLASS,
@@ -40,6 +47,7 @@ export function AtelierCustomSection({
   const [shiftStatus, setShiftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
+  const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("logoX");
   const shiftRef = useRef<AtelierHeroHarborShift>(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
   const shiftTouchedRef = useRef(false);
 
@@ -71,6 +79,37 @@ export function AtelierCustomSection({
     setShiftDirty(true);
     setShiftStatus("idle");
   }
+
+  function resetHarborShift() {
+    if (shiftStatus === "saving") return;
+    shiftTouchedRef.current = true;
+    shiftRef.current = DEFAULT_ATELIER_HERO_HARBOR_SHIFT;
+    setHarborShift(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
+    setShiftDirty(true);
+    setShiftStatus("idle");
+  }
+
+  const harborShiftModules = useMemo((): BannerAdminTuneModule[] => {
+    const labels: Record<keyof AtelierHeroHarborShift, string> = {
+      logoX: "Logo ↔",
+      logoY: "Logo ↕",
+      ctaX: "CUSTOM ↔",
+      ctaY: "CUSTOM ↕",
+    };
+    return (Object.keys(DEFAULT_ATELIER_HERO_HARBOR_SHIFT) as (keyof AtelierHeroHarborShift)[]).map(
+      (key) => ({
+        id: key,
+        label: labels[key],
+        value: harborShift[key],
+        min: ATELIER_HERO_HARBOR_SHIFT_MIN,
+        max: ATELIER_HERO_HARBOR_SHIFT_MAX,
+        step: 1,
+        valueLabel: `${labels[key]} · ${harborShift[key]}px`,
+        ariaLabel: labels[key],
+        onChange: (value: number) => updateHarborShift(key, value),
+      }),
+    );
+  }, [harborShift]);
 
   function saveHarborShift() {
     if (!adminAdjust || shiftStatus === "saving") return;
@@ -106,40 +145,12 @@ export function AtelierCustomSection({
 
   if (config && !config.enabled) return null;
 
-  const shiftSliders = (
-    [
-      ["logoX", "Logo · gauche / droite"],
-      ["logoY", "Logo · haut / bas"],
-      ["ctaX", "CUSTOM · gauche / droite"],
-      ["ctaY", "CUSTOM · haut / bas"],
-    ] as const
-  ).map(([key, label]) => (
-    <label
-      key={key}
-      className="grid gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#c9a227]"
-    >
-      <span>
-        {label} · {harborShift[key]}px
-      </span>
-      <input
-        type="range"
-        min={ATELIER_HERO_HARBOR_SHIFT_MIN}
-        max={ATELIER_HERO_HARBOR_SHIFT_MAX}
-        step={1}
-        value={harborShift[key]}
-        aria-label={label}
-        className="dingry-footer-shift-range"
-        onChange={(event) => updateHarborShift(key, Number(event.target.value))}
-      />
-    </label>
-  ));
-
   return (
     <>
       <section
         id="atelier-custom-editorial"
         aria-labelledby="atelier-custom-headline"
-        className={`dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] py-8 md:py-10`}
+        className={`dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] pt-4 pb-8 md:pt-5 md:pb-10`}
       >
         <div className={`${ATELIER_VITRINE_COPY_SHELL_CLASS} flex flex-col gap-5 md:gap-6`}>
           <div className="flex flex-col gap-4 md:gap-5">
@@ -175,37 +186,36 @@ export function AtelierCustomSection({
           <div className="dingry-atelier-hero__scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
           {adminAdjust ? (
             shiftEditorOpen ? (
-              <div className="pointer-events-auto absolute inset-x-3 top-3 z-[20] grid gap-3 rounded-lg border border-[#c9a227]/40 bg-black/88 p-4 sm:inset-x-6 sm:top-4 md:grid-cols-2 lg:max-w-3xl">
-                {shiftSliders}
-                <button
-                  type="button"
-                  className="h-11 min-w-28 border border-[#c9a227]/70 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9a227] disabled:cursor-not-allowed disabled:opacity-40 md:col-span-2 md:justify-self-start"
-                  disabled={shiftStatus === "saving"}
-                  onClick={() => {
-                    if (!shiftDirty) {
-                      setShiftEditorOpen(false);
-                      return;
-                    }
-                    saveHarborShift();
-                  }}
-                >
-                  {shiftStatus === "saving"
-                    ? "Enregistrement"
-                    : shiftDirty
-                      ? shiftStatus === "error"
-                        ? "Réessayer"
-                        : "Enregistrer"
-                      : "Fermer"}
-                </button>
+              <div className="pointer-events-auto absolute inset-x-3 top-3 z-[20] sm:inset-x-6 sm:top-4 lg:max-w-md">
+                <BannerAdminSmartTunePanel
+                  hint="Choisissez Logo ou CUSTOM · un curseur de placement."
+                  modules={harborShiftModules}
+                  activeId={shiftActiveKey}
+                  onSelect={(id) => setShiftActiveKey(id as keyof AtelierHeroHarborShift)}
+                  onSave={saveHarborShift}
+                  onReset={resetHarborShift}
+                  onClose={() => setShiftEditorOpen(false)}
+                  saveDisabled={!shiftDirty}
+                  saving={shiftStatus === "saving"}
+                  saveLabel={
+                    shiftStatus === "saving"
+                      ? "Enregistrement…"
+                      : !shiftDirty
+                        ? "Fermer"
+                        : shiftStatus === "error"
+                          ? "Réessayer"
+                          : "Enregistrer"
+                  }
+                />
               </div>
             ) : (
               <button
                 type="button"
-                className="pointer-events-auto absolute right-3 top-3 z-[20] inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#c9a227]/50 bg-black/70 text-[#c9a227] sm:right-6 sm:top-4"
+                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} pointer-events-auto absolute right-3 top-3 z-[20] sm:right-6 sm:top-4`}
                 aria-label="Régler le logo et le bouton CUSTOM du hero atelier"
                 onClick={() => setShiftEditorOpen(true)}
               >
-                <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               </button>
             )
           ) : null}
