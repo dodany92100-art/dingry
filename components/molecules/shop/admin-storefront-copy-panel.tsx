@@ -4,6 +4,8 @@ import { useEffect, useState, type HTMLAttributes, type MouseEvent, type ReactNo
 import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
 import { CATALOG_FILTERS } from "@/lib/catalog-category";
+import type { EditorialBannerId } from "@/lib/editorial-sections";
+import { EditorialBannerCopyFields } from "@/components/molecules/shop/editorial-banner-copy-fields";
 import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_VITRINE_HERITAGE_DETAIL_FOLDER } from "@/lib/client/admin-upload-image";
@@ -17,45 +19,65 @@ import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 const VITRINE_HERITAGE_FIELD_CLASS =
   "w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white";
 
-type PanelMode = "catalog" | "heritage" | "footer";
+type PanelMode = "catalog" | "heritage" | "footer" | "editorial";
 
 export const ADMIN_STOREFRONT_PENCIL_BTN_CLASS =
   "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9a227]/50 bg-black/70 text-[#c9a227] shadow-[0_0_0_1px_rgb(0_0_0/0.35)] transition-colors hover:border-[#c9a227]/75 hover:bg-black/85";
 
-const MODE_TITLES: Record<PanelMode, string> = {
+const MODE_TITLES: Record<Exclude<PanelMode, "editorial">, string> = {
   catalog: "Titres du menu collection",
   heritage: "Bloc Origines (accueil)",
   footer: "Textes du footer",
 };
 
+function editorialModeTitle(bannerId: EditorialBannerId): string {
+  if (bannerId === "dingry") return "Bandeau DINGRY";
+  if (bannerId === "rockTheStreet") return "Bandeau Rock The Street";
+  return "Bandeau Fuck You Mon Amour";
+}
+
 type AdminStorefrontCopyPanelProps = {
   mode: PanelMode;
+  editorialBannerId?: EditorialBannerId;
   className?: string;
 };
 
 export function AdminStorefrontCopyTrigger({
   mode,
+  editorialBannerId,
   className = "",
   ariaLabel,
 }: {
   mode: PanelMode;
+  editorialBannerId?: EditorialBannerId;
   className?: string;
   ariaLabel?: string;
 }) {
   const { adminAdjust } = useShopStorefrontCopy();
   const [open, setOpen] = useState(false);
   if (!adminAdjust) return null;
+  if (mode === "editorial" && !editorialBannerId) return null;
+  const defaultLabel =
+    mode === "editorial" && editorialBannerId
+      ? `Modifier ${editorialModeTitle(editorialBannerId)}`
+      : `Modifier ${MODE_TITLES[mode as Exclude<PanelMode, "editorial">]}`;
   return (
     <>
       <button
         type="button"
         className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} ${className}`}
-        aria-label={ariaLabel ?? `Modifier ${MODE_TITLES[mode]}`}
+        aria-label={ariaLabel ?? defaultLabel}
         onClick={() => setOpen(true)}
       >
         <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
-      {open ? <AdminStorefrontCopyPanel mode={mode} onClose={() => setOpen(false)} /> : null}
+      {open ? (
+        <AdminStorefrontCopyPanel
+          mode={mode}
+          editorialBannerId={editorialBannerId}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
     </>
   );
 }
@@ -70,7 +92,11 @@ function CharCount({ value, max }: { value: string; max: number }) {
 
 const STOREFRONT_COPY_OVERLAY_Z = 80;
 
-function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelProps & { onClose: () => void }) {
+function AdminStorefrontCopyPanel({
+  mode,
+  editorialBannerId,
+  onClose,
+}: AdminStorefrontCopyPanelProps & { onClose: () => void }) {
   const { copy, saveCopy, saving } = useShopStorefrontCopy();
   const [draft, setDraft] = useState<ShopStorefrontCopyConfig>(copy);
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
@@ -138,7 +164,13 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
         ? { catalog: draft.catalog }
         : mode === "heritage"
           ? { heritagePreview: draft.heritagePreview, heritageDetails: draft.heritageDetails }
-          : { footer: draft.footer };
+          : mode === "editorial" && editorialBannerId
+            ? ({
+                editorialBanners: {
+                  [editorialBannerId]: draft.editorialBanners[editorialBannerId],
+                },
+              } as Partial<ShopStorefrontCopyConfig>)
+            : { footer: draft.footer };
     const ok = await saveCopy(patch);
     setStatus(ok ? "saved" : "error");
     if (ok) onClose();
@@ -161,7 +193,9 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p id="storefront-copy-title" className="text-[10px] uppercase tracking-[0.2em] text-[#c9a227]">
-              {MODE_TITLES[mode]}
+              {mode === "editorial" && editorialBannerId
+                ? editorialModeTitle(editorialBannerId)
+                : MODE_TITLES[mode as Exclude<PanelMode, "editorial">]}
             </p>
             <p className="mt-1 text-[10px] leading-relaxed text-white/45">
               Limites de caractères pour garder la mise en page.
@@ -269,6 +303,23 @@ function AdminStorefrontCopyPanel({ mode, onClose }: AdminStorefrontCopyPanelPro
               onFile={(file) => void uploadHeritageDetailImage("founder", file)}
             />
           </div>
+        ) : null}
+
+        {mode === "editorial" && editorialBannerId ? (
+          <EditorialBannerCopyFields
+            bannerId={editorialBannerId}
+            block={draft.editorialBanners[editorialBannerId]}
+            fieldClassName="w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
+            onChange={(patch) =>
+              setDraft((prev) => ({
+                ...prev,
+                editorialBanners: {
+                  ...prev.editorialBanners,
+                  [editorialBannerId]: { ...prev.editorialBanners[editorialBannerId], ...patch },
+                },
+              }))
+            }
+          />
         ) : null}
 
         {mode === "footer" ? (

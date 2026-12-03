@@ -10,7 +10,12 @@ import {
 } from "react";
 import { Pencil, SlidersHorizontal } from "lucide-react";
 import type { Brand } from "@/lib/admin/types";
-import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
+  AdminStorefrontCopyTrigger,
+} from "@/components/molecules/shop/admin-storefront-copy-panel";
+import { editorialBannerCopyFor } from "@/lib/shop-storefront-copy";
+import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import { EDITORIAL_HERITAGE_BANNERS, type EditorialHeritageBannerDefinition } from "@/lib/editorial-sections";
 import { cn } from "@/lib/utils";
 import {
@@ -76,7 +81,8 @@ function HeritageBannerCard({
   tuningSaving: boolean;
 }) {
   const { t } = useTranslation();
-  const prefix = `editorialBanners.${def.i18nKey}`;
+  const { copy } = useShopStorefrontCopy();
+  const editorial = editorialBannerCopyFor(copy, def.i18nKey);
   const isTriptych = def.mediaLayout === "triptych";
   const [src, setSrc] = useState(def.backgroundSrc);
   const [sideLeftSrc, setSideLeftSrc] = useState(def.sideSrcLeft ?? def.backgroundSrc);
@@ -89,7 +95,7 @@ function HeritageBannerCard({
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragTargetRef = useRef<HTMLDivElement>(null);
   const framingActive = adminAdjust && focusEditorOpen;
-  const title = t(`${prefix}.title`);
+  const title = editorial.title;
   const titleLines = title.includes("\n") ? title.split("\n") : [title];
   const headLogo = EDITORIAL_HERITAGE_HEAD_LOGOS[def.i18nKey];
   const isLeftPane = def.mediaLayout === "leftPane";
@@ -264,6 +270,14 @@ function HeritageBannerCard({
           def.headerLeadRail ? styles.bannerHeadWithRail : undefined,
         )}
       >
+        {adminAdjust ? (
+          <AdminStorefrontCopyTrigger
+            mode="editorial"
+            editorialBannerId={def.i18nKey}
+            className="absolute right-0 top-0 z-[5]"
+            ariaLabel={`Modifier les textes du bandeau ${headLogo.label}`}
+          />
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element -- wordmarks marque validés */}
         <img
           src={headLogo.src}
@@ -275,7 +289,7 @@ function HeritageBannerCard({
         {def.headerLeadRail ? (
           <div className={styles.bannerHeadRail}>
             <span className={styles.bannerHeadRule} aria-hidden />
-            <p className={`${styles.bannerHeadLead} gold-text`}>{t(`${prefix}.lead`)}</p>
+            <p className={`${styles.bannerHeadLead} gold-text`}>{editorial.lead}</p>
             <span className={styles.bannerHeadRule} aria-hidden />
           </div>
         ) : null}
@@ -412,10 +426,10 @@ function HeritageBannerCard({
                 ) : null}
               </h2>
               <div className={styles.triptychCopy}>
-                {t(`${prefix}.hookLeft`) ? (
-                  <p className={styles.triptychBody}>{t(`${prefix}.hookLeft`)}</p>
+                {editorial.hookLeft.trim() ? (
+                  <p className={styles.triptychBody}>{editorial.hookLeft}</p>
                 ) : null}
-                <p className={styles.triptychBody}>{t(`${prefix}.bodyRight`)}</p>
+                <p className={styles.triptychBody}>{editorial.bodyRight}</p>
               </div>
               <div className={styles.triptychCtaRow}>
                 <button
@@ -443,6 +457,14 @@ function HeritageBannerCard({
           </div>
         ) : isPhotoFullBleed ? (
           <div className={styles.fymaStage}>
+            {adminAdjust ? (
+              <AdminStorefrontCopyTrigger
+                mode="editorial"
+                editorialBannerId={def.i18nKey}
+                className="absolute right-3 top-3 z-[5] md:right-4 md:top-4"
+                ariaLabel={`Modifier les textes du bandeau ${headLogo.label}`}
+              />
+            ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element -- wordmark marque validé */}
             <img
               src={headLogo.src}
@@ -455,7 +477,7 @@ function HeritageBannerCard({
               {def.headerLeadRail ? (
                 <div className={styles.bannerHeadRail}>
                   <span className={styles.bannerHeadRule} aria-hidden />
-                  <p className={`${styles.bannerHeadLead} gold-text`}>{t(`${prefix}.lead`)}</p>
+                  <p className={`${styles.bannerHeadLead} gold-text`}>{editorial.lead}</p>
                   <span className={styles.bannerHeadRule} aria-hidden />
                 </div>
               ) : null}
@@ -469,9 +491,9 @@ function HeritageBannerCard({
                 className={styles.fymaCopyBlock}
                 style={isFyma ? fymaCopyBlockStyle(fymaCopyWidthPercent) : undefined}
               >
-                <p className={styles.previewManifest}>{t(`${prefix}.bodyRight`)}</p>
+                <p className={styles.previewManifest}>{editorial.bodyRight}</p>
                 <p className={`${styles.previewSignOff} ${styles.previewSignOffFyma}`}>
-                  {t(`${prefix}.bodySignOff`)}
+                  {editorial.bodySignOff}
                 </p>
               </div>
               <div className={styles.ctaRow}>
@@ -572,13 +594,13 @@ function HeritageBannerCard({
                     className={styles.fymaCopyBlock}
                     style={isFyma ? fymaCopyBlockStyle(fymaCopyWidthPercent) : undefined}
                   >
-                    <p className={styles.previewManifest}>{t(`${prefix}.bodyRight`)}</p>
+                    <p className={styles.previewManifest}>{editorial.bodyRight}</p>
                     <p
                       className={[styles.previewSignOff, isFyma ? styles.previewSignOffFyma : ""]
                         .filter(Boolean)
                         .join(" ")}
                     >
-                      {t(`${prefix}.bodySignOff`)}
+                      {editorial.bodySignOff}
                     </p>
                   </div>
                   <div className={styles.ctaRow}>
@@ -603,7 +625,7 @@ function HeritageBannerCard({
                       </>
                     ) : null}
                   </h2>
-                  <p className={styles.previewLead}>{t(`${prefix}.lead`)}</p>
+                  <p className={styles.previewLead}>{editorial.lead}</p>
                 </div>
               ) : null}
 
@@ -622,9 +644,9 @@ function HeritageBannerCard({
                       ) : null}
                     </h2>
                   ) : null}
-                  {def.leadOnRightColumn ? <p className={styles.previewLead}>{t(`${prefix}.lead`)}</p> : null}
-                  <p className={`${styles.previewKicker} gold-text`}>{t(`${prefix}.kickerRight`)}</p>
-                  <p className={styles.previewHook}>{t(`${prefix}.bodyRight`)}</p>
+                  {def.leadOnRightColumn ? <p className={styles.previewLead}>{editorial.lead}</p> : null}
+                  <p className={`${styles.previewKicker} gold-text`}>{editorial.kickerRight}</p>
+                  <p className={styles.previewHook}>{editorial.bodyRight}</p>
                   <div className={styles.ctaRow}>
                     <button
                       type="button"
@@ -640,6 +662,12 @@ function HeritageBannerCard({
           </>
         )}
       </article>
+      {def.id === "dingry" || def.id === "fyma" ? (
+        <div
+          className="dingry-gold-rule-top relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mt-7 w-screen max-w-[100vw] md:mt-9"
+          aria-hidden
+        />
+      ) : null}
     </div>
   );
 }

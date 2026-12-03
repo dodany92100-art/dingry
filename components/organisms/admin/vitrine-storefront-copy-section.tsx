@@ -11,6 +11,8 @@ import {
   type ShopStorefrontCopyConfig,
   type ShopStorefrontHeritageDetailBlock,
 } from "@/lib/shop-storefront-copy";
+import { EDITORIAL_BANNER_IDS } from "@/lib/editorial-banner-storefront-defaults";
+import { EditorialBannerCopyFields } from "@/components/molecules/shop/editorial-banner-copy-fields";
 import {
   ADMIN_CRM_GLASS_PANEL,
   ADMIN_CRM_VITRINE_PUBLISH_BTN,
@@ -41,6 +43,11 @@ function copySnapshot(config: ShopStorefrontCopyConfig): ShopStorefrontCopyConfi
     heritageDetails: {
       philosophy: { ...config.heritageDetails.philosophy },
       founder: { ...config.heritageDetails.founder },
+    },
+    editorialBanners: {
+      dingry: { ...config.editorialBanners.dingry },
+      rockTheStreet: { ...config.editorialBanners.rockTheStreet },
+      fyma: { ...config.editorialBanners.fyma },
     },
     footer: { ...config.footer },
   };
@@ -107,7 +114,7 @@ export function VitrineStorefrontCopySection({
     if (status === "saving") return;
     if (
       !window.confirm(
-        "Réinitialiser tous les textes boutique (menu, Origines, footer) sur les textes d’origine ?",
+        "Réinitialiser tous les textes boutique (menu, Origines, bandeaux marques, footer) sur les textes d’origine ?",
       )
     ) {
       return;
@@ -214,8 +221,8 @@ export function VitrineStorefrontCopySection({
       <header className="border-b border-white/[0.08] pb-4">
         <p className="text-[10px] uppercase tracking-[0.22em] text-white/70">Textes boutique</p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">
-          Mêmes réglages que les crayons sur la vitrine (menu collection, bloc Origines, cartes détaillées,
-          footer). Les compteurs évitent de casser la mise en page.
+          Mêmes réglages que les crayons sur la vitrine (menu collection, bloc Origines, bandeaux marques,
+          cartes détaillées, footer). Les compteurs évitent de casser la mise en page.
         </p>
       </header>
 
@@ -293,6 +300,32 @@ export function VitrineStorefrontCopySection({
             </label>
           ))}
         </CopyFieldsGrid>
+      </div>
+
+      <div className="space-y-6">
+        <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Bandeaux marques (DINGRY · RTS · FYMA)</h4>
+        <p className="max-w-2xl text-xs leading-relaxed text-white/45">
+          Titres et textes des trois sections éditoriales — comme le crayon doré sur chaque bandeau en preview admin.
+        </p>
+        <div className="grid gap-8">
+          {EDITORIAL_BANNER_IDS.map((bannerId) => (
+            <EditorialBannerCopyFields
+              key={bannerId}
+              bannerId={bannerId}
+              block={draft.editorialBanners[bannerId]}
+              fieldClassName="w-full rounded border border-white/12 bg-black/40 px-3 py-2 text-sm text-white"
+              onChange={(patch) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  editorialBanners: {
+                    ...prev.editorialBanners,
+                    [bannerId]: { ...prev.editorialBanners[bannerId], ...patch },
+                  },
+                }))
+              }
+            />
+          ))}
+        </div>
       </div>
 
       <div className="space-y-4">
