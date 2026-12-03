@@ -135,7 +135,6 @@ export function PersonalizePreviewStage({
           {previewLabel}
         </div>
       ) : null}
-      <p className={styles.captionTop}>{sideLabel}</p>
       <p className={styles.captionBottom}>Simulation indicative</p>
     </div>
   );

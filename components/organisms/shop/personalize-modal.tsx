@@ -390,7 +390,7 @@ export function PersonalizeModal({
     <div className={styles.customBrandHeader}>
       <h2 className={modalStyles.title}>DINGRY CUSTOM</h2>
       {mobileStepMount ? (
-        <p className={`${modalStyles.description} ${styles.customBodySans}`} aria-live="polite">
+        <p className={`${modalStyles.description} ${styles.customSurchargeLine}`} aria-live="polite">
           Personnalisation :{" "}
           <span className="dingry-numeric dingry-gold-foil-text font-semibold">
             +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
@@ -412,7 +412,7 @@ export function PersonalizeModal({
         <p className={`${modalStyles.priceValue} gold-text`} aria-live="polite">
           {saleProduct ? `${unitPrice * qty}€` : "—"}
         </p>
-        <p className={`${modalStyles.description} ${styles.customBodySans}`}>
+        <p className={`${modalStyles.description} ${styles.customSurchargeLine}`}>
           Personnalisation :{" "}
           <span className="dingry-numeric dingry-gold-foil-text font-semibold">
             +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€

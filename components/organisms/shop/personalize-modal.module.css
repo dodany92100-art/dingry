@@ -1074,6 +1074,22 @@
   opacity: 0.82;
 }
 
+.sheetPanel:global(.dingry-pdp-dark) .customSurchargeLine {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-synthesis: weight;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--pdp-text, #f3efe8);
+  opacity: 1;
+}
+
+.sheetPanel:global(.dingry-pdp-dark) .customPriceHero .customSurchargeLine {
+  margin-bottom: 0;
+}
+
 .sheetPanel:global(.dingry-pdp-dark) .customStepHeading {
   font-family: var(--font-anton), "Arial Narrow", sans-serif;
   font-weight: 400;
@@ -1214,11 +1230,7 @@
   margin-bottom: 0.35rem;
 }
 
-.sheetPanel:global(.dingry-pdp-dark) .customPriceHero :global([class*="description"]) {
-  color: var(--pdp-text, #f3efe8);
-}
-
-.sheetPanel:global(.dingry-pdp-dark) .customPriceHero :global([class*="description"]) :global(.dingry-gold-foil-text) {
+.sheetPanel:global(.dingry-pdp-dark) .customPriceHero .customSurchargeLine :global(.dingry-gold-foil-text) {
   color: var(--pdp-text, #f3efe8);
 }
 
