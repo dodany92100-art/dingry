@@ -44,7 +44,7 @@ function LegalDocPanel({
   onRequestClose: () => void;
 }) {
   return (
-    <div className="dingry-legal-panel dingry-legal-panel--paper relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col border border-black/10 bg-white text-[#161616]">
+    <div className="dingry-legal-panel dingry-legal-doc-surface relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col border border-black/10 bg-white text-[#161616]">
       <div className="absolute right-4 top-4 z-20 flex items-start gap-2 sm:right-6 sm:top-6 md:right-8 md:top-8">
         <LegalDocumentLetterhead />
         <button

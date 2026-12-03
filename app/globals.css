@@ -3668,22 +3668,19 @@ body {
 }
 
 /** Documents légaux : lisibilité papier (hors Anton condensé). */
-.dingry-legal-doc-surface,
-.dingry-legal-panel--paper {
+.dingry-legal-doc-surface {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   font-synthesis: weight;
   -webkit-font-smoothing: antialiased;
 }
 
-.dingry-legal-doc-surface :is(h1, h2, h3, h4, p, li, strong, b),
-.dingry-legal-panel--paper :is(h1, h2, h3, h4, p, li, strong, b) {
+.dingry-legal-doc-surface :is(h1, h2, h3, h4, p, li, strong, b) {
   font-family: inherit;
   font-weight: 400;
 }
 
-.dingry-legal-doc-surface :is(h1, h2, h3),
-.dingry-legal-panel--paper :is(h1, h2, h3) {
+.dingry-legal-doc-surface :is(h1, h2, h3) {
   letter-spacing: 0.04em;
 }
 

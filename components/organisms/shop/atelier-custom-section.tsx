@@ -7,8 +7,9 @@ import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
 } from "@/components/molecules/shop/admin-storefront-copy-panel";
 import {
+  adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
-  type BannerAdminTuneModule,
+  buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import type { OpenCustomOptions } from "@/lib/shop/atelier-open-options";
 import {
@@ -29,6 +30,10 @@ import {
 } from "@/lib/atelier-hero-harbor-shift";
 import { DINGRY_LOGO_MONDE_CITIES_SRC } from "@/lib/dingry-brand";
 import { useTranslation } from "@/hooks/use-translation";
+
+const ATELIER_HARBOR_SHIFT_KEYS = Object.keys(
+  DEFAULT_ATELIER_HERO_HARBOR_SHIFT,
+) as (keyof AtelierHeroHarborShift)[];
 
 type AtelierCustomSectionProps = {
   config?: ShopAtelierCustomConfig;
@@ -89,26 +94,21 @@ export function AtelierCustomSection({
     setShiftStatus("idle");
   }
 
-  const harborShiftModules = useMemo((): BannerAdminTuneModule[] => {
+  const harborShiftModules = useMemo(() => {
     const labels: Record<keyof AtelierHeroHarborShift, string> = {
       logoX: "Logo ↔",
       logoY: "Logo ↕",
       ctaX: "CUSTOM ↔",
       ctaY: "CUSTOM ↕",
     };
-    return (Object.keys(DEFAULT_ATELIER_HERO_HARBOR_SHIFT) as (keyof AtelierHeroHarborShift)[]).map(
-      (key) => ({
-        id: key,
-        label: labels[key],
-        value: harborShift[key],
-        min: ATELIER_HERO_HARBOR_SHIFT_MIN,
-        max: ATELIER_HERO_HARBOR_SHIFT_MAX,
-        step: 1,
-        valueLabel: `${labels[key]} · ${harborShift[key]}px`,
-        ariaLabel: labels[key],
-        onChange: (value: number) => updateHarborShift(key, value),
-      }),
-    );
+    return buildNumericSliderModules(ATELIER_HARBOR_SHIFT_KEYS, {
+      labels,
+      values: harborShift,
+      min: ATELIER_HERO_HARBOR_SHIFT_MIN,
+      max: ATELIER_HERO_HARBOR_SHIFT_MAX,
+      onChange: updateHarborShift,
+      formatValueLabel: (_key, value, label) => `${label} · ${value}px`,
+    });
   }, [harborShift]);
 
   function saveHarborShift() {
@@ -197,15 +197,7 @@ export function AtelierCustomSection({
                   onClose={() => setShiftEditorOpen(false)}
                   saveDisabled={!shiftDirty}
                   saving={shiftStatus === "saving"}
-                  saveLabel={
-                    shiftStatus === "saving"
-                      ? "Enregistrement…"
-                      : !shiftDirty
-                        ? "Fermer"
-                        : shiftStatus === "error"
-                          ? "Réessayer"
-                          : "Enregistrer"
-                  }
+                  saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
                 />
               </div>
             ) : (

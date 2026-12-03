@@ -51,6 +51,7 @@ import {
   type RtsTriptychBlockShifts,
 } from "@/lib/editorial-rts-triptych-center-shift";
 import { EDITORIAL_HERITAGE_HEAD_LOGOS } from "@/lib/catalog-brand-logos";
+import { EDITORIAL_DISCOVER_CTA_BTN_CLASS } from "@/lib/editorial-storefront-ui";
 import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { useTranslation } from "@/hooks/use-translation";
 import {
@@ -601,7 +602,7 @@ function HeritageBannerCard({
               >
                 <button
                   type="button"
-                  className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                  className={EDITORIAL_DISCOVER_CTA_BTN_CLASS}
                   onClick={(event) => {
                     if (triptychShiftPickMode) {
                       event.preventDefault();
@@ -684,7 +685,7 @@ function HeritageBannerCard({
               <div className={styles.ctaRow}>
                 <button
                   type="button"
-                  className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                  className={EDITORIAL_DISCOVER_CTA_BTN_CLASS}
                   onClick={onCta}
                 >
                   <span className="gold-text">{t("editorialBanners.discoverCta")}</span>
@@ -800,7 +801,7 @@ function HeritageBannerCard({
                   <div className={styles.ctaRow}>
                     <button
                       type="button"
-                      className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                      className={EDITORIAL_DISCOVER_CTA_BTN_CLASS}
                       onClick={onCta}
                     >
                       <span className="gold-text">{t("editorialBanners.discoverCta")}</span>
@@ -844,7 +845,7 @@ function HeritageBannerCard({
                   <div className={styles.ctaRow}>
                     <button
                       type="button"
-                      className="dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe inline-flex min-h-11 shrink-0 items-center px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
+                      className={EDITORIAL_DISCOVER_CTA_BTN_CLASS}
                       onClick={onCta}
                     >
                       <span className="gold-text">{t("editorialBanners.discoverCta")}</span>

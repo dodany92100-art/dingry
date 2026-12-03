@@ -13,8 +13,9 @@ import type { Brand } from "@/lib/admin/types";
 import type { ShopJsonMapSaveStatus } from "@/hooks/use-shop-json-map";
 import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/admin-storefront-copy-panel";
 import {
+  adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
-  type BannerAdminTuneModule,
+  buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 
 type CatalogBrandLogoScaleAdminProps = {
@@ -37,18 +38,23 @@ export function CatalogBrandLogoScaleAdmin({
   const [open, setOpen] = useState(false);
   const [activeBrand, setActiveBrand] = useState<Brand>(CATALOG_BRAND_LOGO_BAND[0]!.brand);
 
-  const logoScaleModules = useMemo((): BannerAdminTuneModule[] => {
-    return CATALOG_BRAND_LOGO_BAND.map((item) => ({
-      id: item.brand,
-      label: catalogBrandLogoScaleLabel(item.brand),
-      value: logoScales[item.brand],
+  const logoScaleModules = useMemo(() => {
+    const keys = CATALOG_BRAND_LOGO_BAND.map((item) => item.brand);
+    const labels = Object.fromEntries(
+      CATALOG_BRAND_LOGO_BAND.map((item) => [item.brand, catalogBrandLogoScaleLabel(item.brand)]),
+    ) as Record<Brand, string>;
+    return buildNumericSliderModules(keys, {
+      labels,
+      values: logoScales,
       min: CATALOG_BRAND_LOGO_SCALE_MIN,
       max: CATALOG_BRAND_LOGO_SCALE_MAX,
-      step: 1,
-      valueLabel: `${catalogBrandLogoScaleLabel(item.brand)} · ${logoScales[item.brand]}%`,
-      ariaLabel: `Taille logo ${item.label}`,
-      onChange: (value: number) => onScaleChange(item.brand, value),
-    }));
+      onChange: onScaleChange,
+      formatValueLabel: (key, value) => `${catalogBrandLogoScaleLabel(key)} · ${value}%`,
+      formatAriaLabel: (key) => {
+        const item = CATALOG_BRAND_LOGO_BAND.find((entry) => entry.brand === key);
+        return `Taille logo ${item?.label ?? key}`;
+      },
+    });
   }, [logoScales, onScaleChange]);
 
   if (!open) {
@@ -76,15 +82,7 @@ export function CatalogBrandLogoScaleAdmin({
         onClose={() => setOpen(false)}
         saveDisabled={!dirty}
         saving={saveStatus === "saving"}
-        saveLabel={
-          saveStatus === "saving"
-            ? "Enregistrement…"
-            : !dirty
-              ? "Fermer"
-              : saveStatus === "error"
-                ? "Réessayer"
-                : "Enregistrer"
-        }
+        saveLabel={adminSmartTuneSaveLabel(dirty, saveStatus)}
       />
     </div>
   );

@@ -11,8 +11,9 @@ import {
   AdminStorefrontCopyTrigger,
 } from "@/components/molecules/shop/admin-storefront-copy-panel";
 import {
+  adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
-  type BannerAdminTuneModule,
+  buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
   clampOriginesPreviewFocusY,
@@ -123,32 +124,21 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
     setFocusStatus("idle");
   }
 
-  const originesTuneModules = useMemo((): BannerAdminTuneModule[] => {
-    return [
-      {
-        id: "focusY",
-        label: "Cadrage",
-        value: focusY,
+  const originesTuneModules = useMemo(
+    () =>
+      buildNumericSliderModules(["focusY", "opacity"] as const, {
+        labels: { focusY: "Cadrage", opacity: "Opacité" },
+        values: { focusY, opacity },
         min: 0,
         max: 100,
-        step: 1,
-        valueLabel: `Cadrage du visuel · ${focusY}`,
-        ariaLabel: "Cadrage vertical du visuel Origines",
-        onChange: (value: number) => updateFocusY(value),
-      },
-      {
-        id: "opacity",
-        label: "Opacité",
-        value: opacity,
-        min: 0,
-        max: 100,
-        step: 1,
-        valueLabel: `Opacité du visuel · ${opacity}`,
-        ariaLabel: "Opacité du visuel Origines",
-        onChange: (value: number) => updateOpacity(value),
-      },
-    ];
-  }, [focusY, opacity]);
+        onChange: (key, value) => (key === "focusY" ? updateFocusY(value) : updateOpacity(value)),
+        formatValueLabel: (key, value) =>
+          key === "focusY" ? `Cadrage du visuel · ${value}` : `Opacité du visuel · ${value}`,
+        formatAriaLabel: (key) =>
+          key === "focusY" ? "Cadrage vertical du visuel Origines" : "Opacité du visuel Origines",
+      }),
+    [focusY, opacity],
+  );
 
   function toggleDetails() {
     setDetailsOpen((open) => !open);
@@ -204,15 +194,7 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           onClose={() => setFocusEditorOpen(false)}
           saveDisabled={!focusDirty}
           saving={focusStatus === "saving"}
-          saveLabel={
-            focusStatus === "saving"
-              ? "Enregistrement…"
-              : !focusDirty
-                ? "Fermer"
-                : focusStatus === "error"
-                  ? "Réessayer"
-                  : "Enregistrer"
-          }
+          saveLabel={adminSmartTuneSaveLabel(focusDirty, focusStatus)}
         />
       ) : null}
 
