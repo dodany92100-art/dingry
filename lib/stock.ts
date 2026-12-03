@@ -30,9 +30,182 @@ const appliedKey = (orderId: string): string => `${stockKeyPrefix()}stock-applie
 const restoredKey = (orderId: string): string => `${stockKeyPrefix()}stock-restored:${orderId}`;
 const stockBatchKey = (batchId: string): string =>
   `${stockKeyPrefix()}stock-batch:${batchId.trim()}`;
+/** Marqueur par ligne de lot CRM — renvoi safe même après expiration du lot « en cours ». */
+const stockBatchLineKey = (batchId: string, productId: string): string =>
+  `${stockKeyPrefix()}lot:${batchId.trim()}:${productId.trim()}`;
 
 export const STOCK_BATCH_MARKER_TTL_SECONDS = 60 * 60 * 24;
+export const STOCK_BATCH_LINE_MARKER_TTL_SECONDS = STOCK_BATCH_MARKER_TTL_SECONDS;
 const STOCK_BATCH_IN_PROGRESS_TTL_SECONDS = 120;
+
+export type StockBatchLineMarker =
+  | { kind: "ok"; stock: number }
+  | { kind: "fail"; reason: string };
+
+function parseStockBatchLineMarker(raw: string): StockBatchLineMarker | null {
+  if (raw.startsWith("ok:")) {
+    const stock = Number(raw.slice(3));
+    if (!Number.isFinite(stock)) return null;
+    return { kind: "ok", stock: Math.floor(stock) };
+  }
+  if (raw.startsWith("fail:")) {
+    return { kind: "fail", reason: raw.slice(5) || "Échec stock." };
+  }
+  return null;
+}
+
+export async function readStockBatchLineMarker(
+  batchId: string,
+  productId: string,
+): Promise<StockBatchLineMarker | null> {
+  const id = batchId.trim();
+  const pid = productId.trim();
+  if (!id || !pid) return null;
+  const client = getSharedRedis();
+  if (!client) return null;
+  try {
+    const raw = await client.get(stockBatchLineKey(id, pid));
+    if (raw === null || raw === undefined) return null;
+    const text = typeof raw === "string" ? raw : String(raw);
+    if (text.startsWith("lock:")) return null;
+    return parseStockBatchLineMarker(text);
+  } catch (error) {
+    console.error("[stock] batch line marker read", error instanceof Error ? error.name : "erreur");
+    return null;
+  }
+}
+
+/**
+ * Écart stock idempotent par ligne de lot (Lua atomique).
+ * Cas crash : marqueur `lock:Δ:avant` — au renvoi, si stock déjà à avant+Δ on scelle `ok:` sans second INCRBY ;
+ * si stock encore à `avant`, on applique l'écart une seule fois puis on scelle.
+ */
+const BATCH_LINE_ADJUST_LUA = `
+local lineKey = KEYS[1]
+local stockKey = KEYS[2]
+local delta = tonumber(ARGV[1])
+local ttl = tonumber(ARGV[2])
+if not delta or not ttl then return -1 end
+
+local existing = redis.call("GET", lineKey)
+if existing then
+  if string.sub(existing, 1, 3) == "ok:" or string.sub(existing, 1, 5) == "fail:" then
+    return {2, existing}
+  end
+  if string.sub(existing, 1, 5) == "lock:" then
+    local sep = string.find(existing, ":", 6, true)
+    local lockedDelta = tonumber(string.sub(existing, 6, sep - 1))
+    local lockedBefore = tonumber(string.sub(existing, sep + 1))
+    if lockedDelta == delta and lockedBefore then
+      local cur = tonumber(redis.call("GET", stockKey))
+      if not cur then return -1 end
+      if cur == lockedBefore + lockedDelta then
+        redis.call("SET", lineKey, "ok:" .. tostring(cur), "EX", ttl)
+        return {2, "ok:" .. tostring(cur)}
+      end
+      if cur == lockedBefore then
+        local n = cur + delta
+        if n < 0 then
+          redis.call("SET", lineKey, "fail:negative", "EX", ttl)
+          return {-2}
+        end
+        redis.call("INCRBY", stockKey, delta)
+        local final = tonumber(redis.call("GET", stockKey))
+        redis.call("SET", lineKey, "ok:" .. tostring(final), "EX", ttl)
+        return {1, final}
+      end
+    end
+  end
+end
+
+local s = redis.call("GET", stockKey)
+if not s then return -1 end
+local before = tonumber(s)
+if not before then return -1 end
+local next = before + delta
+if next < 0 then
+  redis.call("SET", lineKey, "fail:negative", "EX", ttl)
+  return {-2}
+end
+
+local lockVal = "lock:" .. tostring(delta) .. ":" .. tostring(before)
+local claimed = redis.call("SET", lineKey, lockVal, "NX", "EX", ttl)
+if not claimed then
+  existing = redis.call("GET", lineKey)
+  if existing then return {2, existing} end
+  return -1
+end
+
+redis.call("INCRBY", stockKey, delta)
+local final = tonumber(redis.call("GET", stockKey))
+redis.call("SET", lineKey, "ok:" .. tostring(final), "EX", ttl)
+return {1, final}`;
+
+export async function adjustStockBatchLine(
+  batchId: string,
+  productId: string,
+  catalogProductId: number,
+  delta: number,
+): Promise<
+  | { ok: true; quantity: number; cached: boolean }
+  | { ok: false; error: string; code: "missing" | "negative" | "unavailable"; cached: boolean }
+> {
+  const id = batchId.trim();
+  const pid = productId.trim();
+  if (!id || !pid || !Number.isInteger(catalogProductId) || catalogProductId <= 0) {
+    return { ok: false, error: "Stock indisponible.", code: "unavailable", cached: false };
+  }
+  if (!Number.isInteger(delta)) {
+    return { ok: false, error: "Stock indisponible.", code: "unavailable", cached: false };
+  }
+
+  const client = getSharedRedis();
+  if (!client) {
+    return { ok: false, error: "Stock indisponible.", code: "unavailable", cached: false };
+  }
+
+  try {
+    const result = (await client.eval(
+      BATCH_LINE_ADJUST_LUA,
+      [stockBatchLineKey(id, pid), stockKey(catalogProductId)],
+      [String(delta), String(STOCK_BATCH_LINE_MARKER_TTL_SECONDS)],
+    )) as number | [number, string | number];
+
+    if (Array.isArray(result)) {
+      const [code, payload] = result;
+      if (code === 2 && typeof payload === "string") {
+        const parsed = parseStockBatchLineMarker(payload);
+        if (parsed?.kind === "ok") {
+          return { ok: true, quantity: parsed.stock, cached: true };
+        }
+        if (parsed?.kind === "fail") {
+          const negative = parsed.reason.includes("negative");
+          return {
+            ok: false,
+            error: negative ? "Le stock ne peut pas être négatif." : "Stock indisponible.",
+            code: negative ? "negative" : "unavailable",
+            cached: true,
+          };
+        }
+      }
+      if (code === 1) {
+        const qty = typeof payload === "number" ? payload : Number(payload);
+        if (Number.isFinite(qty)) return { ok: true, quantity: Math.floor(qty), cached: false };
+      }
+    }
+
+    if (result === -1) {
+      return { ok: false, error: "Stock non initialisé.", code: "missing", cached: false };
+    }
+    if (result === -2) {
+      return { ok: false, error: "Le stock ne peut pas être négatif.", code: "negative", cached: false };
+    }
+    return { ok: false, error: "Stock indisponible.", code: "unavailable", cached: false };
+  } catch (error) {
+    console.error("[stock] batch line adjust", error instanceof Error ? error.name : "erreur");
+    return { ok: false, error: "Stock indisponible.", code: "unavailable", cached: false };
+  }
+}
 
 export type StockBatchPersistedResult = {
   productIds: string[];

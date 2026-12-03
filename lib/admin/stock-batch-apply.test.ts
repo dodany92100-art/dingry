@@ -8,10 +8,12 @@ import {
 } from "@/lib/admin/store";
 
 const adjustStock = vi.hoisted(() => vi.fn());
+const adjustStockBatchLine = vi.hoisted(() => vi.fn());
 const writeStockQuantity = vi.hoisted(() => vi.fn());
 const readStockBatchMarker = vi.hoisted(() => vi.fn());
 const claimStockBatch = vi.hoisted(() => vi.fn());
 const completeStockBatch = vi.hoisted(() => vi.fn());
+const appliedBatchLines = vi.hoisted(() => new Map<string, number>());
 
 vi.mock("@/lib/supabase/server", () => ({
   isSupabaseStoreEnabled: () => true,
@@ -28,6 +30,7 @@ vi.mock("@/lib/stock", async (importOriginal) => {
   return {
     ...actual,
     adjustStock: (...args: unknown[]) => adjustStock(...args),
+    adjustStockBatchLine: (...args: unknown[]) => adjustStockBatchLine(...args),
     writeStockQuantity: (...args: unknown[]) => writeStockQuantity(...args),
     readStockBatchMarker: (...args: unknown[]) => readStockBatchMarker(...args),
     claimStockBatch: (...args: unknown[]) => claimStockBatch(...args),
@@ -72,11 +75,21 @@ function product(id: string, stock: number): AdminProduct {
 describe("applyAdminStockBatch", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    appliedBatchLines.clear();
     readStockBatchMarker.mockResolvedValue(null);
     claimStockBatch.mockResolvedValue(true);
     completeStockBatch.mockResolvedValue(undefined);
-    vi.spyOn(stockDeltaRowApply, "apply").mockImplementation(
-      async (id: string, stockDelta: number) => product(String(id), 8 + stockDelta),
+    adjustStockBatchLine.mockImplementation(
+      async (batchId: string, id: string, _productId: number, stockDelta: number) => {
+        const key = `${batchId}:${id}`;
+        const cached = appliedBatchLines.get(key);
+        if (cached !== undefined) {
+          return { ok: true as const, quantity: cached, cached: true };
+        }
+        const quantity = 8 + stockDelta;
+        appliedBatchLines.set(key, quantity);
+        return { ok: true as const, quantity, cached: false };
+      },
     );
   });
 
@@ -85,17 +98,27 @@ describe("applyAdminStockBatch", () => {
   });
 
   it("écart +1 sur Redis 8 → stock enregistré 9", async () => {
+    const rowSpy = vi
+      .spyOn(stockDeltaRowApply, "apply")
+      .mockImplementation(async (id: string, stockDelta: number) =>
+        product(String(id), 8 + stockDelta),
+      );
+
     const result = await applyAdminStockBatch("batch-scenario-plus-one", [
       { id: "42", stockDelta: 1 },
     ]);
 
     expect(result.duplicate).toBe(false);
-    expect(stockDeltaRowApply.apply).toHaveBeenCalledWith("42", 1);
+    expect(rowSpy).toHaveBeenCalledWith("42", 1, "batch-scenario-plus-one");
     expect(result.products[0]?.stock).toBe(9);
     expect(completeStockBatch).toHaveBeenCalledOnce();
   });
 
   it("même batchId : une seule application", async () => {
+    vi.spyOn(stockDeltaRowApply, "apply").mockImplementation(async (id: string, stockDelta: number) =>
+      product(String(id), 8 + stockDelta),
+    );
+
     await applyAdminStockBatch("batch-idempotent", [{ id: "42", stockDelta: 1 }]);
 
     readStockBatchMarker.mockResolvedValueOnce({
@@ -104,9 +127,43 @@ describe("applyAdminStockBatch", () => {
       failed: [],
     });
 
+    const rowSpy = vi.spyOn(stockDeltaRowApply, "apply");
     const second = await applyAdminStockBatch("batch-idempotent", [{ id: "42", stockDelta: 1 }]);
     expect(second.duplicate).toBe(true);
-    expect(stockDeltaRowApply.apply).toHaveBeenCalledTimes(1);
+    expect(rowSpy).not.toHaveBeenCalled();
+  });
+
+  it("crash après ligne 1 : renvoi applique 2 et 3, pas la ligne 1", async () => {
+    appliedBatchLines.set("crash-batch:1", 9);
+
+    const updates = [
+      { id: "1", stockDelta: 1 },
+      { id: "2", stockDelta: 1 },
+      { id: "3", stockDelta: 1 },
+    ];
+    const result = await applyAdminStockBatch("crash-batch", updates);
+
+    expect(result.products).toHaveLength(3);
+    expect(adjustStockBatchLine).toHaveBeenCalledTimes(3);
+    const lineOneCalls = adjustStockBatchLine.mock.calls.filter((c) => c[1] === "1");
+    expect(lineOneCalls).toHaveLength(1);
+    expect(lineOneCalls[0]?.[3]).toBe(1);
+    const lineOneResult = await adjustStockBatchLine.mock.results[0]?.value;
+    expect(lineOneResult).toMatchObject({ cached: true });
+  });
+
+  it("marqueur lot expiré : lignes déjà posées ne sont pas réappliquées", async () => {
+    appliedBatchLines.set("expired-batch:1", 9);
+    readStockBatchMarker.mockResolvedValue(null);
+    claimStockBatch.mockResolvedValue(true);
+
+    await applyAdminStockBatch("expired-batch", [{ id: "1", stockDelta: 1 }]);
+
+    expect(adjustStockBatchLine).toHaveBeenCalledOnce();
+    const replay = adjustStockBatchLine.mock.results[0]?.value as Promise<{
+      cached: boolean;
+    }>;
+    await expect(replay).resolves.toMatchObject({ cached: true });
   });
 
   it("refuse une ligne négative et applique les autres", async () => {

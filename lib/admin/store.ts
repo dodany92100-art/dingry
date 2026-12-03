@@ -57,6 +57,7 @@ import { readBannerFocusFields } from "@/lib/catalog-perso-banner-focus";
 import { getSharedRedis } from "@/lib/ratelimit";
 import {
   adjustStock,
+  adjustStockBatchLine,
   claimStockBatch,
   completeStockBatch,
   readStockBatchMarker,
@@ -1540,10 +1541,37 @@ export async function updateProductStockDelta(
 
 /** @internal Hook Vitest — cible d’application d’un écart stock (lot CRM). */
 export const stockDeltaRowApply = {
-  apply(id: string, stockDelta: number): Promise<AdminProduct | null> {
-    return updateProductStockDelta(id, stockDelta);
+  apply(id: string, stockDelta: number, batchId?: string): Promise<AdminProduct | null> {
+    if (!batchId?.trim()) {
+      return updateProductStockDelta(id, stockDelta);
+    }
+    return applyStockBatchLineWithIdempotence(batchId.trim(), id, stockDelta);
   },
 };
+
+async function applyStockBatchLineWithIdempotence(
+  batchId: string,
+  id: string,
+  stockDelta: number,
+): Promise<AdminProduct | null> {
+  const productId = Number(id);
+  if (!Number.isInteger(productId) || productId <= 0) {
+    throw new ProductStockAdjustError("Produit introuvable.", "unavailable");
+  }
+
+  const adjusted = await adjustStockBatchLine(batchId, id, productId, stockDelta);
+  if (!adjusted.ok) {
+    throw new ProductStockAdjustError(adjusted.error, adjusted.code);
+  }
+
+  if (adjusted.cached) {
+    const row = await findProductRecord(id);
+    if (!row) return null;
+    return { ...row, stock: Math.max(0, adjusted.quantity) };
+  }
+
+  return updateProduct(id, { stock: adjusted.quantity });
+}
 
 export type StockBatchApplyFailure = { id: string; reason: string };
 
@@ -1620,7 +1648,7 @@ export async function applyAdminStockBatch(
 
   for (const { id, stockDelta } of updates) {
     try {
-      const updated = await stockDeltaRowApply.apply(id, stockDelta);
+      const updated = await stockDeltaRowApply.apply(id, stockDelta, batchId);
       if (!updated) {
         failed.push({ id, reason: "Produit introuvable." });
         continue;
