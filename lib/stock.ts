@@ -28,6 +28,73 @@ export const stockKeyPrefix = (): string => {
 const stockKey = (productId: number): string => `${stockKeyPrefix()}stock:${productId}`;
 const appliedKey = (orderId: string): string => `${stockKeyPrefix()}stock-applied:${orderId}`;
 const restoredKey = (orderId: string): string => `${stockKeyPrefix()}stock-restored:${orderId}`;
+const stockBatchKey = (batchId: string): string =>
+  `${stockKeyPrefix()}stock-batch:${batchId.trim()}`;
+
+export const STOCK_BATCH_MARKER_TTL_SECONDS = 60 * 60 * 24;
+const STOCK_BATCH_IN_PROGRESS_TTL_SECONDS = 120;
+
+export type StockBatchPersistedResult = {
+  productIds: string[];
+  stocks: Record<string, number>;
+  failed: { id: string; reason: string }[];
+};
+
+export async function readStockBatchMarker(
+  batchId: string,
+): Promise<StockBatchPersistedResult | "in_progress" | null> {
+  const id = batchId.trim();
+  if (!id) return null;
+  const client = getSharedRedis();
+  if (!client) return null;
+  try {
+    const raw = await client.get(stockBatchKey(id));
+    if (raw === null || raw === undefined) return null;
+    const text = typeof raw === "string" ? raw : String(raw);
+    if (text === "in_progress") return "in_progress";
+    const parsed = JSON.parse(text) as StockBatchPersistedResult;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.productIds)) return null;
+    return parsed;
+  } catch (error) {
+    console.error("[stock] batch marker read", error instanceof Error ? error.name : "erreur");
+    return null;
+  }
+}
+
+/** Réserve un lot (idempotence renvoi beacon / double POST). */
+export async function claimStockBatch(batchId: string): Promise<boolean> {
+  const id = batchId.trim();
+  if (!id) return false;
+  const client = getSharedRedis();
+  if (!client) return false;
+  try {
+    const result = await client.set(stockBatchKey(id), "in_progress", {
+      nx: true,
+      ex: STOCK_BATCH_IN_PROGRESS_TTL_SECONDS,
+    });
+    return result === "OK";
+  } catch (error) {
+    console.error("[stock] batch claim", error instanceof Error ? error.name : "erreur");
+    return false;
+  }
+}
+
+export async function completeStockBatch(
+  batchId: string,
+  result: StockBatchPersistedResult,
+): Promise<void> {
+  const id = batchId.trim();
+  if (!id) return;
+  const client = getSharedRedis();
+  if (!client) return;
+  try {
+    await client.set(stockBatchKey(id), JSON.stringify(result), {
+      ex: STOCK_BATCH_MARKER_TTL_SECONDS,
+    });
+  } catch (error) {
+    console.error("[stock] batch complete", error instanceof Error ? error.name : "erreur");
+  }
+}
 
 /** 2 = déjà appliqué, 1 = appliqué, 0 = rupture, -1 = clé absente ou valeur invalide */
 const APPLY_LUA = `
