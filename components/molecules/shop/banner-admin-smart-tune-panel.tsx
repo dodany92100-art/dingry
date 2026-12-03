@@ -16,6 +16,48 @@ export type BannerAdminTuneModule = {
   ariaLabel: string;
 };
 
+type NumericSliderSaveStatus = "idle" | "saving" | "saved" | "error";
+
+export function adminSmartTuneSaveLabel(
+  dirty: boolean,
+  status: NumericSliderSaveStatus,
+): string {
+  if (status === "saving") return "Enregistrement…";
+  if (!dirty) return "Fermer";
+  if (status === "error") return "Réessayer";
+  return "Enregistrer";
+}
+
+export function buildNumericSliderModules<const K extends string>(
+  keys: readonly K[],
+  options: {
+    labels: Record<K, string>;
+    values: Record<K, number>;
+    min: number;
+    max: number;
+    step?: number;
+    onChange: (key: K, value: number) => void;
+    formatValueLabel: (key: K, value: number, label: string) => string;
+    formatAriaLabel?: (key: K, label: string) => string;
+  },
+): BannerAdminTuneModule[] {
+  return keys.map((key) => {
+    const label = options.labels[key];
+    const value = options.values[key];
+    return {
+      id: key,
+      label,
+      value,
+      min: options.min,
+      max: options.max,
+      step: options.step ?? 1,
+      valueLabel: options.formatValueLabel(key, value, label),
+      ariaLabel: options.formatAriaLabel?.(key, label) ?? label,
+      onChange: (next) => options.onChange(key, next),
+    };
+  });
+}
+
 export type BannerAdminSmartTab = { id: string; label: string };
 
 export function BannerAdminSmartModuleShell({

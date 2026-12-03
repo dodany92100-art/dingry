@@ -22,8 +22,9 @@ import {
   AdminStorefrontCopyTrigger,
 } from "@/components/molecules/shop/admin-storefront-copy-panel";
 import {
+  adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
-  type BannerAdminTuneModule,
+  buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
   clampFooterColumnShift,
@@ -37,6 +38,8 @@ import {
 const DINGRY_INSTAGRAM_URL = "https://www.instagram.com/dingry_officiel/";
 
 const LEGAL_CLOSING_IDS = new Set<LegalDocId>(["cgv", "rgpd", "retours", "livraison", "expedition"]);
+
+const FOOTER_SHIFT_KEYS = Object.keys(DEFAULT_FOOTER_COLUMN_SHIFT) as (keyof FooterColumnShift)[];
 
 const FOOTER_LEGAL_LINKS: { id: LegalDocId; labelKey: "privacy" | "shipping" | "pricing" | "returns" }[] = [
   { id: "rgpd", labelKey: "privacy" },
@@ -221,7 +224,7 @@ export function ShopFooter({
     setShiftStatus("idle");
   }
 
-  const footerShiftModules = useMemo((): BannerAdminTuneModule[] => {
+  const footerShiftModules = useMemo(() => {
     const labels: Record<keyof FooterColumnShift, string> = {
       marque: t("footer.brandColumn"),
       boutique: t("footer.boutiqueColumn"),
@@ -229,17 +232,15 @@ export function ShopFooter({
       logo: "Logo",
       instagram: "Instagram",
     };
-    return (Object.keys(DEFAULT_FOOTER_COLUMN_SHIFT) as (keyof FooterColumnShift)[]).map((key) => ({
-      id: key,
-      label: labels[key],
-      value: columnShift[key],
+    return buildNumericSliderModules(FOOTER_SHIFT_KEYS, {
+      labels,
+      values: columnShift,
       min: FOOTER_COLUMN_SHIFT_MIN,
       max: FOOTER_COLUMN_SHIFT_MAX,
-      step: 1,
-      valueLabel: `${labels[key]} · ${columnShift[key]}px`,
-      ariaLabel: `Décalage horizontal · ${labels[key]}`,
-      onChange: (value: number) => updateColumnShift(key, value),
-    }));
+      onChange: updateColumnShift,
+      formatValueLabel: (_key, value, label) => `${label} · ${value}px`,
+      formatAriaLabel: (_key, label) => `Décalage horizontal · ${label}`,
+    });
   }, [columnShift, t]);
 
   function saveColumnShift() {
@@ -326,15 +327,7 @@ export function ShopFooter({
                 onClose={() => setShiftEditorOpen(false)}
                 saveDisabled={!shiftDirty}
                 saving={shiftStatus === "saving"}
-                saveLabel={
-                  shiftStatus === "saving"
-                    ? "Enregistrement…"
-                    : !shiftDirty
-                      ? "Fermer"
-                      : shiftStatus === "error"
-                        ? "Réessayer"
-                        : "Enregistrer"
-                }
+                saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
               />
             ) : (
               <button
