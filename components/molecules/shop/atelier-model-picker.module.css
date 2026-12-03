@@ -90,6 +90,57 @@
   color: rgb(22 22 22 / 0.48);
 }
 
+.trackRowOuter {
+  display: contents;
+}
+
+.trackRowOuterNav {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.trackRowOuterNav .track {
+  flex: 0 1 auto;
+  min-width: 0;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.rootCompactInline .trackRowOuterNav .track {
+  max-width: calc(3 * 4.25rem + 2 * 0.45rem);
+}
+
+.trackRowOuterNav .track::-webkit-scrollbar {
+  display: none;
+}
+
+.trackNavBtn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  min-width: 1.5rem;
+  padding: 0;
+  color: rgb(191 149 63 / 0.92);
+  opacity: 0.95;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
+}
+
+.trackNavBtn:disabled {
+  cursor: default;
+  opacity: 0.28;
+}
+
+.trackNavBtn:not(:disabled):hover {
+  color: rgb(252 246 186 / 0.98);
+}
+
 .track {
   display: flex;
   gap: 0.65rem;

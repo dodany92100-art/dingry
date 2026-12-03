@@ -30,6 +30,12 @@ import {
   formatPersonalizationSansVille,
   personalizationPreviewLabel,
 } from "@/lib/shop-view";
+import {
+  PDP_COMPOSITION_ACCORDION_FR,
+  PDP_DESCRIPTION_ACCORDION_FR,
+  pdpCompositionText,
+  pdpSecondaryDescription,
+} from "@/lib/storefront/pdp-display";
 import { MODAL_OVERLAY_TRANSITION, MODAL_PANEL_SPRING } from "./motion";
 import modalStyles from "./product-modal.module.css";
 import {
@@ -317,6 +323,8 @@ export function PersonalizeModal({
     Boolean(model) && Boolean(size) && cityChoiceOk && surchargeAccepted && inStock;
   const citySuggestions = atelierConfig.suggestedCities;
   const unitPrice = (saleProduct?.price ?? 0) + PERSONALIZATION_SURCHARGE_EUR;
+  const secondaryDescription = saleProduct ? pdpSecondaryDescription(saleProduct) : null;
+  const compositionText = saleProduct ? pdpCompositionText(saleProduct, products) : null;
   const cityPresentation = model
     ? resolveAtelierCityTextStyle(model, previewCityColor)
     : { className: "dingry-personalize-city", style: {} as CSSProperties };
@@ -347,20 +355,79 @@ export function PersonalizeModal({
   }
 
   const mobileStepTitle = PERSONALIZE_STEPS.find((entry) => entry.id === step)?.title ?? "DINGRY CUSTOM";
-  const addBtnClass = `dingry-pdp-add-btn dingry-gold-foil-bg w-full ${modalStyles.addBtnGold}`;
+  const addBtnClass = `dingry-pdp-add-btn dingry-pdp-add-btn--white w-full ${modalStyles.addBtnPdp}`;
   const addLabel =
     saleProduct && !inStock ? "Épuisé" : canSubmit ? "VALIDER MA CUSTOM" : "VALIDER MA CUSTOM";
+
+  const productInfoAccordions =
+    secondaryDescription || compositionText ? (
+      <div className={modalStyles.descriptionAccordionGroup}>
+        {secondaryDescription ? (
+          <details className={modalStyles.descriptionAccordion}>
+            <summary className={modalStyles.descriptionAccordionSummary}>
+              <span className={modalStyles.descriptionAccordionSummaryLabel}>
+                {PDP_DESCRIPTION_ACCORDION_FR}
+              </span>
+            </summary>
+            <p className={modalStyles.descriptionAccordionBody}>{secondaryDescription}</p>
+          </details>
+        ) : null}
+        {compositionText ? (
+          <details className={modalStyles.descriptionAccordion}>
+            <summary className={modalStyles.descriptionAccordionSummary}>
+              <span className={modalStyles.descriptionAccordionSummaryLabel}>
+                {PDP_COMPOSITION_ACCORDION_FR}
+              </span>
+            </summary>
+            <p className={modalStyles.descriptionAccordionBody}>{compositionText}</p>
+          </details>
+        ) : null}
+      </div>
+    ) : null;
 
   const customBrandHeader = (
     <div className={styles.customBrandHeader}>
       <h2 className={`${modalStyles.title} ${styles.customDisplayTitle}`}>DINGRY CUSTOM</h2>
-      <p className={`${modalStyles.description} ${styles.customBodySans}`} aria-live="polite">
-        Personnalisation atelier — supplément{" "}
-        <span className="dingry-numeric dingry-gold-foil-text font-semibold">
-          +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
-        </span>{" "}
-        par pièce.
-      </p>
+      {mobileStepMount ? (
+        <p className={`${modalStyles.description} ${styles.customBodySans}`} aria-live="polite">
+          Personnalisation :{" "}
+          <span className="dingry-numeric dingry-gold-foil-text font-semibold">
+            +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
+          </span>{" "}
+          / pièce
+        </p>
+      ) : null}
+      {mobileStepMount && productInfoAccordions ? (
+        <div className={`${modalStyles.priceCopyBlock} ${styles.customProductAccordions}`}>
+          {productInfoAccordions}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const priceHeroBlock = (
+    <div className={`${modalStyles.priceBlock} ${styles.desktopOnlyBlock} ${styles.customPriceHero}`}>
+      <div className={modalStyles.qtyLead}>
+        <p className={`${modalStyles.priceValue} gold-text`} aria-live="polite">
+          {saleProduct ? `${unitPrice * qty}€` : "—"}
+        </p>
+        <p className={`${modalStyles.description} ${styles.customBodySans}`}>
+          Personnalisation :{" "}
+          <span className="dingry-numeric dingry-gold-foil-text font-semibold">
+            +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
+          </span>{" "}
+          / pièce
+          {saleProduct ? (
+            <>
+              {" "}
+              · base {saleProduct.price}€
+            </>
+          ) : null}
+        </p>
+        {productInfoAccordions ? (
+          <div className={modalStyles.priceCopyBlock}>{productInfoAccordions}</div>
+        ) : null}
+      </div>
     </div>
   );
 
@@ -378,11 +445,11 @@ export function PersonalizeModal({
         className="mt-1 h-4 w-4 shrink-0 accent-[#bf953f]"
       />
       <span className={`${modalStyles.metaText} ${styles.customBodySans} text-sm leading-snug`}>
-        J&apos;accepte le supplément personnalisation de{" "}
+        Personnalisation :{" "}
         <strong className="dingry-numeric dingry-gold-foil-text">
           +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
         </strong>{" "}
-        par pièce (en plus du prix affiché).
+        / pièce (inclus dans le total affiché).
       </span>
     </label>
   );
@@ -428,7 +495,7 @@ export function PersonalizeModal({
 
   const labelField = (
     <label className={`block ${styles.fieldInputWrap}`}>
-      <span className={modalStyles.sectionLabel}>Ville sur la pièce</span>
+      <span className={modalStyles.sectionLabel}>Inscris ta ville</span>
       <input
         type="text"
         value={label}
@@ -455,7 +522,9 @@ export function PersonalizeModal({
     <div className={`${modalStyles.qtyRow} ${styles.qtyRowSpaced}`}>
       <div className={modalStyles.qtyLead}>
         <span className={modalStyles.qtyLabel}>Quantité</span>
-        <p className={`${modalStyles.qtyPrice} dingry-gold-foil-text`}>{unitPrice * qty}€</p>
+        {mobileStepMount ? (
+          <p className={`${modalStyles.qtyPrice} dingry-gold-foil-text`}>{unitPrice * qty}€</p>
+        ) : null}
       </div>
       <div className={modalStyles.qtyControl}>
         <button
@@ -481,7 +550,7 @@ export function PersonalizeModal({
 
   const modelSection = (
     <div className={`${modalStyles.section} ${styles.sheetStepSection}`}>
-      <p className={`${modalStyles.sectionLabel} ${styles.mobileOnlyBlock}`}>
+      <p className={`${modalStyles.sectionLabel} ${styles.customStepHeading} ${styles.mobileOnlyBlock}`}>
         {personalizeStepHeading("model")}
       </p>
       <div className={styles.mobileOnlyBlock}>{modelPicker}</div>
@@ -490,7 +559,7 @@ export function PersonalizeModal({
 
   const textSection = (
     <div className={`${modalStyles.section} ${styles.sheetStepSection}`}>
-      <p className={`${modalStyles.sectionLabel} ${styles.mobileOnlyBlock}`}>
+      <p className={`${modalStyles.sectionLabel} ${styles.customStepHeading} ${styles.mobileOnlyBlock}`}>
         {personalizeStepHeading("text")}
       </p>
       <div className={styles.textCityBlock}>{cityPicker}</div>
@@ -506,7 +575,7 @@ export function PersonalizeModal({
 
   const validateSection = (
     <div className={`${modalStyles.section} ${styles.sheetStepSection}`}>
-      <p className={`${modalStyles.sectionLabel} ${styles.mobileOnlyBlock}`}>
+      <p className={`${modalStyles.sectionLabel} ${styles.customStepHeading} ${styles.mobileOnlyBlock}`}>
         {personalizeStepHeading("validate")}
       </p>
       <details className={styles.customRecapAccordion}>
@@ -561,43 +630,98 @@ export function PersonalizeModal({
           </dl>
         </div>
       </details>
-      <div ref={validateActionsRef} className={styles.validateActions}>
-        <div className="mt-3">{surchargeField}</div>
-        {!mobileStepMount ? (
-          <button type="button" onClick={handleAdd} disabled={!canSubmit} className={`${addBtnClass} mt-4`}>
-            {addLabel}
-          </button>
+      <div
+        ref={mobileStepMount ? validateActionsRef : undefined}
+        className={styles.validateActions}
+      >
+        {mobileStepMount ? (
+          <>
+            <div className="mt-3">{surchargeField}</div>
+            <button type="button" onClick={handleAdd} disabled={!canSubmit} className={`${addBtnClass} mt-4`}>
+              {addLabel}
+            </button>
+          </>
         ) : null}
       </div>
     </div>
   );
 
+  const sizeGridEl = (
+    <div
+      className={`${modalStyles.sizeGrid} ${modalStyles.sizeGridTight} ${styles.sheetSizeGrid}`}
+      style={sizeGridVars}
+    >
+      {sizeOptions.map((s) => (
+        <button
+          key={s}
+          type="button"
+          aria-pressed={size === s}
+          onClick={() => {
+            setSize(s);
+            advanceToNextStep("size");
+          }}
+          onPointerDown={(event) => {
+            if (event.pointerType === "touch") {
+              setSize(s);
+            }
+          }}
+          className={`${modalStyles.sizeBtn} ${size === s ? modalStyles.sizeOn : ""}`}
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  );
+
+  const qtyControlEl = (
+    <div className={modalStyles.qtyControlColumn}>
+      <span className={modalStyles.qtyLabel}>Quantité</span>
+      <div className={modalStyles.qtyControl}>
+        <button
+          type="button"
+          onClick={() => setQty((q) => Math.max(1, q - 1))}
+          className={modalStyles.qtyBtn}
+          aria-label="Diminuer la quantité"
+        >
+          −
+        </button>
+        <span className={modalStyles.qtyValue}>{qty}</span>
+        <button
+          type="button"
+          onClick={() => setQty((q) => Math.min(99, q + 1))}
+          className={modalStyles.qtyBtn}
+          aria-label="Augmenter la quantité"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+
+  const desktopPurchaseDock = !mobileStepMount ? (
+    <div className={`${modalStyles.purchasePrimary} ${modalStyles.purchaseDock} ${styles.customPurchaseDock}`}>
+      <div ref={validateActionsRef} className={`${modalStyles.ctaStack} ${modalStyles.ctaStackDesktop}`}>
+        {surchargeField}
+        <button type="button" onClick={handleAdd} disabled={!canSubmit} className={addBtnClass}>
+          {addLabel}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
+  const desktopSizeStepContent = (
+    <div className={`${modalStyles.section} ${styles.sheetStepSection}`}>
+      {sizeGridEl}
+      <div className={styles.qtyRowSpaced}>{qtyControlEl}</div>
+    </div>
+  );
+
   const sizeSection = (
     <div className={`${modalStyles.section} ${styles.sheetStepSection}`}>
-      <p className={`${modalStyles.sizeLabel} ${styles.mobileOnlyBlock}`}>
+      <p className={`${modalStyles.sizeLabel} ${styles.customStepHeading} ${styles.mobileOnlyBlock}`}>
         {personalizeStepHeading("size")}
       </p>
-      <div className={`${modalStyles.sizeGrid} ${modalStyles.sizeGridTight} ${styles.sheetSizeGrid}`} style={sizeGridVars}>
-        {sizeOptions.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={size === s}
-            onClick={() => {
-              setSize(s);
-              advanceToNextStep("size");
-            }}
-            onPointerDown={(event) => {
-              if (event.pointerType === "touch") {
-                setSize(s);
-              }
-            }}
-            className={`${modalStyles.sizeBtn} ${size === s ? modalStyles.sizeOn : ""}`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+      {sizeGridEl}
       {qtyRow}
     </div>
   );
@@ -621,13 +745,13 @@ export function PersonalizeModal({
           />
           <motion.div
             className={`${modalStyles.panel} ${modalStyles.dingryPdpDark} ${styles.sheetPanel} dingry-pdp-dark dingry-sale-ui`}
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
             transition={MODAL_PANEL_SPRING}
             role="dialog"
             aria-modal="true"
-            aria-label="Personnalise ta pièce"
+            aria-label="DINGRY CUSTOM"
           >
             <header className={`${styles.sheetHeader} ${styles.mobileOnlyBlock}`}>
               <div className={styles.sheetHeaderCopy}>
@@ -645,57 +769,66 @@ export function PersonalizeModal({
             <div className={styles.sheetChrome}>
               <div ref={sheetScrollRef} className={styles.sheetScroll}>
                 <div className={`${modalStyles.photo} ${styles.sheetPhoto}`}>
-              {model ? (
-                <PersonalizePreviewStage
-                  model={model}
-                  imageUrl={model.previewImageUrl}
-                  previewLabel={previewLabel}
-                  previewCityTop={previewCityTop}
-                  previewCitySize={previewCitySize}
-                  cityClassName={cityPresentation.className}
-                  cityStyle={cityPresentation.style}
-                  rootClassName={styles.sheetPreviewStage}
-                  onOpenZoom={() => setPreviewZoomOpen(true)}
-                  showCityOverlay={!sansVille && Boolean(previewLabel)}
-                />
-              ) : null}
-              {!mobileStepMount ? (
-                <div className={`${styles.desktopOnlyBlock} ${styles.photoModelPicker}`}>
-                  <p className={`${modalStyles.sectionLabel} ${styles.photoModelPickerLabel}`}>
-                    {personalizeStepHeading("model")}
-                  </p>
-                  <AtelierModelPicker
-                    models={models}
-                    activeModelId={modelId}
-                    onSelect={pickModel}
-                    compact
-                    inlineGroups
-                    hideCardLabels
-                    className={styles.photoModelPickerStrip}
-                  />
-                </div>
-              ) : null}
+                  <div className={modalStyles.galleryLayout}>
+                    {model ? (
+                      <PersonalizePreviewStage
+                        model={model}
+                        imageUrl={model.previewImageUrl}
+                        previewLabel={previewLabel}
+                        previewCityTop={previewCityTop}
+                        previewCitySize={previewCitySize}
+                        cityClassName={cityPresentation.className}
+                        cityStyle={cityPresentation.style}
+                        rootClassName={styles.sheetPreviewStage}
+                        onOpenZoom={() => setPreviewZoomOpen(true)}
+                        showCityOverlay={!sansVille && Boolean(previewLabel)}
+                      />
+                    ) : null}
+                    {!mobileStepMount ? (
+                      <div
+                        className={`${styles.desktopOnlyBlock} ${styles.photoModelPicker} ${modalStyles.similarStripGallery}`}
+                      >
+                        <p
+                          className={`${modalStyles.sectionLabel} ${styles.photoModelPickerLabel} ${styles.customStepHeading}`}
+                        >
+                          {personalizeStepHeading("model")}
+                        </p>
+                        <AtelierModelPicker
+                          models={models}
+                          activeModelId={modelId}
+                          onSelect={pickModel}
+                          compact
+                          inlineGroups
+                          hideCardLabels
+                          className={styles.photoModelPickerStrip}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className={`${modalStyles.body} ${styles.sheetBodyMobile}`}>
-                  <div ref={sheetBodyInnerRef} className={styles.sheetBodyInner}>
+                  <div ref={sheetBodyInnerRef} className={`${modalStyles.bodyScroll} ${styles.sheetBodyInner}`}>
                     {!mobileStepMount ? (
-                      <div className={`${styles.desktopOnlyBlock} ${styles.sheetDesktopIntro}`}>
-                        <div className={styles.sheetDesktopIntroHead}>
-                          <button
-                            type="button"
-                            onClick={onClose}
-                            className={`${modalStyles.close} ${styles.sheetDesktopClose}`}
-                            aria-label="Fermer"
-                          >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                              <line x1="18" y1="6" x2="6" y2="18" />
-                              <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                          </button>
+                      <>
+                        <div className={modalStyles.toolbar}>
+                          <div className={modalStyles.toolbarCluster}>
+                            <button
+                              type="button"
+                              onClick={onClose}
+                              className={modalStyles.close}
+                              aria-label="Fermer"
+                            >
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                              </svg>
+                            </button>
+                          </div>
                         </div>
                         {customBrandHeader}
-                      </div>
+                        {priceHeroBlock}
+                      </>
                     ) : null}
 
                     <PersonalizeStepTabs active={step} onChange={setStep} />
@@ -741,7 +874,7 @@ export function PersonalizeModal({
                           {textSection}
                         </PersonalizeStepSection>
                         <PersonalizeStepSection step="size" sectionRef={registerStepSectionRef}>
-                          {sizeSection}
+                          {desktopSizeStepContent}
                         </PersonalizeStepSection>
                         <PersonalizeStepSection step="validate" sectionRef={registerStepSectionRef}>
                           {validateSection}
@@ -749,6 +882,7 @@ export function PersonalizeModal({
                       </>
                     )}
                   </div>
+                  {desktopPurchaseDock}
                 </div>
               </div>
             </div>

@@ -101,7 +101,7 @@ function CookieConsentPanel({
         <div className="min-w-0">
           <p
             id="dingry-cookie-title"
-            className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#FF3D00]"
+            className="text-[10px] font-bold uppercase tracking-[0.28em] text-white"
           >
             Cookies DINGRY
           </p>
@@ -129,7 +129,7 @@ function CookieConsentPanel({
           <button
             type="button"
             onClick={() => onChoose("accepted")}
-            className="h-10 bg-[#FF3D00] px-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-black transition-colors hover:bg-[#e03500]"
+            className="h-10 bg-white px-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-black transition-colors hover:bg-white/88"
           >
             Accepter
           </button>

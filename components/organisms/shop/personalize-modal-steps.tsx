@@ -20,10 +20,15 @@ export const PERSONALIZE_STEPS: readonly {
   title: string;
   heading: string;
 }[] = [
-  { id: "model", label: "Pièce", title: "01 — Choisis ta pièce", heading: "01 — CHOISIS TA PIÈCE" },
-  { id: "text", label: "Texte", title: "02 — Ton texte", heading: "02 — TON TEXTE" },
-  { id: "size", label: "Taille", title: "03 — Ta taille", heading: "03 — TA TAILLE" },
-  { id: "validate", label: "Valider", title: "04 — Valide", heading: "04 — VALIDE TA PERSONNALISATION" },
+  { id: "model", label: "Pièce", title: "1 — Choisis ta pièce", heading: "1 — CHOISIS TA PIÈCE" },
+  { id: "text", label: "Texte", title: "2 — Choisis ton texte", heading: "2 — CHOISIS TON TEXTE" },
+  {
+    id: "size",
+    label: "Taille",
+    title: "3 — Choisis ta taille et ta quantité",
+    heading: "3 — CHOISIS TA TAILLE ET TA QUANTITÉ",
+  },
+  { id: "validate", label: "Valider", title: "4 — Valide ta personnalisation", heading: "4 — VALIDE TA PERSONNALISATION" },
 ];
 
 export function personalizeStepHeading(step: PersonalizeStep): string {
@@ -106,7 +111,10 @@ export function PersonalizeStepSection({ step, children, sectionRef }: Personali
       aria-labelledby={`personalize-step-${step}`}
       data-personalize-step={step}
     >
-      <h3 id={`personalize-step-${step}`} className={modalStyles.sectionLabel}>
+      <h3
+        id={`personalize-step-${step}`}
+        className={`${modalStyles.sectionLabel} ${styles.customStepHeading}`}
+      >
         {personalizeStepHeading(step)}
       </h3>
       {children}
