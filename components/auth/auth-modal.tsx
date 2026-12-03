@@ -256,13 +256,13 @@ export function AuthModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="dingry-auth-title"
-            className="dingry-sale-ui dingry-auth-drawer relative z-10 flex h-full w-full max-w-md shrink-0 flex-col border-l border-[#161616]/10 bg-white text-[#161616] shadow-[-24px_0_80px_rgba(0,0,0,0.14)]"
+            className="dingry-sale-ui dingry-auth-drawer relative z-10 flex h-full w-full max-w-md shrink-0 flex-col overflow-hidden border-l border-[#161616]/10 bg-white text-[#161616] shadow-[-24px_0_80px_rgba(0,0,0,0.14)]"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={DRAWER_PANEL_SPRING}
           >
-            <div className="dingry-gold-rule-bottom flex shrink-0 items-start justify-between gap-4 p-6 md:p-8">
+            <div className="dingry-auth-drawer-surface dingry-gold-rule-bottom flex shrink-0 items-start justify-between gap-4 p-6 md:p-8">
               <div className={isAccountView ? "dingry-auth-account" : undefined}>
                 <p
                   className={
@@ -298,7 +298,7 @@ export function AuthModal({
               </button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 pb-10 pt-7 md:px-8 md:pt-8">
+            <div className="dingry-auth-drawer-surface flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 pb-10 pt-7 md:px-8 md:pt-8">
               {!configured ? (
                 <p className="text-sm leading-relaxed text-white/50">
                   Configurez <span className="text-white/80">NEXT_PUBLIC_SUPABASE_URL</span> et{" "}
@@ -509,7 +509,7 @@ export function AuthModal({
                 </>
               )}
             </div>
-            <div className="dingry-gold-rule-top relative flex shrink-0 justify-center bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
+            <div className="dingry-auth-drawer-surface dingry-gold-rule-top relative flex shrink-0 justify-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
               <DingryLogo animate={false} tone="on-light" className="h-8 w-auto" />
             </div>
           </motion.aside>

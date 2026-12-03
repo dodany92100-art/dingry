@@ -35,6 +35,6 @@ describe("shop-storefront-copy", () => {
     expect(next.heritageDetails.philosophy.title.length).toBeGreaterThan(3);
     expect(next.heritageDetails.founder.imageUrl.length).toBeGreaterThan(1);
     expect(next.footer.manifesto).toContain("ATTITUDE");
-    expect(CATALOG_FILTER_LABEL.all).toBe("Collection");
+    expect(CATALOG_FILTER_LABEL.all).toBe("Collections");
   });
 });

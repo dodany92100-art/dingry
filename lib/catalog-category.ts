@@ -148,7 +148,7 @@ export function catalogMenuTabLabel(tab: string): string {
 
 export const CATALOG_FILTER_LABEL: Record<CatalogFilter, string> = {
   [CATALOG_FILTER_ALL_BRANDS]: "Toutes les marques",
-  all: "Collection",
+  all: "Collections",
   hoodies: "Hoodies",
   "hoodie-zip": "Hoodzip",
   sweats: "Crewnecks",
