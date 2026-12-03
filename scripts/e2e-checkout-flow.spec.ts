@@ -262,7 +262,7 @@ test.describe('Parcours utilisateur boutique', () => {
 
     const personalizeModal = page.locator('[data-dingry-personalize-modal]');
     await expect(personalizeModal).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('dialog', { name: /personnalise ta pièce/i })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /dingry custom/i })).toBeVisible();
 
     const villeInput = personalizeModal.getByLabel(/Inscris ta ville/i);
     await villeInput.fill('PARIS');
