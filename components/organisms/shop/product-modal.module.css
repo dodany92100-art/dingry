@@ -1217,6 +1217,12 @@
   text-align: right;
 }
 
+.dingryPdpDark .customCtaInline .addCustomBtn {
+  width: auto;
+  min-width: 8.75rem;
+  padding-inline: 1.5rem;
+}
+
 /** Reflet or · libellé CUSTOM seulement (pas de règle sur le bouton). */
 .dingryPdpDark .customCtaGoldText {
   filter: drop-shadow(0 1px 8px rgb(0 0 0 / 0.5));
