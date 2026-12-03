@@ -25,9 +25,14 @@ import {
 
 const NAV_SECTION_LINKS = [["catalogue", "nav.collection"]] as const;
 
+const NAV_HERITAGE_LINK = ["heritage", "nav.heritage"] as const;
+
 const NAV_LOOKBOOK_LINK = ["lookbook", "nav.lookbook"] as const;
 
-type ShopNavSectionId = (typeof NAV_SECTION_LINKS)[number][0] | (typeof NAV_LOOKBOOK_LINK)[0];
+type ShopNavSectionId =
+  | (typeof NAV_SECTION_LINKS)[number][0]
+  | (typeof NAV_HERITAGE_LINK)[0]
+  | (typeof NAV_LOOKBOOK_LINK)[0];
 type ShopNavActiveSection = ShopNavSectionId | "custom";
 
 const NAV_MENU_INDICATOR_LAYOUT_ID = "dingry-shop-nav-menu-indicator";
@@ -36,8 +41,9 @@ export type ShopNavMagnet = { section: ShopNavActiveSection; at: number };
 
 const NAV_SCROLL_TARGETS: { section: ShopNavActiveSection; elementId: string }[] = [
   { section: "catalogue", elementId: "catalogue" },
-  { section: "lookbook", elementId: "lookbook" },
   { section: "custom", elementId: "atelier-custom-hero" },
+  { section: "heritage", elementId: "heritage" },
+  { section: "lookbook", elementId: "lookbook" },
 ];
 
 function ShopNavCatalogMenu({
@@ -346,6 +352,15 @@ function ShopNavMobileMenuPanel({
             </button>
           </li>
         ))}
+        <li key={NAV_HERITAGE_LINK[0]}>
+          <button
+            type="button"
+            onClick={() => onGoSection(NAV_HERITAGE_LINK[0])}
+            className="dingry-interactive-luxe w-full py-3 text-left text-xs tracking-[0.25em] text-white/75 uppercase transition-colors hover:text-white"
+          >
+            {t(NAV_HERITAGE_LINK[1])}
+          </button>
+        </li>
         <li key={NAV_LOOKBOOK_LINK[0]}>
           <button
             type="button"
@@ -810,6 +825,7 @@ export function ShopNav({
                 </button>
               ) : null}
               {NAV_SECTION_LINKS.slice(1).map((entry) => renderDesktopNavSection(entry))}
+              {renderDesktopNavSection(NAV_HERITAGE_LINK)}
               {renderDesktopNavSection(NAV_LOOKBOOK_LINK)}
             </LayoutGroup>
           </motion.div>

@@ -388,7 +388,7 @@ export function PersonalizeModal({
 
   const customBrandHeader = (
     <div className={styles.customBrandHeader}>
-      <h2 className={`${modalStyles.title} ${styles.customDisplayTitle}`}>DINGRY CUSTOM</h2>
+      <h2 className={modalStyles.title}>DINGRY CUSTOM</h2>
       {mobileStepMount ? (
         <p className={`${modalStyles.description} ${styles.customBodySans}`} aria-live="polite">
           Personnalisation :{" "}
@@ -775,7 +775,7 @@ export function PersonalizeModal({
             onClick={onClose}
           />
           <motion.div
-            className={`${modalStyles.panel} ${modalStyles.dingryPdpDark} ${styles.sheetPanel} dingry-pdp-dark dingry-sale-ui`}
+            className={`${modalStyles.panel} ${modalStyles.dingryPdpDark} ${styles.sheetPanel} ${styles.customConfiguratorShell} dingry-pdp-dark dingry-sale-ui`}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}

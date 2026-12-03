@@ -24,10 +24,8 @@ export function CatalogFilterBar({ value, onChange, products: _products }: Catal
   const { t, catalogTabLabel } = useTranslation();
   const { catalogTabLabel: resolveCatalogTab } = useShopStorefrontCopy();
   const categoryTabs = CATALOG_BAR_TABS;
-  const categoryValue =
-    value === CATALOG_MENU_TAB_CUSTOM
-      ? CATALOG_FILTER_ALL_BRANDS
-      : value;
+  const categoryValue: CatalogFilter =
+    value === CATALOG_MENU_TAB_CUSTOM || value === CATALOG_FILTER_ALL_BRANDS ? "all" : value;
 
   return (
     <div className="dingry-catalog-bar dingry-catalog-bar--vitrine dingry-catalog-bar--mobile-bleed -mt-px mb-4 w-full border-b border-white/15 bg-black py-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] md:mb-6 md:py-3">

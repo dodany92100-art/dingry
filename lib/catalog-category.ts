@@ -21,9 +21,15 @@ const CATALOG_VITRINE_HIDDEN_SLUGS = new Set<CatalogCategory>([
   CATALOG_JERSEY_SLUG,
 ]);
 
-export const CATALOG_VITRINE_CATEGORY_SLUGS = CATALOG_CATEGORIES.filter(
-  (slug) => !CATALOG_VITRINE_HIDDEN_SLUGS.has(slug),
-) as readonly CatalogCategory[];
+/** Ordre vitrine barre + blocs « Collections » (Hoodies → Accessoires). */
+export const CATALOG_VITRINE_CATEGORY_SLUGS = [
+  "hoodies",
+  "hoodie-zip",
+  "t-shirts",
+  "sweats",
+  "pants",
+  "caps",
+] as const satisfies readonly CatalogCategory[];
 
 export const CATALOG_TEE_FAMILY_SLUGS = [
   "t-shirts",
@@ -127,12 +133,8 @@ export function parseCatalogFilter(value: string | null | undefined): CatalogFil
 
 export const CATALOG_FILTERS: readonly CatalogFilter[] = ["all", ...CATALOG_CATEGORIES];
 
-/** Barre catalogue vitrine : univers multi-marques puis collection / familles (sans crop / jersey séparés). */
-export const CATALOG_BAR_TABS = [
-  CATALOG_FILTER_ALL_BRANDS,
-  "all",
-  ...CATALOG_VITRINE_CATEGORY_SLUGS,
-] as const;
+/** Barre catalogue vitrine : Collections puis familles (sans « Toutes les marques » ni crop / jersey). */
+export const CATALOG_BAR_TABS = ["all", ...CATALOG_VITRINE_CATEGORY_SLUGS] as const;
 
 /** Onglet menu n°10 — ouvre le configurateur (pas un filtre produit). */
 export const CATALOG_MENU_TAB_CUSTOM = "custom" as const;
@@ -150,13 +152,13 @@ export const CATALOG_FILTER_LABEL: Record<CatalogFilter, string> = {
   [CATALOG_FILTER_ALL_BRANDS]: "Toutes les marques",
   all: "Collections",
   hoodies: "Hoodies",
-  "hoodie-zip": "Hoodzip",
+  "hoodie-zip": "Hoodzips",
   sweats: "Crewnecks",
   "t-shirts": "T-shirts",
   jersey: "Jerseys",
   pants: "Pants",
   "crop-top": "Crop tops",
-  caps: "Caps",
+  caps: "Accessoires",
 };
 
 /** Filtre vitrine : T-shirts inclut tees, crop tops et jerseys (donnée CRM inchangée). */

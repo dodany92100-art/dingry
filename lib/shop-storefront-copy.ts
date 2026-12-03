@@ -1,4 +1,11 @@
 import { CATALOG_FILTER_LABEL, type CatalogCategory, type CatalogFilter } from "@/lib/catalog-category";
+import type { EditorialBannerId } from "@/lib/editorial-sections";
+import {
+  DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS,
+  EDITORIAL_BANNER_IDS,
+  type ShopStorefrontEditorialBannerFields,
+  type ShopStorefrontEditorialBannersCopy,
+} from "@/lib/editorial-banner-storefront-defaults";
 import {
   DINGRY_HERITAGE_FOUNDER_SRC,
   DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC,
@@ -26,6 +33,12 @@ export const STOREFRONT_COPY_LIMITS = {
   heritageDetailTitle: 96,
   heritageDetailBody: 900,
   heritageDetailImageUrl: 2048,
+  editorialTitle: 160,
+  editorialLead: 96,
+  editorialKicker: 64,
+  editorialBody: 1200,
+  editorialHook: 120,
+  editorialSignOff: 64,
 } as const;
 
 export type ShopStorefrontCatalogCopy = Partial<Record<CatalogFilter, string>>;
@@ -60,6 +73,7 @@ export type ShopStorefrontCopyConfig = {
   heritagePreview: ShopStorefrontHeritagePreviewCopy;
   /** Cartes repliables (philosophie + fondateur) après « Découvrir son histoire ». */
   heritageDetails: ShopStorefrontHeritageDetailsCopy;
+  editorialBanners: ShopStorefrontEditorialBannersCopy;
   footer: ShopStorefrontFooterCopy;
 };
 
@@ -93,8 +107,15 @@ export const DEFAULT_SHOP_STOREFRONT_COPY: ShopStorefrontCopyConfig = {
   catalog: {},
   heritagePreview: DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW,
   heritageDetails: DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS,
+  editorialBanners: {
+    dingry: { ...DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS.dingry },
+    rockTheStreet: { ...DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS.rockTheStreet },
+    fyma: { ...DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS.fyma },
+  },
   footer: DEFAULT_SHOP_STOREFRONT_FOOTER,
 };
+
+export type { ShopStorefrontEditorialBannerFields, ShopStorefrontEditorialBannersCopy };
 
 function clampText(value: unknown, max: number, fallback: string): string {
   if (typeof value !== "string") return fallback;
@@ -160,6 +181,38 @@ function normalizeHeritageDetails(input: unknown): ShopStorefrontHeritageDetails
   };
 }
 
+function normalizeEditorialBannerBlock(
+  raw: unknown,
+  defaults: ShopStorefrontEditorialBannerFields,
+): ShopStorefrontEditorialBannerFields {
+  const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    title: clampMultilineBody(record.title, STOREFRONT_COPY_LIMITS.editorialTitle, defaults.title),
+    lead: clampText(record.lead, STOREFRONT_COPY_LIMITS.editorialLead, defaults.lead),
+    kickerRight: clampText(record.kickerRight, STOREFRONT_COPY_LIMITS.editorialKicker, defaults.kickerRight),
+    bodyRight: clampMultilineBody(record.bodyRight, STOREFRONT_COPY_LIMITS.editorialBody, defaults.bodyRight),
+    hookLeft: clampText(record.hookLeft, STOREFRONT_COPY_LIMITS.editorialHook, defaults.hookLeft),
+    bodySignOff: clampText(record.bodySignOff, STOREFRONT_COPY_LIMITS.editorialSignOff, defaults.bodySignOff),
+  };
+}
+
+function normalizeEditorialBanners(input: unknown): ShopStorefrontEditorialBannersCopy {
+  const record = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const out = {} as ShopStorefrontEditorialBannersCopy;
+  for (const id of EDITORIAL_BANNER_IDS) {
+    const defaults = DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS[id];
+    out[id] = normalizeEditorialBannerBlock(record[id], defaults);
+  }
+  return out;
+}
+
+export function editorialBannerCopyFor(
+  config: ShopStorefrontCopyConfig,
+  bannerId: EditorialBannerId,
+): ShopStorefrontEditorialBannerFields {
+  return config.editorialBanners[bannerId];
+}
+
 function normalizeCatalogCopy(input: unknown): ShopStorefrontCatalogCopy {
   if (!input || typeof input !== "object") return {};
   const record = input as Record<string, unknown>;
@@ -180,6 +233,11 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
       catalog: {},
       heritagePreview: { ...base.heritagePreview },
       heritageDetails: { ...base.heritageDetails, philosophy: { ...base.heritageDetails.philosophy }, founder: { ...base.heritageDetails.founder } },
+      editorialBanners: {
+        dingry: { ...base.editorialBanners.dingry },
+        rockTheStreet: { ...base.editorialBanners.rockTheStreet },
+        fyma: { ...base.editorialBanners.fyma },
+      },
       footer: { ...base.footer },
     };
   }
@@ -208,6 +266,7 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
       ),
     },
     heritageDetails: normalizeHeritageDetails(record.heritageDetails),
+    editorialBanners: normalizeEditorialBanners(record.editorialBanners),
     footer: {
       manifesto: clampText(
         footerRecord.manifesto,
@@ -255,6 +314,22 @@ export function mergeShopStorefrontCopyPatch(
     record.heritageDetails && typeof record.heritageDetails === "object"
       ? (record.heritageDetails as Record<string, unknown>)
       : null;
+  const editorialPatch =
+    record.editorialBanners && typeof record.editorialBanners === "object"
+      ? (record.editorialBanners as Record<string, unknown>)
+      : null;
+  const nextEditorialBanners = { ...current.editorialBanners };
+  if (editorialPatch) {
+    for (const id of EDITORIAL_BANNER_IDS) {
+      const blockPatch = editorialPatch[id];
+      if (blockPatch && typeof blockPatch === "object") {
+        nextEditorialBanners[id] = {
+          ...current.editorialBanners[id],
+          ...(blockPatch as Partial<ShopStorefrontEditorialBannerFields>),
+        };
+      }
+    }
+  }
 
   return normalizeShopStorefrontCopy({
     catalog: nextCatalog,
@@ -279,7 +354,8 @@ export function mergeShopStorefrontCopyPatch(
               : {}),
           },
         }
-      : current.heritageDetails,
+        : current.heritageDetails,
+    editorialBanners: editorialPatch ? nextEditorialBanners : current.editorialBanners,
     footer: {
       ...current.footer,
       ...(record.footer && typeof record.footer === "object" ? record.footer : {}),

@@ -43,8 +43,19 @@ describe("catalog pants", () => {
     expect(jersey).toBeUndefined();
     expect(pants?.products).toHaveLength(0);
     expect(tees?.products).toHaveLength(0);
-    expect(CATALOG_BAR_TABS.includes("crop-top")).toBe(false);
-    expect(CATALOG_BAR_TABS.includes("jersey")).toBe(false);
+    const barTabs = CATALOG_BAR_TABS as readonly string[];
+    expect(barTabs.includes("crop-top")).toBe(false);
+    expect(barTabs.includes("jersey")).toBe(false);
+    expect(barTabs.includes("all-brands")).toBe(false);
+    expect([...CATALOG_BAR_TABS]).toEqual([
+      "all",
+      "hoodies",
+      "hoodie-zip",
+      "t-shirts",
+      "sweats",
+      "pants",
+      "caps",
+    ]);
   });
 
   it("filtre T-shirts : tees + crop tops + jerseys sans onglets séparés", () => {

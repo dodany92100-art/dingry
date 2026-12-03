@@ -1839,9 +1839,40 @@ body {
   cursor: default;
 }
 
+/** Voile hero atelier — fond mat (évite reflet chrome / haut trop lumineux). */
+.dingry-atelier-hero__scrim {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.45) 46%,
+    rgb(0 0 0 / 0.5) 100%
+  );
+}
+
+/** Photo plein écran — atténue reflets studio sur le textile. */
+.dingry-atelier-hero__backdrop :is(img, video) {
+  filter: brightness(0.94) contrast(0.97) saturate(0.98);
+}
+
 /** Bandeau éditorial sous le hero atelier — même lecture que titres catalogue (CAPS…). */
 .dingry-atelier-editorial {
   background-color: #000;
+}
+
+/** Surtitre or · échelle Anton, un cran sous le H3 street. */
+.dingry-atelier-editorial .dingry-section-eyebrow.dingry-atelier-editorial__eyebrow {
+  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-size: clamp(1.25rem, 2.65vw, 1.75rem);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  padding-bottom: 0.15rem;
+}
+
+.dingry-atelier-editorial #atelier-custom-headline {
+  line-height: 1.02;
+  padding-top: 0.1rem;
 }
 
 .dingry-atelier-editorial__copy {
@@ -1851,6 +1882,8 @@ body {
 .dingry-atelier-editorial__body {
   max-width: none;
   text-wrap: nowrap;
+  font-weight: 400;
+  font-synthesis: none;
 }
 
 @media (max-width: 767px) {
@@ -1862,6 +1895,8 @@ body {
 
 .dingry-atelier-editorial__tagline {
   color: rgb(255 255 255 / 0.95);
+  font-weight: 400;
+  font-synthesis: none;
 }
 /** CTA hero · au-dessus du titre or, colonne gauche. */
 .dingry-atelier-hero__cta-dock {
