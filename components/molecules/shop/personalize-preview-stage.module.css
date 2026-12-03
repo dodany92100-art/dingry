@@ -6,10 +6,15 @@
   aspect-ratio: 3 / 4;
 }
 
+/* Ratio par défaut avant chargement ; remplacé par le ratio natif du fichier (inline). */
 .stageFlatTee {
-  aspect-ratio: 638 / 1024;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   background: #12100e;
+}
+
+.stage[data-intrinsic-ratio="true"] {
+  height: auto;
 }
 
 .stageZoomable {
