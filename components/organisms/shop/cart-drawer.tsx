@@ -180,15 +180,18 @@ export function CartDrawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby={DINGRY_CART_DRAWER_TITLE_ID}
-            className="dingry-sale-ui dingry-cart-drawer-panel relative z-10 flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border-l border-white/[0.06] bg-[#0a0a0a] shadow-[-24px_0_80px_rgba(0,0,0,0.45)] will-change-transform"
+            className="dingry-sale-ui dingry-cart-drawer-panel relative z-10 flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border-l border-[#161616]/10 bg-white text-[#161616] shadow-[-24px_0_80px_rgba(0,0,0,0.14)] will-change-transform"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={DRAWER_PANEL_SPRING}
           >
-            <div className="dingry-gold-rule-bottom relative flex items-center justify-between p-8">
+            <div className="dingry-cart-drawer-surface dingry-cart-drawer-header dingry-gold-rule-bottom relative flex shrink-0 items-center justify-between p-8">
               <div>
-                <h2 id={DINGRY_CART_DRAWER_TITLE_ID} className="text-sm font-bold tracking-[0.3em] uppercase">
+                <h2
+                  id={DINGRY_CART_DRAWER_TITLE_ID}
+                  className="text-sm font-bold tracking-[0.3em] text-[#161616] uppercase"
+                >
                   {confirmation ? t("cart.drawer.confirmedTitle") : t("cart.drawer.title")}
                 </h2>
                 {count > 0 && !confirmation ? (
@@ -206,7 +209,7 @@ export function CartDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label={t("cart.drawer.closeAria")}
-                className="w-10 h-10 flex items-center justify-center text-white/40 hover:text-white transition-colors"
+                className="flex h-10 w-10 items-center justify-center text-[#161616]/40 transition-colors hover:text-[#161616]"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -216,7 +219,7 @@ export function CartDrawer({
             </div>
 
             {items.length === 0 ? (
-              <div className="flex-1 flex items-center justify-center px-8 overflow-y-auto">
+              <div className="dingry-cart-drawer-surface dingry-cart-drawer-main flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-8">
                 {confirmation ? (
                   <div data-cart-confirm className="w-full border border-white/[0.08] bg-[#080808] p-6">
                     <p className="text-[10px] tracking-[0.35em] text-white/45 uppercase">{t("cart.drawer.orderValidated")}</p>
@@ -263,7 +266,7 @@ export function CartDrawer({
                 )}
               </div>
             ) : (
-              <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 sm:px-6">
+              <div className="dingry-cart-drawer-surface dingry-cart-drawer-main flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 sm:px-6">
                 {items.map((item, idx) => {
                   const lineKey = cartLineKey(item);
                   const sizeOptions = modalSizesFor(item.product);
@@ -360,12 +363,12 @@ export function CartDrawer({
                   </div>
                   );
                 })}
-                <CartReassurance tone="dark" className="mt-2 border-white/10" />
+                <CartReassurance tone="light" className="mt-2 border-[#161616]/10" />
               </div>
             )}
 
             {items.length > 0 && (
-              <div className="dingry-gold-rule-top relative z-10 shrink-0 bg-[#0a0a0a] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(0,0,0,0.55)]">
+              <div className="dingry-cart-drawer-surface dingry-gold-rule-top relative z-10 shrink-0 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.08)]">
                 <div className="mb-4 flex items-end justify-between gap-4">
                   <p className="text-[10px] tracking-[0.22em] text-white/35 uppercase">{t("cart.drawer.recap")}</p>
                   <p
@@ -410,7 +413,7 @@ export function CartDrawer({
                 </button>
               </div>
             )}
-            <div className="dingry-gold-rule-top relative z-20 flex shrink-0 justify-center bg-[#0a0a0a] px-6 py-4">
+            <div className="dingry-cart-drawer-surface dingry-cart-drawer-footer dingry-gold-rule-top relative z-20 flex shrink-0 justify-center px-6 py-4">
               <DingryLogo animate={false} tone="on-light" className="!h-9 !max-h-9 w-auto md:!h-9" />
             </div>
           </motion.div>

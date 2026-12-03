@@ -141,21 +141,26 @@ export function WishlistDrawer({
               aria-hidden
             />
             <motion.aside
-              className="dingry-sale-ui relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-white/[0.08] bg-[#0a0a0a] shadow-[-24px_0_80px_rgba(0,0,0,0.5)] md:max-w-md"
+              className="dingry-sale-ui dingry-wishlist-drawer-panel relative z-10 flex h-full min-h-0 w-full max-w-xl flex-col overflow-hidden border-l border-[#161616]/10 bg-white text-[#161616] shadow-[-24px_0_80px_rgba(0,0,0,0.14)] md:max-w-md"
+              role="dialog"
+              aria-modal="true"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={DRAWER_PANEL_SPRING}
               aria-labelledby="dingry-wishlist-title"
             >
-              <div className="dingry-gold-rule-bottom flex items-start justify-between gap-4 p-6 md:p-8">
+              <div className="dingry-wishlist-drawer-surface dingry-wishlist-drawer-header dingry-gold-rule-bottom relative flex shrink-0 items-start justify-between gap-4 p-6 md:p-8">
                 <div>
-                  <p className="text-[10px] tracking-[0.28em] text-white/40 uppercase">{t("wishlist.title")}</p>
-                  <h2 id="dingry-wishlist-title" className="mt-2 text-sm font-bold tracking-[0.22em] uppercase">
+                  <p className="text-[10px] tracking-[0.28em] text-[#161616]/45 uppercase">{t("wishlist.title")}</p>
+                  <h2
+                    id="dingry-wishlist-title"
+                    className="mt-2 text-sm font-bold tracking-[0.22em] text-[#161616] uppercase"
+                  >
                     {t("wishlist.myFavorites")}
                   </h2>
                   {items.length > 0 ? (
-                    <p className="mt-1 text-xs text-white/45">
+                    <p className="mt-1 text-xs text-[#161616]/55">
                       {t(items.length > 1 ? "wishlist.itemsCountOther" : "wishlist.itemsCountOne", {
                         count: items.length,
                       })}
@@ -167,7 +172,7 @@ export function WishlistDrawer({
                     <button
                       type="button"
                       onClick={() => void shareSelection()}
-                      className="flex h-10 items-center gap-2 px-2 text-[10px] tracking-[0.16em] text-white/45 uppercase transition-colors hover:text-white"
+                      className="flex h-10 items-center gap-2 px-2 text-[10px] tracking-[0.16em] text-[#161616]/55 uppercase transition-colors hover:text-[#161616]"
                       aria-label={t("wishlist.shareAria")}
                     >
                       <Share2 size={16} strokeWidth={1.5} aria-hidden />
@@ -178,7 +183,7 @@ export function WishlistDrawer({
                     type="button"
                     onClick={onClose}
                     aria-label={t("wishlist.closeAria")}
-                    className="flex h-10 w-10 items-center justify-center text-white/40 transition-colors hover:text-white"
+                    className="flex h-10 w-10 items-center justify-center text-[#161616]/40 transition-colors hover:text-[#161616]"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <line x1="18" y1="6" x2="6" y2="18" />
@@ -189,9 +194,9 @@ export function WishlistDrawer({
               </div>
 
               {items.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-                  <p className="text-sm tracking-[0.12em] text-white/35 uppercase">{t("wishlist.empty")}</p>
-                  <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/50">{t("wishlist.emptyHint2")}</p>
+                <div className="dingry-wishlist-drawer-surface dingry-wishlist-drawer-main flex min-h-0 flex-1 flex-col items-center justify-center px-8 text-center">
+                  <p className="text-sm tracking-[0.12em] text-[#161616]/45 uppercase">{t("wishlist.empty")}</p>
+                  <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#161616]/60">{t("wishlist.emptyHint2")}</p>
                   <button
                     type="button"
                     onClick={onDiscoverCollection}
@@ -201,7 +206,7 @@ export function WishlistDrawer({
                   </button>
                 </div>
               ) : (
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
+                <div className="dingry-wishlist-drawer-surface dingry-wishlist-drawer-main min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
                   <div className={CATALOG_PRODUCT_GRID_CLASS}>
                     {items.map((product) => {
                       const rectoId = catalogRectoId(product.id);
@@ -223,7 +228,7 @@ export function WishlistDrawer({
               )}
 
               {items.length > 0 ? (
-                <div className="dingry-gold-rule-top shrink-0 space-y-3 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                <div className="dingry-wishlist-drawer-surface dingry-wishlist-drawer-actions dingry-gold-rule-top relative shrink-0 space-y-3 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   <button
                     type="button"
                     onClick={() => void shareSelection()}
@@ -244,7 +249,7 @@ export function WishlistDrawer({
                   </button>
                 </div>
               ) : null}
-              <div className="dingry-gold-rule-top relative z-20 flex shrink-0 justify-center bg-[#0a0a0a] px-6 py-4">
+              <div className="dingry-wishlist-drawer-surface dingry-wishlist-drawer-footer dingry-gold-rule-top relative z-20 flex shrink-0 justify-center px-6 py-4">
                 <DingryLogo animate={false} tone="on-light" className="!h-9 !max-h-9 w-auto md:!h-9" />
               </div>
             </motion.aside>

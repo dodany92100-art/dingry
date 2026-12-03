@@ -3641,6 +3641,38 @@ body {
   font-size: clamp(1.15rem, 2.8vw, 1.35rem);
 }
 
+/** Tiroir panier — cartouches lignes sur fond clair. */
+.dingry-cart-drawer-panel [data-cart-line] {
+  border-color: rgb(22 22 22 / 0.12) !important;
+  background-color: #f4f4f2 !important;
+}
+
+.dingry-cart-drawer-panel [data-cart-confirm] {
+  border-color: rgb(22 22 22 / 0.12) !important;
+  background-color: #f4f4f2 !important;
+}
+
+.dingry-cart-drawer-panel .dingry-product-price--on-dark {
+  color: #161616;
+}
+
+/** Tiroir favoris — fiches produit sur fond clair. */
+.dingry-wishlist-drawer-panel .dingry-product-ref {
+  color: rgb(22 22 22 / 0.94);
+}
+
+.dingry-wishlist-drawer-panel .dingry-product-ref--variant {
+  color: rgb(22 22 22 / 0.72);
+}
+
+.dingry-wishlist-drawer-panel .dingry-product-card__footer {
+  border-top-color: rgb(22 22 22 / 0.12);
+}
+
+.dingry-wishlist-drawer-panel #dingry-wishlist-title {
+  color: #161616;
+}
+
 .dingry-sale-ui.dingry-cart-drawer-panel [data-cart-line],
 .dingry-sale-ui.dingry-cart-drawer-panel [data-cart-confirm],
 .dingry-sale-ui.dingry-cart-drawer-panel button,
@@ -3735,84 +3767,106 @@ body {
   color: #6b7280;
 }
 
-/** Tiroir auth — panneau blanc (indépendant du thème boutique). */
-.dingry-auth-drawer {
+/** Tiroirs clairs — auth + panier (indépendants du thème boutique sombre). */
+.dingry-auth-drawer,
+.dingry-cart-drawer-panel,
+.dingry-wishlist-drawer-panel {
   color-scheme: light;
+  isolation: isolate;
   background-color: #fff !important;
   color: #161616;
   border-left-color: rgb(22 22 22 / 0.1) !important;
 }
 
-.dingry-auth-drawer .text-white\/35 {
+.dingry-auth-drawer-surface,
+.dingry-cart-drawer-surface,
+.dingry-wishlist-drawer-surface {
+  background-color: #fff !important;
+  color: #161616;
+}
+
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/20 {
+  color: rgb(22 22 22 / 0.28) !important;
+}
+
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/35 {
   color: rgb(22 22 22 / 0.42) !important;
 }
 
-.dingry-auth-drawer .text-white\/40 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/40 {
   color: rgb(22 22 22 / 0.48) !important;
 }
 
-.dingry-auth-drawer .text-white\/45 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/45 {
   color: rgb(22 22 22 / 0.52) !important;
 }
 
-.dingry-auth-drawer .text-white\/50 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/50 {
   color: rgb(22 22 22 / 0.58) !important;
 }
 
-.dingry-auth-drawer .text-white\/70 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/55 {
+  color: rgb(22 22 22 / 0.62) !important;
+}
+
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/70 {
   color: rgb(22 22 22 / 0.72) !important;
 }
 
-.dingry-auth-drawer .text-white\/80 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/75 {
+  color: rgb(22 22 22 / 0.78) !important;
+}
+
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white\/80 {
   color: rgb(22 22 22 / 0.82) !important;
 }
 
-.dingry-auth-drawer .text-white {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .text-white {
   color: #161616 !important;
 }
 
-.dingry-auth-drawer button.bg-\[\#161616\],
-.dingry-auth-drawer button.bg-\[\#161616\] .text-white {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) button.bg-\[\#161616\],
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) button.bg-\[\#161616\] .text-white {
   color: #fff !important;
 }
 
-.dingry-auth-drawer .hover\:text-white:hover {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .hover\:text-white:hover {
   color: #161616 !important;
 }
 
-.dingry-auth-drawer .border-white\/10 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .border-white\/10 {
   border-color: rgb(22 22 22 / 0.1) !important;
 }
 
-.dingry-auth-drawer .border-white\/15 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .border-white\/15 {
   border-color: rgb(22 22 22 / 0.14) !important;
 }
 
-.dingry-auth-drawer .border-white\/20 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .border-white\/20 {
   border-color: rgb(22 22 22 / 0.18) !important;
 }
 
-.dingry-auth-drawer .border-white\/25 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .border-white\/25 {
   border-color: rgb(22 22 22 / 0.22) !important;
 }
 
-.dingry-auth-drawer .bg-white\/\[0\.04\] {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .bg-white\/\[0\.04\] {
   background-color: rgb(22 22 22 / 0.04) !important;
 }
 
-.dingry-auth-drawer .hover\:bg-white\/\[0\.06\]:hover {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .hover\:bg-white\/\[0\.06\]:hover {
   background-color: rgb(22 22 22 / 0.06) !important;
 }
 
-.dingry-auth-drawer .hover\:bg-white\/15:hover {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .hover\:bg-white\/15:hover {
   background-color: rgb(22 22 22 / 0.08) !important;
 }
 
-.dingry-auth-drawer .bg-white\/10 {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .bg-white\/10 {
   background-color: rgb(22 22 22 / 0.1) !important;
 }
 
-.dingry-auth-drawer .accent-white {
+:is(.dingry-auth-drawer, .dingry-cart-drawer-panel, .dingry-wishlist-drawer-panel) .accent-white {
   accent-color: #161616;
 }
 
