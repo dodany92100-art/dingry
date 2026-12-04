@@ -511,7 +511,7 @@
   justify-content: flex-start;
   gap: clamp(0.45rem, 0.95vw, 0.7rem);
   padding-inline: clamp(0.15rem, 1.2vw, 0.65rem);
-  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step) / 100);
+  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step));
 }
 
 .triptychCopy .triptychBody {
@@ -524,7 +524,7 @@
   width: min(10.5rem, 46vw);
   height: auto;
   flex-shrink: 0;
-  margin: calc(var(--e-rts-symbol-y, 0) * var(--rts-shift-step) / 100) 0 0.1rem;
+  margin: calc(var(--e-rts-symbol-y, 0) * var(--rts-shift-step)) 0 0.1rem;
 }
 
 .previewTitle,
@@ -537,7 +537,7 @@
 
 .triptychTitle {
   flex-shrink: 0;
-  margin: calc(clamp(0.35rem, 0.9vw, 0.65rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step) / 100) 0 0;
+  margin: calc(clamp(0.35rem, 0.9vw, 0.65rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step)) 0 0;
   max-width: min(100%, 20.5rem);
   font-size: clamp(1.15rem, 2vw, 1.75rem);
   font-style: normal;
@@ -633,7 +633,7 @@
 .triptychCtaRow {
   flex-shrink: 0;
   margin-top: auto;
-  padding-top: calc(clamp(0.15rem, 0.35vw, 0.25rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step) / 100);
+  padding-top: calc(clamp(0.15rem, 0.35vw, 0.25rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step));
 }
 
 @media (max-width: 767px) {
@@ -654,9 +654,9 @@
 
   .triptychCenter {
     grid-area: center;
-    container-type: normal;
-    --rts-shift-step: 0.55dvh;
-    min-height: min-content;
+    container-type: size;
+    --rts-shift-step: 1cqh;
+    min-height: 13.5rem;
     overflow: visible;
     justify-content: flex-start;
     padding-top: 0.75rem;
@@ -710,7 +710,7 @@
   }
 
   .triptychTitle {
-    margin-top: calc(clamp(0.45rem, 1vw, 0.75rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step) / 100);
+    margin-top: calc(clamp(0.45rem, 1vw, 0.75rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step));
   }
 
   .triptychBody {

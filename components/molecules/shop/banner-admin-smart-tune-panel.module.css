@@ -51,6 +51,35 @@
   color: rgb(245 220 150 / 0.98);
 }
 
+.scopeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.scopeBtn {
+  border: 1px solid rgb(201 162 39 / 0.38);
+  background: rgb(8 8 8 / 0.92);
+  padding: 0.4rem 0.55rem;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.scopeBtnActive {
+  border-color: rgb(201 162 39 / 0.92);
+  background: rgb(201 162 39 / 0.18);
+  color: rgb(245 220 150 / 0.98);
+}
+
+.scopeBody {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.15rem 0.1rem 0.35rem;
+}
+
 .moduleRow {
   display: flex;
   flex-wrap: wrap;
@@ -82,4 +111,26 @@
   outline: 1px solid rgb(201 162 39 / 0.85);
   outline-offset: 5px;
   border-radius: 2px;
+}
+
+:global(.dingry-admin-tune-host--rts-shift-pick) .pickable {
+  position: relative;
+  z-index: 50;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+:global(.dingry-admin-tune-host--rts-shift-pick) .pick {
+  cursor: ns-resize;
+  box-shadow: 0 0 0 1px rgb(201 162 39 / 0.35);
+}
+
+:global(.dingry-admin-tune-host--rts-shift-pick) .pick:active {
+  cursor: grabbing;
+}
+
+:global(.dingry-admin-tune-host--head-tune-pick) .pickable {
+  position: relative;
+  z-index: 50;
+  cursor: pointer;
 }
