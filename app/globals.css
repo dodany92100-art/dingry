@@ -4357,6 +4357,28 @@ body {
   z-index: 55;
 }
 
+.dingry-admin-tune-host--rts-shift-pick .dingry-footer-shift-range {
+  cursor: grab;
+}
+
+.dingry-admin-tune-host--rts-shift-pick [data-admin-rts-shift-pick="true"] {
+  position: relative;
+  z-index: 48;
+}
+
+.dingry-admin-tune-host--frame-pick [class*="mediaDragTarget"],
+.dingry-admin-tune-host--frame-pick [class*="fymaStageDrag"],
+.dingry-admin-tune-host--frame-pick [class*="triptychDragTarget"] {
+  cursor: grab;
+  z-index: 50;
+}
+
+.dingry-admin-tune-host--frame-pick [class*="mediaDragTarget"]:active,
+.dingry-admin-tune-host--frame-pick [class*="fymaStageDrag"]:active,
+.dingry-admin-tune-host--frame-pick [class*="triptychDragTarget"]:active {
+  cursor: grabbing;
+}
+
 .dingry-admin-tune-panel-bridge {
   position: absolute;
   inset-inline: clamp(0.5rem, 3vw, 1rem);

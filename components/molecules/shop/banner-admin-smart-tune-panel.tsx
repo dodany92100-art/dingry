@@ -124,8 +124,17 @@ export function BannerAdminTunePanelBridge({
   );
 }
 
-export function adminTuneHostClass(bridgeOpen: boolean, className?: string) {
-  return cn("dingry-admin-tune-host", bridgeOpen && "dingry-admin-tune-host--bridge-open", className);
+export function adminTuneHostClass(
+  bridgeOpen: boolean,
+  className?: string,
+  modifierClass?: string,
+) {
+  return cn(
+    "dingry-admin-tune-host",
+    bridgeOpen && "dingry-admin-tune-host--bridge-open",
+    modifierClass,
+    className,
+  );
 }
 
 export function adminPickSurfaceClass(
@@ -159,6 +168,12 @@ type BannerAdminSmartTunePanelProps = {
     BannerAdminTuneModule,
     "value" | "min" | "max" | "step" | "valueLabel" | "ariaLabel" | "onChange"
   >;
+  /** Onglets de mode (ex. mise en page / cadrage / triptych). */
+  scopeTabs?: BannerAdminSmartTab[];
+  scopeId?: string;
+  onScopeSelect?: (id: string) => void;
+  /** Contenu sous les onglets de mode (ex. éditeur de textes). */
+  scopeBody?: ReactNode;
 };
 
 export function BannerAdminSmartTunePanel({
@@ -176,9 +191,14 @@ export function BannerAdminSmartTunePanel({
   resetLabel,
   closeWithoutSaveLabel,
   secondarySlider,
+  scopeTabs,
+  scopeId,
+  onScopeSelect,
+  scopeBody,
 }: BannerAdminSmartTunePanelProps) {
   const active = modules.find((module) => module.id === activeId) ?? modules[0];
-  if (!active) return null;
+  const showModuleSliders = Boolean(active) && !scopeBody;
+  if (!active && !scopeBody) return null;
 
   const primaryLabel =
     saveLabel ??
@@ -193,6 +213,24 @@ export function BannerAdminSmartTunePanel({
         {hint}
         <span className="normal-case tracking-normal text-white/55"> · glisser ici</span>
       </p>
+      {scopeTabs && scopeTabs.length > 0 && onScopeSelect ? (
+        <div className={styles.scopeRow} role="tablist" aria-label="Mode de réglage">
+          {scopeTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={scopeId === tab.id}
+              className={cn(styles.scopeBtn, scopeId === tab.id && styles.scopeBtnActive)}
+              onClick={() => onScopeSelect(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {scopeBody ? <div className={styles.scopeBody}>{scopeBody}</div> : null}
+      {showModuleSliders ? (
       <div className={styles.moduleRow} role="tablist">
         {modules.map((module) => (
           <button
@@ -207,6 +245,8 @@ export function BannerAdminSmartTunePanel({
           </button>
         ))}
       </div>
+      ) : null}
+      {showModuleSliders && active ? (
       <label className={styles.label}>
         <span>{active.valueLabel}</span>
         <input
@@ -221,7 +261,8 @@ export function BannerAdminSmartTunePanel({
           onInput={(event) => active.onChange(Number(event.currentTarget.value))}
         />
       </label>
-      {secondarySlider ? (
+      ) : null}
+      {showModuleSliders && secondarySlider ? (
         <label className={styles.label}>
           <span>{secondarySlider.valueLabel}</span>
           <input
