@@ -774,11 +774,8 @@ function HeritageBannerCard({
                 src={src}
                 alt=""
                 aria-hidden
-                className={cn(
-                  styles.fymaStageMediaImg,
-                  framingActive ? styles.fymaStageMediaImgFraming : undefined,
-                )}
-                style={framingActive ? { objectPosition } : undefined}
+                className={cn(styles.fymaStageMediaImg, styles.fymaStageMediaImgFraming)}
+                style={{ objectPosition }}
                 loading="lazy"
                 decoding="async"
                 onError={onImgError}
