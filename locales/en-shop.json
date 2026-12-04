@@ -103,7 +103,7 @@
   },
   "atelier": {
     "sectionEyebrow": "Custom atelier",
-    "sectionTitle": "Every city its own DINGRY",
+    "sectionTitle": "Every city\nits own DINGRY",
     "sectionLead": "Personalize your piece with your city name",
     "sectionHeadline": "YOUR STYLE. YOUR CITY. YOUR SIGNATURE.",
     "sectionBody": "Make your piece one of a kind. Pick your tee or hoodie and personalize it with your city name.",
@@ -146,7 +146,7 @@
     "backToShop": "Back to the shop"
   },
   "collection": {
-    "eyebrow": "Collection",
+    "eyebrow": "Collections",
     "adminCategoryHint": "Link each",
     "adminCategoryHintEnd": "listing to the right category.",
     "emptyCategory": "No items live yet · check category",
@@ -167,6 +167,8 @@
     "adminFrameAria": "Frame the {{brand}} visual",
     "adminDragHint": "Framing mode: click and drag anywhere on the card to move the visual",
     "discoverCta": "DISCOVER THE COLLECTION",
+    "readMore": "Read more",
+    "readLess": "Show less",
     "dingry": {
       "sectionEyebrow": "DINGRY",
       "title": "LUXURY IS IN THE ATTITUDE",

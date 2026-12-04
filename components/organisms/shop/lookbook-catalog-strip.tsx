@@ -121,6 +121,7 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
   const [heroMuted, setHeroMuted] = useState(true);
   const [lightboxSlide, setLightboxSlide] = useState<LookbookSlide | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const matrixOuterRef = useRef<HTMLDivElement>(null);
 
   const productById = useMemo(() => {
     const map = new Map<number, ShopProduct>();
@@ -172,6 +173,68 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
     }
   }, [heroMuted]);
 
+  /** Défilement horizontal auto (mobile scroll) · pause au survol / toucher. */
+  useEffect(() => {
+    if (loadState !== "ready") return;
+    const outer = matrixOuterRef.current;
+    if (!outer) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    let rafId = 0;
+    let direction = 1;
+    let hoverPaused = false;
+    let inView = false;
+    let userPausedUntil = 0;
+
+    const tick = () => {
+      if (mobileQuery.matches && inView && Date.now() > userPausedUntil && !hoverPaused) {
+        const maxScroll = outer.scrollWidth - outer.clientWidth;
+        if (maxScroll > 8) {
+          outer.scrollLeft += direction * 0.5;
+          if (outer.scrollLeft >= maxScroll - 1) direction = -1;
+          else if (outer.scrollLeft <= 1) direction = 1;
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const pauseForUser = () => {
+      userPausedUntil = Date.now() + 4500;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.18 },
+    );
+    observer.observe(outer);
+
+    const onPointerEnter = () => {
+      hoverPaused = true;
+    };
+    const onPointerLeave = () => {
+      hoverPaused = false;
+    };
+
+    outer.addEventListener("pointerdown", pauseForUser, { passive: true });
+    outer.addEventListener("wheel", pauseForUser, { passive: true });
+    outer.addEventListener("pointerenter", onPointerEnter);
+    outer.addEventListener("pointerleave", onPointerLeave);
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      outer.removeEventListener("pointerdown", pauseForUser);
+      outer.removeEventListener("wheel", pauseForUser);
+      outer.removeEventListener("pointerenter", onPointerEnter);
+      outer.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [loadState, slides.length]);
+
   if (loadState === "ready" && slides.length === 0) return null;
   if (loadState === "error") return null;
 
@@ -186,7 +249,8 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
     >
       <div className={styles.shell}>
         <header className={styles.header}>
-          <div className={styles.headerLogoCenter}>
+          <div className={styles.headerBrandCol}>
+            <p className="dingry-section-eyebrow m-0">{t("lookbookTeaser.eyebrow")}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
             <img
               src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
@@ -194,10 +258,10 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
               className={styles.brandMarkLogo}
               decoding="async"
             />
-          </div>
-          <div className={styles.headerTitles}>
-            <p className="dingry-section-eyebrow m-0">{t("lookbookTeaser.eyebrow")}</p>
-            <h2 className={styles.titleHeading}>{t("lookbookTeaser.subtitle")}</h2>
+            <h2 className={styles.titleHeading}>
+              <span className={styles.titleHeadingLead}>{t("lookbookTeaser.titleLine1")}</span>
+              <span className={styles.titleHeadingAccent}>{t("lookbookTeaser.titleLine2")}</span>
+            </h2>
           </div>
         </header>
 
@@ -220,7 +284,13 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
       ) : null}
 
       {loadState === "ready" && (phoneSlide || collageSlides.length > 0) ? (
-        <div className={styles.matrixOuter} data-mobile-matrix="true" data-lookbook-canvas="true">
+        <div
+          ref={matrixOuterRef}
+          className={styles.matrixOuter}
+          data-mobile-matrix="true"
+          data-lookbook-canvas="true"
+          data-lookbook-auto="true"
+        >
           <div
             className={styles.stage}
             data-lookbook-matrix="true"

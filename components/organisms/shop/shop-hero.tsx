@@ -2,17 +2,34 @@
 
 import Image from "next/image";
 import { Pencil } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
 import {
   clampShopHeroFocalAxis,
   clampShopHeroScale,
-  resolveShopHeroFraming,
+  resolveShopHeroFramingForViewport,
+  shopHeroFocalFromPointerPosition,
   shopHeroFramingStyle,
+  shopHeroSymbolFramingStyle,
+  snapShopHeroFramingAxis,
+  snapShopHeroFramingScale,
+  SHOP_HERO_FRAMING_CENTER,
+  SHOP_HERO_FRAMING_SNAP_TOLERANCE,
   SHOP_HERO_FOCAL_AXIS_MAX,
   SHOP_HERO_FOCAL_AXIS_MIN,
+  SHOP_HERO_FOCAL_AXIS_STEP,
+  SHOP_HERO_SCALE_SLIDER_STEP,
   type ShopHeroFramingMap,
-  type ShopHeroSlideFraming,
+  type ShopHeroFramingViewport,
 } from "@/lib/shop-hero-framing";
+import { cn } from "@/lib/utils";
 import { resolveShopHeroSlideImageUrl, type ShopHeroMediaMap } from "@/lib/shop-hero-media";
 import type { Brand } from "@/lib/admin/types";
 import { shopHeroSlideIndexForBrand } from "@/lib/shop-hero-brand";
@@ -22,9 +39,26 @@ import {
   type ShopHeroSlide,
 } from "@/lib/shop-hero-slides";
 import { useTranslation } from "@/hooks/use-translation";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import { useAdminPanelDrag } from "@/hooks/use-admin-panel-drag";
 import styles from "./shop-hero.module.css";
 
 const AUTO_ADVANCE_MS = 7000;
+const HERO_COMPACT_MEDIA = "(max-width: 767px)";
+
+function subscribeHeroCompactViewport(onStoreChange: () => void) {
+  const mq = window.matchMedia(HERO_COMPACT_MEDIA);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+function getHeroCompactViewport() {
+  return window.matchMedia(HERO_COMPACT_MEDIA).matches;
+}
+
+function useHeroCompactViewport() {
+  return useSyncExternalStore(subscribeHeroCompactViewport, getHeroCompactViewport, () => true);
+}
 
 type ShopHeroProps = {
   onDiscoverCollection?: () => void;
@@ -46,11 +80,13 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
   const [autoPlay, setAutoPlay] = useState(true);
   const [framingMap, setFramingMap] = useState<ShopHeroFramingMap>(DEFAULT_SHOP_HERO_FRAMING_DEFAULTS);
   const [framingEditorOpen, setFramingEditorOpen] = useState(false);
-  const [draftFraming, setDraftFraming] = useState<ShopHeroSlideFraming | null>(null);
+  const [draftFraming, setDraftFraming] = useState<ShopHeroFramingViewport | null>(null);
+  const heroCompact = useHeroCompactViewport();
   const [framingDirty, setFramingDirty] = useState(false);
   const [framingStatus, setFramingStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const dragRef = useRef(false);
   const heroRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const activeSlide = heroSlides[activeIndex];
 
@@ -100,14 +136,20 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
     setActiveIndex(nextIndex);
   }, [brandFocus, slideCount]);
 
+  const resolveSlideFraming = useCallback(
+    (slide: ShopHeroSlide) =>
+      resolveShopHeroFramingForViewport(slide.id, slide.defaultFraming, framingMap, heroCompact),
+    [framingMap, heroCompact],
+  );
+
   const effectiveFraming = useCallback(
-    (slide: ShopHeroSlide): ShopHeroSlideFraming => {
-      if (framingEditorOpen && slide.id === activeSlide?.id && draftFraming) {
-        return draftFraming;
+    (slide: ShopHeroSlide): ShopHeroFramingViewport => {
+      if (framingEditorOpen && slide.id === activeSlide?.id) {
+        return draftFraming ?? resolveSlideFraming(slide);
       }
-      return resolveShopHeroFraming(slide.id, slide.defaultFraming, framingMap);
+      return resolveSlideFraming(slide);
     },
-    [activeSlide?.id, draftFraming, framingEditorOpen, framingMap],
+    [activeSlide?.id, draftFraming, framingEditorOpen, resolveSlideFraming],
   );
 
   const activeResolvedFraming = useMemo(
@@ -115,28 +157,52 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
     [activeSlide, effectiveFraming],
   );
 
+  const { panelStyle: heroFramingPanelStyle, pointerProps: heroFramingDragHandleProps } =
+    useAdminPanelDrag(
+      `hero-framing-${activeSlide?.id ?? "slide"}-${heroCompact ? "mobile" : "desktop"}`,
+    );
+
   function openFramingEditor() {
     if (!activeSlide) return;
-    setDraftFraming(effectiveFraming(activeSlide));
+    setDraftFraming(resolveSlideFraming(activeSlide));
     setFramingEditorOpen(true);
     setFramingDirty(false);
     setFramingStatus("idle");
     setAutoPlay(false);
   }
 
-  function setFramingFromPointer(event: PointerEvent<HTMLButtonElement>) {
-    if (!framingEditorOpen || !activeResolvedFraming) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    setDraftFraming({
-      focalX: clampShopHeroFocalAxis(x),
-      focalY: clampShopHeroFocalAxis(y),
-      scale: draftFraming?.scale ?? activeResolvedFraming.scale,
-    });
-    setFramingDirty(true);
-    setFramingStatus("idle");
-  }
+  const patchDraftFraming = useCallback(
+    (patch: Partial<ShopHeroFramingViewport>) => {
+      setDraftFraming((prev) => {
+        const base =
+          prev ??
+          (activeSlide ? resolveSlideFraming(activeSlide) : { focalX: 50, focalY: 40, scale: 1 });
+        const next: ShopHeroFramingViewport = {
+          focalX: patch.focalX !== undefined ? snapShopHeroFramingAxis(patch.focalX) : base.focalX,
+          focalY: patch.focalY !== undefined ? snapShopHeroFramingAxis(patch.focalY) : base.focalY,
+          scale: patch.scale !== undefined ? snapShopHeroFramingScale(patch.scale) : base.scale,
+        };
+        return next;
+      });
+      setFramingDirty(true);
+      setFramingStatus("idle");
+    },
+    [activeSlide, resolveSlideFraming],
+  );
+
+  const setFramingFromPointer = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (!framingEditorOpen) return;
+      const rect = stageRef.current?.getBoundingClientRect();
+      if (!rect?.width || !rect.height) return;
+      const pointer = shopHeroFocalFromPointerPosition(event.clientX, event.clientY, rect);
+      patchDraftFraming({
+        focalX: snapShopHeroFramingAxis(pointer.focalX),
+        focalY: snapShopHeroFramingAxis(pointer.focalY),
+      });
+    },
+    [framingEditorOpen, patchDraftFraming],
+  );
 
   function saveFraming() {
     if (!adminAdjust || !activeSlide || !draftFraming || framingStatus === "saving") return;
@@ -144,7 +210,11 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
     void fetch("/api/admin/shop/hero-framing", {
       method: "PATCH",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slideId: activeSlide.id, framing: draftFraming }),
+      body: JSON.stringify({
+        slideId: activeSlide.id,
+        framing: draftFraming,
+        viewport: heroCompact ? "mobile" : "desktop",
+      }),
     })
       .then((response) => {
         if (!response.ok) {
@@ -175,16 +245,12 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
       if (!draftFraming) return;
       event.preventDefault();
       const delta = event.deltaY > 0 ? -0.04 : 0.04;
-      setDraftFraming((prev) => {
-        const base = prev ?? activeResolvedFraming ?? { focalX: 50, focalY: 40, scale: 1 };
-        return { ...base, scale: clampShopHeroScale(base.scale + delta) };
-      });
-      setFramingDirty(true);
-      setFramingStatus("idle");
+      const base = draftFraming ?? activeResolvedFraming ?? { focalX: 50, focalY: 40, scale: 1 };
+      patchDraftFraming({ scale: snapShopHeroFramingScale(base.scale + delta) });
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
-  }, [activeResolvedFraming, adminAdjust, draftFraming, framingEditorOpen]);
+  }, [activeResolvedFraming, adminAdjust, draftFraming, framingEditorOpen, patchDraftFraming]);
 
   const goTo = useCallback(
     (index: number) => {
@@ -241,7 +307,49 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           </linearGradient>
         </defs>
       </svg>
-      <div className={styles.stage} aria-live="polite">
+      <div
+        ref={stageRef}
+        className={cn(
+          styles.stage,
+          adminAdjust && framingEditorOpen ? styles.framingStageDrag : undefined,
+        )}
+        aria-live="polite"
+        onPointerDown={
+          adminAdjust && framingEditorOpen
+            ? (event) => {
+                if (event.button !== 0) return;
+                dragRef.current = true;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                setFramingFromPointer(event);
+              }
+            : undefined
+        }
+        onPointerMove={
+          adminAdjust && framingEditorOpen
+            ? (event) => {
+                if (!dragRef.current) return;
+                setFramingFromPointer(event);
+              }
+            : undefined
+        }
+        onPointerUp={
+          adminAdjust && framingEditorOpen
+            ? (event) => {
+                dragRef.current = false;
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                }
+              }
+            : undefined
+        }
+        onPointerCancel={
+          adminAdjust && framingEditorOpen
+            ? () => {
+                dragRef.current = false;
+              }
+            : undefined
+        }
+      >
         {heroSlides.map((slide, index) => {
           const isActive = index === activeIndex;
           const nextIndex = slideCount > 0 ? (activeIndex + 1) % slideCount : 0;
@@ -258,15 +366,20 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
             >
               {!shouldMountMedia ? null : isSymbolHeroSlide ? (
                 <div className={styles.brandBandStage}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slide.src}
-                    alt={slide.alt}
-                    decoding={index === 0 ? "sync" : "async"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    draggable={false}
-                    className={styles.rtsLogo}
-                  />
+                  <div
+                    className={styles.symbolFramingWrap}
+                    style={shopHeroSymbolFramingStyle(framing)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slide.src}
+                      alt={slide.alt}
+                      decoding={index === 0 ? "sync" : "async"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      draggable={false}
+                      className={styles.rtsLogo}
+                    />
+                  </div>
                 </div>
               ) : (
                 <>
@@ -292,17 +405,33 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                     fill
                     sizes="100vw"
                     decoding={index === 0 ? "sync" : "async"}
-                    className={`${ambientSrc ? styles.foregroundMedia : ""} ${slide.imageClassName}`}
+                    className={`${styles.heroSlideMedia} ${ambientSrc ? styles.foregroundMedia : ""} ${slide.imageClassName}`}
                     style={imageStyle}
                   />
                 </>
               )}
-              {adminAdjust && framingEditorOpen && isActive && !isSymbolHeroSlide ? (
-                <span
-                  className="pointer-events-none absolute z-[2] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF3D00] shadow-[0_0_0_1px_rgb(0_0_0/0.55)]"
-                  style={{ left: `${framing.focalX}%`, top: `${framing.focalY}%` }}
-                  aria-hidden
-                />
+              {adminAdjust && framingEditorOpen && isActive ? (
+                <>
+                  <AdminTuneAlignmentGuides
+                    className="dingry-hero-framing-guides"
+                    snapThreshold={SHOP_HERO_FRAMING_SNAP_TOLERANCE}
+                    horizontal={{
+                      value: framing.focalX,
+                      snapTo: SHOP_HERO_FRAMING_CENTER,
+                      label: "↔ · 50 %",
+                    }}
+                    vertical={{
+                      value: framing.focalY,
+                      snapTo: SHOP_HERO_FRAMING_CENTER,
+                      label: "↕ · 50 %",
+                    }}
+                  />
+                  <span
+                    className="pointer-events-none absolute z-[14] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF3D00] shadow-[0_0_0_1px_rgb(0_0_0/0.55)]"
+                    style={{ left: `${framing.focalX}%`, top: `${framing.focalY}%` }}
+                    aria-hidden
+                  />
+                </>
               ) : null}
             </div>
           );
@@ -311,30 +440,20 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
 
       {adminAdjust && framingEditorOpen ? (
         <>
-          <button
-            type="button"
-            className="absolute inset-0 z-[25] cursor-crosshair touch-none"
-            aria-label="Cadrer le hero — clic ou glisser, molette pour zoom"
-            onPointerDown={(event) => {
-              dragRef.current = true;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              setFramingFromPointer(event);
-            }}
-            onPointerMove={(event) => {
-              if (!dragRef.current) return;
-              setFramingFromPointer(event);
-            }}
-            onPointerUp={(event) => {
-              dragRef.current = false;
-              event.currentTarget.releasePointerCapture(event.pointerId);
-            }}
-            onPointerCancel={() => {
-              dragRef.current = false;
-            }}
-          />
-          <div className="pointer-events-auto absolute inset-x-3 top-14 z-[30] max-w-md space-y-3 rounded-lg border border-[#c9a227]/40 bg-black/88 p-4 sm:inset-x-6 sm:top-16">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#c9a227]">
-              Cadrage · {activeSlide?.alt ?? "slide"} · clic / glisser · molette = zoom
+          <div
+            className="dingry-admin-draggable-panel pointer-events-auto absolute inset-x-3 top-14 z-[30] max-w-md touch-manipulation space-y-3 rounded-lg border border-[#c9a227]/40 bg-black/88 p-4 sm:inset-x-6 sm:top-16"
+            style={heroFramingPanelStyle}
+            onPointerDown={(event) => event.stopPropagation()}
+          >
+            <p
+              className="dingry-admin-draggable-panel__handle m-0 text-[10px] uppercase tracking-[0.16em] text-[#c9a227]"
+              {...heroFramingDragHandleProps}
+            >
+              <span className="dingry-admin-draggable-panel__grip mr-1.5" aria-hidden>
+                ⠿
+              </span>
+              Cadrage {heroCompact ? "mobile" : "desktop"} · {activeSlide?.alt ?? "slide"} · glisser
+              ici · repères or · aimant 50 %
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
@@ -345,17 +464,14 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                   type="range"
                   min={SHOP_HERO_FOCAL_AXIS_MIN}
                   max={SHOP_HERO_FOCAL_AXIS_MAX}
+                  step={SHOP_HERO_FOCAL_AXIS_STEP}
                   value={draftFraming?.focalX ?? activeResolvedFraming?.focalX ?? 50}
-                  onChange={(event) => {
-                    const focalX = clampShopHeroFocalAxis(Number(event.target.value));
-                    setDraftFraming((prev) => ({
-                      focalX,
-                      focalY: prev?.focalY ?? activeResolvedFraming?.focalY ?? 40,
-                      scale: prev?.scale ?? activeResolvedFraming?.scale ?? 1,
-                    }));
-                    setFramingDirty(true);
+                  onInput={(event) => {
+                    patchDraftFraming({
+                      focalX: snapShopHeroFramingAxis(Number(event.currentTarget.value)),
+                    });
                   }}
-                  className="w-full accent-[#c9a227]"
+                  className="dingry-footer-shift-range w-full"
                 />
               </label>
               <label className="block">
@@ -366,17 +482,14 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                   type="range"
                   min={SHOP_HERO_FOCAL_AXIS_MIN}
                   max={SHOP_HERO_FOCAL_AXIS_MAX}
+                  step={SHOP_HERO_FOCAL_AXIS_STEP}
                   value={draftFraming?.focalY ?? activeResolvedFraming?.focalY ?? 40}
-                  onChange={(event) => {
-                    const focalY = clampShopHeroFocalAxis(Number(event.target.value));
-                    setDraftFraming((prev) => ({
-                      focalX: prev?.focalX ?? activeResolvedFraming?.focalX ?? 50,
-                      focalY,
-                      scale: prev?.scale ?? activeResolvedFraming?.scale ?? 1,
-                    }));
-                    setFramingDirty(true);
+                  onInput={(event) => {
+                    patchDraftFraming({
+                      focalY: snapShopHeroFramingAxis(Number(event.currentTarget.value)),
+                    });
                   }}
-                  className="w-full accent-[#c9a227]"
+                  className="dingry-footer-shift-range w-full"
                 />
               </label>
             </div>
@@ -388,17 +501,14 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                 type="range"
                 min={100}
                 max={225}
-                value={Math.round((draftFraming?.scale ?? 1) * 100)}
-                onChange={(event) => {
-                  const scale = clampShopHeroScale(Number(event.target.value) / 100);
-                  setDraftFraming((prev) => ({
-                    focalX: prev?.focalX ?? activeResolvedFraming?.focalX ?? 50,
-                    focalY: prev?.focalY ?? activeResolvedFraming?.focalY ?? 40,
-                    scale,
-                  }));
-                  setFramingDirty(true);
+                step={SHOP_HERO_SCALE_SLIDER_STEP}
+                value={Math.round((draftFraming?.scale ?? activeResolvedFraming?.scale ?? 1) * 100)}
+                onInput={(event) => {
+                  patchDraftFraming({
+                    scale: snapShopHeroFramingScale(Number(event.currentTarget.value) / 100),
+                  });
                 }}
-                className="w-full accent-[#c9a227]"
+                className="dingry-footer-shift-range w-full"
               />
             </label>
             <div className="flex flex-wrap gap-2">
@@ -493,9 +603,9 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           <button
             type="button"
             onClick={onDiscoverCollection}
-            className="dingry-gold-pill-btn dingry-nav-custom-tab dingry-interactive-luxe pointer-events-auto rounded-full px-6 py-3 text-[10px] font-semibold tracking-[0.28em] uppercase"
+            className="dingry-gold-pill-btn dingry-nav-custom-tab dingry-interactive-luxe pointer-events-auto max-w-[min(92vw,22rem)] rounded-full px-4 py-3 text-[9px] font-semibold tracking-[0.2em] uppercase sm:max-w-none sm:px-6 sm:text-[10px] sm:tracking-[0.28em]"
           >
-            <span className="gold-text">{t("cart.drawer.discoverCollection")}</span>
+            <span className="gold-text line-clamp-1">{t("cart.drawer.discoverCollection")}</span>
           </button>
         </div>
       ) : null}

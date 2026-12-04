@@ -19,6 +19,7 @@ import {
   BannerAdminSmartModuleShell,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import tuneStyles from "@/components/molecules/shop/banner-admin-smart-tune-panel.module.css";
+import { useAdminPanelDrag } from "@/hooks/use-admin-panel-drag";
 
 const VITRINE_HERITAGE_FIELD_CLASS =
   "w-full border border-white/15 bg-black/50 px-3 py-2 text-sm text-white";
@@ -168,6 +169,13 @@ function AdminStorefrontCopyPanel({
     );
   }
 
+  const copyDragKey =
+    mode === "editorial" && editorialBannerId
+      ? `storefront-copy-editorial-${editorialBannerId}`
+      : `storefront-copy-${mode}`;
+  const { panelStyle: copyPanelStyle, pointerProps: copyDragHandleProps } =
+    useAdminPanelDrag(copyDragKey);
+
   async function publish() {
     setStatus("idle");
     const patch: Partial<ShopStorefrontCopyConfig> =
@@ -198,12 +206,19 @@ function AdminStorefrontCopyPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="storefront-copy-title"
-        className="dingry-sale-ui max-h-[min(88vh,640px)] w-full max-w-lg overflow-y-auto rounded-lg border border-[#c9a227]/35 bg-[#0a0a0a] p-4 shadow-2xl sm:p-5"
+        className="dingry-sale-ui dingry-admin-draggable-panel max-h-[min(88vh,640px)] w-full max-w-lg overflow-y-auto rounded-lg border border-[#c9a227]/35 bg-[#0a0a0a] p-4 shadow-2xl sm:p-5"
+        style={copyPanelStyle}
         onClick={(event: MouseEvent<HTMLDivElement>) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
+          <div
+            className="dingry-admin-draggable-panel__handle min-w-0 flex-1"
+            {...copyDragHandleProps}
+          >
             <p id="storefront-copy-title" className="text-[10px] uppercase tracking-[0.2em] text-[#c9a227]">
+              <span className="dingry-admin-draggable-panel__grip mr-1.5" aria-hidden>
+                ⠿
+              </span>
               {mode === "editorial" && editorialBannerId
                 ? editorialModeTitle(editorialBannerId)
                 : MODE_TITLES[mode as Exclude<PanelMode, "editorial">]}
@@ -211,13 +226,14 @@ function AdminStorefrontCopyPanel({
             <p className="mt-1 text-[10px] leading-relaxed text-white/45">
               {mode === "heritage"
                 ? "Plafonds souples — la colonne Origines s’adapte en hauteur."
-                : "Limites de caractères pour garder la mise en page."}
+                : "Glisser l’en-tête pour déplacer · limites de caractères."}
             </p>
           </div>
           <button
             type="button"
+            data-admin-no-drag
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center text-white/50 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center text-white/50 hover:text-white"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" aria-hidden />
@@ -455,11 +471,12 @@ function AdminStorefrontCopyPanel({
 
 function StorefrontCopyDialog({
   className = "",
+  style,
   children,
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
   return (
-    <div className={className} {...rest}>
+    <div className={className} style={style} {...rest}>
       {children}
     </div>
   );

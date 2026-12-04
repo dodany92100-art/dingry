@@ -18,6 +18,11 @@ describe("footer column shift", () => {
       legal: 8,
       logo: 0,
       instagram: 0,
+      marqueY: 0,
+      boutiqueY: 0,
+      legalY: 0,
+      logoY: 0,
+      instagramY: 0,
     });
   });
 });

@@ -7,6 +7,7 @@ import {
   normalizeFymaMediaScalePercent,
 } from "@/lib/editorial-fyma-media-scale";
 import { useShopScalarValue } from "@/hooks/use-shop-scalar-value";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
 const SHOP_PATH = "/api/shop/editorial-fyma-media-scale";
 const ADMIN_PATH = "/api/admin/shop/editorial-fyma-media-scale";
@@ -27,7 +28,7 @@ export function useEditorialFymaMediaScale(adminAdjust: boolean) {
 
   const updateFymaMediaScale = useCallback(
     (next: number) => {
-      update(clampFymaMediaScalePercent(next));
+      update(clampFymaMediaScalePercent(snapAdminTuneAxis(next, 100, 8)));
     },
     [update],
   );

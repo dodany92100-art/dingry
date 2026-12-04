@@ -1826,11 +1826,18 @@ body {
   }
 }
 
+/** Curseurs admin atelier : 1 unité stockée = 1px translate (voir atelier-hero-harbor-shift). */
+.dingry-atelier-hero {
+  --atelier-harbor-shift-scale: 1;
+}
+
 .dingry-atelier-hero .dingry-section-eyebrow.dingry-atelier-hero__eyebrow {
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  line-height: 1.1;
+  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-size: clamp(1.25rem, 2.65vw, 1.75rem);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
 }
 
 .dingry-atelier-hero__copy-static,
@@ -1898,6 +1905,97 @@ body {
   font-weight: 400;
   font-synthesis: none;
 }
+
+@media (max-width: 767px) {
+  /* Ratio photo + marge min pour logo CUSTOM / badge (sans bandes noires excessives). */
+  .dingry-atelier-hero .dingry-atelier-hero__stage {
+    box-sizing: border-box;
+    min-height: max(14.75rem, 56vw) !important;
+    width: 100%;
+    aspect-ratio: 1024 / 508;
+    overflow: hidden;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .dingry-atelier-hero .dingry-atelier-hero__stage--admin {
+    overflow: visible;
+    padding-bottom: 2.75rem;
+  }
+
+  .dingry-atelier-hero__tune-trigger {
+    right: 0.65rem;
+    bottom: 0.55rem;
+  }
+
+  .dingry-atelier-hero__backdrop :is(img, video) {
+    object-fit: contain !important;
+    object-position: center center;
+  }
+
+  .dingry-atelier-hero__scrim {
+    background: linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.42) 0%,
+      rgb(0 0 0 / 0.28) 42%,
+      rgb(0 0 0 / 0.38) 100%
+    );
+  }
+
+  .dingry-atelier-hero__copy-static {
+    top: 1.15rem;
+    gap: 0.35rem;
+    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.65rem, env(safe-area-inset-right, 0px));
+  }
+
+  .dingry-atelier-hero__copy-static .dingry-atelier-hero__eyebrow {
+    font-size: clamp(0.95rem, 4.2vw, 1.15rem);
+    letter-spacing: 0.16em;
+    line-height: 1.15;
+  }
+
+  .dingry-atelier-hero__copy-static p {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    max-width: 16rem;
+  }
+
+  .dingry-atelier-hero__cta-dock.dingry-atelier-hero__cta-dock--harbor {
+    position: absolute;
+    margin: 0;
+    top: auto;
+    left: clamp(0.65rem, 4.5vw, 1.1rem);
+    bottom: clamp(3.75rem, 22%, 4.75rem);
+    min-width: 10.5rem;
+    min-height: 2.85rem;
+    padding: 0.65rem 1.65rem;
+    font-size: 0.82rem;
+    translate: calc(var(--atelier-hero-cta-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
+      calc(var(--atelier-hero-cta-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px);
+    transform-origin: left bottom;
+    scale: calc(var(--atelier-hero-cta-scale, 100) / 100);
+  }
+
+  .dingry-atelier-hero__logo-block .dingry-atelier-hero__mark-wrap--harbor {
+    position: absolute;
+    margin: 0;
+    z-index: 1;
+    left: clamp(0.65rem, 4.5vw, 1.1rem);
+    bottom: clamp(0.35rem, 5%, 0.9rem);
+    translate: calc(var(--atelier-hero-logo-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
+      calc(var(--atelier-hero-logo-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px);
+    transform-origin: left bottom;
+    scale: calc(var(--atelier-hero-logo-scale, 100) / 100);
+    cursor: default;
+  }
+
+  .dingry-atelier-hero__mark-wrap--harbor .dingry-atelier-hero__mark {
+    width: min(56vw, 12rem);
+    max-height: min(22vw, 7rem);
+  }
+}
+
 /** CTA hero · au-dessus du titre or, colonne gauche. */
 .dingry-atelier-hero__cta-dock {
   position: relative;
@@ -1923,16 +2021,19 @@ body {
   }
 }
 
-/** CTA flottant · calé sur le port / manche gauche (hero Marseille) — ne pas regrouper avec le logo. */
-.dingry-atelier-hero__cta-dock.dingry-atelier-hero__cta-dock--harbor {
-  position: absolute;
-  margin: 0;
-  left: clamp(0.75rem, 7vw, 6.5rem);
-  bottom: clamp(12.5rem, 53vh, 20rem);
-  translate: var(--atelier-hero-cta-x, 0px) var(--atelier-hero-cta-y, 0px);
-}
-
+/** CTA flottant · calé sur le port / manche gauche (hero Marseille) — tablette + desktop. */
 @media (min-width: 768px) {
+  .dingry-atelier-hero__cta-dock.dingry-atelier-hero__cta-dock--harbor {
+    position: absolute;
+    margin: 0;
+    left: clamp(0.75rem, 7vw, 6.5rem);
+    bottom: clamp(12.5rem, 53vh, 20rem);
+    translate: calc(var(--atelier-hero-cta-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
+      calc(var(--atelier-hero-cta-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px);
+    transform-origin: left bottom;
+    scale: calc(var(--atelier-hero-cta-scale, 100) / 100);
+  }
+
   .dingry-atelier-hero__cta-dock--harbor {
     left: clamp(1.5rem, 18vw, 14rem);
     bottom: clamp(14rem, 58vh, 22rem);
@@ -1947,20 +2048,18 @@ body {
 }
 
 /** Bloc logo seul · centré sous le CTA CUSTOM (même axe que --harbor). */
-.dingry-atelier-hero__logo-block .dingry-atelier-hero__mark-wrap--harbor {
-  position: absolute;
-  left: calc(clamp(0.75rem, 7vw, 6.5rem) + 2.75rem);
-  bottom: clamp(1.5rem, 8vh, 4rem);
-  margin: 0;
-  z-index: 1;
-  translate: var(--atelier-hero-logo-x, 0px) var(--atelier-hero-logo-y, 0px);
-  cursor: default;
-}
-
 @media (min-width: 768px) {
   .dingry-atelier-hero__logo-block .dingry-atelier-hero__mark-wrap--harbor {
+    position: absolute;
     left: calc(clamp(1.5rem, 18vw, 14rem) + 2.75rem);
     bottom: clamp(1.75rem, 9vh, 4.5rem);
+    margin: 0;
+    z-index: 1;
+    translate: calc(var(--atelier-hero-logo-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
+      calc(var(--atelier-hero-logo-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px);
+    transform-origin: left bottom;
+    scale: calc(var(--atelier-hero-logo-scale, 100) / 100);
+    cursor: default;
   }
 }
 
@@ -2023,12 +2122,6 @@ body {
     transform: translateX(-3.5rem);
     height: min(var(--container-xl), 48dvh);
     max-height: 26rem;
-  }
-}
-
-@media (max-width: 767px) {
-  .dingry-atelier-hero .dingry-section-eyebrow.dingry-atelier-hero__eyebrow {
-    font-size: clamp(1.25rem, 6.5vw, 34px);
   }
 }
 
@@ -4112,18 +4205,249 @@ body {
 
 .dingry-footer-classic {
   text-transform: uppercase;
+  --footer-shift-scale: 1;
 }
 
-@media (min-width: 1024px) {
+.dingry-footer-col-shift {
+  transform: translate(
+    calc(var(--footer-shift-x, 0) * var(--footer-shift-scale) * 1px),
+    calc(var(--footer-shift-y, 0) * var(--footer-shift-scale) * 1px)
+  );
+}
+
+@media (max-width: 767px) {
+  .dingry-footer-classic {
+    --footer-shift-scale: 0.65;
+  }
+
+  .dingry-footer-nav-grid {
+    max-width: 100%;
+  }
+
   .dingry-footer-col-shift {
-    transform: translateX(var(--footer-shift, 0px));
+    position: relative;
+    z-index: 0;
+  }
+}
+
+/** Vitrine mobile / tablette — colonnes nav empilées à gauche (Marque → Boutique → Légal). */
+@media (max-width: 1023px) {
+  .dingry-footer-nav-grid .dingry-footer-col-shift {
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.dingry-admin-tune-host {
+  position: relative;
+  z-index: 2;
+}
+
+.dingry-admin-tune-host--bridge-open {
+  overflow: visible !important;
+  padding-bottom: 6.5rem;
+  z-index: 15;
+}
+
+.dingry-admin-tune-host--bridge-open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+/** Repères admin (footer, etc.) — type Canvas. */
+.dingry-admin-tune-guides {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dingry-admin-tune-guides__line {
+  position: absolute;
+  background: rgb(201 162 39 / 0.22);
+}
+
+.dingry-admin-tune-guides__line--v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.dingry-admin-tune-guides__line--h {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.dingry-admin-tune-guides__line--v.dingry-admin-tune-guides__line--mid {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dingry-admin-tune-guides__line--h.dingry-admin-tune-guides__line--mid {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dingry-admin-tune-guides__line--25 {
+  left: 25%;
+}
+
+.dingry-admin-tune-guides__line--75 {
+  left: 75%;
+}
+
+.dingry-admin-tune-guides__line--third {
+  top: 33.333%;
+}
+
+.dingry-admin-tune-guides__line--two-thirds {
+  top: 66.666%;
+}
+
+.dingry-admin-tune-guides__line.is-snapped {
+  background: rgb(245 220 150 / 0.92);
+  box-shadow: 0 0 12px rgb(201 162 39 / 0.45);
+}
+
+.dingry-admin-tune-guides__crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid rgb(201 162 39 / 0.55);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.dingry-admin-tune-guides__tag {
+  position: absolute;
+  padding: 0.15rem 0.4rem;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(201 162 39 / 0.85);
+  background: rgb(0 0 0 / 0.65);
+  border: 1px solid rgb(201 162 39 / 0.35);
+  border-radius: 0.2rem;
+}
+
+.dingry-admin-tune-guides__tag--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, calc(-50% - 1.35rem));
+}
+
+.dingry-admin-tune-host--bridge-open .dingry-footer-col-shift {
+  z-index: 22;
+}
+
+.dingry-admin-tune-host--bridge-open .dingry-atelier-hero__cta-dock,
+.dingry-admin-tune-host--bridge-open .dingry-atelier-hero__logo-block,
+.dingry-admin-tune-host--bridge-open .dingry-atelier-hero__mark-wrap--harbor {
+  z-index: 55;
+}
+
+.dingry-admin-tune-panel-bridge {
+  position: absolute;
+  inset-inline: clamp(0.5rem, 3vw, 1rem);
+  bottom: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.dingry-admin-tune-panel-bridge--draggable {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+/** Modales admin vitrine · poignée titre (pouce). */
+.dingry-admin-draggable-panel__handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dingry-admin-draggable-panel__handle:active {
+  cursor: grabbing;
+}
+
+.dingry-admin-draggable-panel__grip {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  color: rgb(201 162 39 / 0.75);
+  vertical-align: middle;
+}
+
+.dingry-admin-tune-panel-bridge--draggable:active {
+  cursor: grabbing;
+}
+
+.dingry-admin-tune-panel-bridge__anchor {
+  transform: translateY(34%);
+  pointer-events: none;
+}
+
+.dingry-admin-tune-panel-bridge__anchor > * {
+  pointer-events: auto;
+  margin-inline: auto;
+  max-width: min(100%, 21.5rem);
+}
+
+@media (max-width: 767px) {
+  .dingry-admin-tune-host--bridge-open {
+    padding-bottom: 7.25rem;
+  }
+
+  .dingry-admin-tune-panel-bridge__anchor {
+    transform: translateY(22%);
+  }
+
+  /** Footer · 2 curseurs : panneau plus haut, marge bas d’écran. */
+  .dingry-footer-stage .dingry-admin-tune-host--bridge-open {
+    padding-bottom: 10rem;
+  }
+
+  .dingry-footer-stage .dingry-admin-tune-panel-bridge__anchor {
+    transform: translateY(6%);
+  }
+
+  .dingry-footer-stage .dingry-admin-tune-panel-bridge {
+    bottom: max(1.15rem, calc(env(safe-area-inset-bottom, 0px) + 0.65rem));
+  }
+}
+
+@media (min-width: 768px) {
+  .dingry-admin-tune-panel-bridge {
+    inset-inline: auto clamp(0.85rem, 2.5vw, 1.75rem);
+    width: min(24rem, 46vw);
+  }
+
+  .dingry-admin-tune-panel-bridge__anchor {
+    transform: translateY(42%);
+  }
+
+  .dingry-footer-stage .dingry-admin-tune-panel-bridge__anchor {
+    transform: translateY(28%);
   }
 }
 
 .dingry-footer-shift-range {
   width: 100%;
-  height: 2.25rem;
-  margin: 0;
+  height: 2.65rem;
+  margin: 0.15rem 0 0.35rem;
   appearance: none;
   background: transparent;
   cursor: ew-resize;

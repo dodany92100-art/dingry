@@ -7,6 +7,7 @@ import {
   normalizeFymaCopyWidthPercent,
 } from "@/lib/editorial-fyma-copy-width";
 import { useShopScalarValue } from "@/hooks/use-shop-scalar-value";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
 const SHOP_PATH = "/api/shop/editorial-fyma-copy-width";
 const ADMIN_PATH = "/api/admin/shop/editorial-fyma-copy-width";
@@ -27,7 +28,7 @@ export function useEditorialFymaCopyWidth(adminAdjust: boolean) {
 
   const updateFymaCopyWidth = useCallback(
     (next: number) => {
-      update(clampFymaCopyWidthPercent(next));
+      update(clampFymaCopyWidthPercent(snapAdminTuneAxis(next, 100, 8)));
     },
     [update],
   );

@@ -1669,6 +1669,218 @@
 
 }
 
+/**
+ * PDP mobile : même hiérarchie d’infos que desktop (≥768px inchangé).
+ * - Pas de points clés / impression dans le scroll (comme desktop).
+ * - Description + accordions sous le prix, dock achat collé au-dessus du CTA sticky.
+ */
+@media (max-width: 767px) {
+  .root {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .panel {
+    max-height: 100dvh;
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .panel.dingryPdpDark {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .dingryPdpDark .photo,
+  .dingryPdpDark .galleryLayout,
+  .dingryPdpDark .body {
+    display: contents;
+  }
+
+  .dingryPdpDark .galleryMain {
+    order: 1;
+  }
+
+  .dingryPdpDark .bodyScroll {
+    order: 2;
+  }
+
+  .dingryPdpDark .similarStripGallery {
+    order: 3;
+  }
+
+  .dingryPdpDark .purchaseDock {
+    order: 4;
+  }
+
+  .dingryPdpDark .mobileStickyBar {
+    order: 5;
+  }
+
+  .photo {
+    padding-bottom: 0;
+  }
+
+  .photoStage {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .photoFallback {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .photoStage :global(img),
+  .photoFallback :global(picture),
+  .photoFallback :global(img),
+  .photoCover {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: min(46dvh, 26rem) !important;
+    object-fit: contain !important;
+    object-position: center top;
+  }
+
+  .dingryPdpDark .bodyScroll .keyPoints,
+  .dingryPdpDark .bodyScroll .metaBlock {
+    display: none;
+  }
+
+  .dingryPdpDark .bodyScroll {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+    padding: 0.85rem 1rem 0.35rem;
+    background: var(--pdp-bg);
+  }
+
+  .dingryPdpDark .body {
+    padding: 0.85rem 1rem 0;
+    gap: 0.55rem;
+  }
+
+  .dingryPdpDark .toolbar {
+    margin-bottom: 0.35rem;
+  }
+
+  .dingryPdpDark .galleryLayout {
+    gap: 0.5rem;
+    padding: 0;
+    flex: none;
+  }
+
+  .dingryPdpDark .galleryMain {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    justify-content: center;
+    background: var(--pdp-surface);
+    padding: 0.35rem 0 0;
+  }
+
+  .dingryPdpDark .photoStage :global(img),
+  .dingryPdpDark .photoCover,
+  .dingryPdpDark .photoFallback :global(picture),
+  .dingryPdpDark .photoFallback :global(img) {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: min(46dvh, 26rem) !important;
+    object-fit: contain !important;
+    object-position: center top;
+  }
+
+  .dingryPdpDark .photoFallback {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dingryPdpDark .similarStripGallery {
+    margin-top: 0;
+    padding: 0.55rem 0.75rem 0.65rem;
+    border-top: 1px solid var(--pdp-border);
+  }
+
+  .dingryPdpDark .bodyScroll .description {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--pdp-text);
+    overflow-wrap: anywhere;
+  }
+
+  .dingryPdpDark .priceCopyBlock .description {
+    margin-bottom: 0.6rem;
+  }
+
+  .dingryPdpDark .priceCopyBlock :global([class*="rootPdp"]) {
+    margin-bottom: 0.85rem;
+  }
+
+  .dingryPdpDark .title {
+    font-size: clamp(1.3rem, 6.2vw, 1.72rem);
+    line-height: 1.06;
+    margin-bottom: 0.55rem;
+  }
+
+  .dingryPdpDark .similarCrossSellScroll {
+    margin-top: 0.45rem;
+    padding-top: 0.3rem;
+  }
+
+  .dingryPdpDark .customCtaInline {
+    margin-top: 0.85rem;
+    margin-left: auto;
+    align-items: flex-end;
+  }
+
+  .dingryPdpDark .purchasePrimary {
+    margin-top: 0.15rem;
+  }
+
+  .dingryPdpDark .purchaseDock {
+    position: static;
+    z-index: auto;
+    margin: 0;
+    padding: 0.65rem 1rem 0.5rem;
+    border-top: 1px solid var(--pdp-border);
+    background: var(--pdp-bg);
+    box-shadow: none;
+  }
+
+  .dingryPdpDark .purchaseDock .reassurance {
+    margin-top: 0.15rem;
+    padding-top: 0.25rem;
+    border-top: none;
+  }
+
+  .dingryPdpDark .purchaseDock .reassuranceItem {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .dingryPdpDark .purchaseDock .sizeGrid {
+    margin-bottom: 0.55rem;
+  }
+
+  .dingryPdpDark .purchaseDock .qtyControlColumn {
+    margin-bottom: 0.15rem;
+  }
+
+  .dingryPdpDark .mobileStickyBar {
+    margin: 0;
+    padding: 0.65rem 1rem calc(2.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .mobileStickyBar {
   display: block;
   position: sticky;

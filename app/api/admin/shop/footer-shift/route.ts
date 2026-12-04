@@ -1,6 +1,9 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { jsonNoStore } from "@/lib/http";
-import type { FooterColumnShift } from "@/lib/footer-column-shift";
+import {
+  normalizeFooterColumnShift,
+  type FooterColumnShift,
+} from "@/lib/footer-column-shift";
 import { isSupabaseStoreEnabled } from "@/lib/supabase/server";
 import { writeFooterColumnShift } from "@/lib/supabase/footer-column-shift-store";
 
@@ -37,13 +40,7 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const saved = await writeFooterColumnShift({
-      marque: record.marque,
-      boutique: record.boutique,
-      legal: record.legal,
-      logo: record.logo,
-      instagram: record.instagram,
-    });
+    const saved = await writeFooterColumnShift(normalizeFooterColumnShift(record));
     return jsonNoStore(saved);
   } catch {
     return jsonNoStore({ error: "Enregistrement impossible." }, { status: 500 });

@@ -103,7 +103,7 @@
   },
   "atelier": {
     "sectionEyebrow": "Atelier custom",
-    "sectionTitle": "À chaque ville sa DINGRY",
+    "sectionTitle": "À chaque ville\nsa DINGRY",
     "sectionLead": "Personnalise ta pièce avec le nom de ta ville",
     "sectionHeadline": "TON STYLE. TA VILLE. TA SIGNATURE.",
     "sectionBody": "Donne une touche unique à ta pièce ! Choisis ton T-shirt ou ton Hoodie et personnalise-le avec le nom de ta ville.",
@@ -146,7 +146,7 @@
     "backToShop": "Revenir sur le site"
   },
   "collection": {
-    "eyebrow": "Collection",
+    "eyebrow": "Collections",
     "adminCategoryHint": "Associez une",
     "adminCategoryHintEnd": "mise en ligne avec la bonne catégorie.",
     "emptyCategory": "Aucune pièce en ligne pour le moment · vérifie la catégorie",
@@ -167,6 +167,8 @@
     "adminFrameAria": "Cadrer le visuel {{brand}}",
     "adminDragHint": "Mode cadrage : cliquez et glissez sur la carte pour déplacer le visuel",
     "discoverCta": "DÉCOUVRIR LA COLLECTION",
+    "readMore": "Lire plus",
+    "readLess": "Refermer",
     "dingry": {
       "sectionEyebrow": "DINGRY",
       "title": "LE LUXE EST DANS L'ATTITUDE",

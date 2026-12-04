@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { CATALOG_BRAND_LOGO_BAND } from "@/lib/catalog-brand-logos";
 import {
@@ -15,6 +15,7 @@ import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/a
 import {
   adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
   buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 
@@ -25,6 +26,8 @@ type CatalogBrandLogoScaleAdminProps = {
   onScaleChange: (brand: Brand, value: number) => void;
   onSave: () => void;
   onReset: () => void;
+  onOpenChange?: (open: boolean) => void;
+  onActiveBrandChange?: (brand: Brand) => void;
 };
 
 export function CatalogBrandLogoScaleAdmin({
@@ -34,9 +37,20 @@ export function CatalogBrandLogoScaleAdmin({
   onScaleChange,
   onSave,
   onReset,
+  onOpenChange,
+  onActiveBrandChange,
 }: CatalogBrandLogoScaleAdminProps) {
   const [open, setOpen] = useState(false);
+
+  function setPanelOpen(next: boolean) {
+    setOpen(next);
+    onOpenChange?.(next);
+  }
   const [activeBrand, setActiveBrand] = useState<Brand>(CATALOG_BRAND_LOGO_BAND[0]!.brand);
+
+  useEffect(() => {
+    if (open) onActiveBrandChange?.(activeBrand);
+  }, [activeBrand, onActiveBrandChange, open]);
 
   const logoScaleModules = useMemo(() => {
     const keys = CATALOG_BRAND_LOGO_BAND.map((item) => item.brand);
@@ -61,9 +75,9 @@ export function CatalogBrandLogoScaleAdmin({
     return (
       <button
         type="button"
-        className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} pointer-events-auto absolute right-0 top-0 z-[2]`}
+        className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} pointer-events-auto absolute bottom-0 right-0 z-[2] translate-y-1/2`}
         aria-label="Régler la taille des logos marques"
-        onClick={() => setOpen(true)}
+        onClick={() => setPanelOpen(true)}
       >
         <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
@@ -71,19 +85,23 @@ export function CatalogBrandLogoScaleAdmin({
   }
 
   return (
-    <div className="pointer-events-auto relative mb-3">
+    <BannerAdminTunePanelBridge dragKey="catalog-brand-logos" className="pointer-events-auto">
       <BannerAdminSmartTunePanel
-        hint="Choisissez une marque · un curseur de taille."
+        hint="Logos marques · repères or · aimant 100 %"
         modules={logoScaleModules}
         activeId={activeBrand}
-        onSelect={(id) => setActiveBrand(id as Brand)}
+        onSelect={(id) => {
+          const brand = id as Brand;
+          setActiveBrand(brand);
+          onActiveBrandChange?.(brand);
+        }}
         onSave={onSave}
         onReset={onReset}
-        onClose={() => setOpen(false)}
+        onClose={() => setPanelOpen(false)}
         saveDisabled={!dirty}
         saving={saveStatus === "saving"}
         saveLabel={adminSmartTuneSaveLabel(dirty, saveStatus)}
       />
-    </div>
+    </BannerAdminTunePanelBridge>
   );
 }

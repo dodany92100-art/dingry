@@ -9,6 +9,7 @@ import {
   type EditorialHeadLogoScaleMap,
 } from "@/lib/editorial-heritage-head-logo-scale";
 import { useShopJsonMap } from "@/hooks/use-shop-json-map";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
 const SHOP_PATH = "/api/shop/editorial-heritage-head-logo-scale";
 const ADMIN_PATH = "/api/admin/shop/editorial-heritage-head-logo-scale";
@@ -24,7 +25,7 @@ export function useEditorialHeadLogoScale(adminAdjust: boolean) {
 
   const updateHeadLogoScale = useCallback(
     (id: EditorialBannerId, value: number) => {
-      updateKey(id, clampEditorialHeadLogoScale(value, id));
+      updateKey(id, clampEditorialHeadLogoScale(snapAdminTuneAxis(value, 100, 8), id));
     },
     [updateKey],
   );

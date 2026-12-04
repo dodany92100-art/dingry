@@ -9,6 +9,8 @@ import {
 import {
   adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
+  adminTuneHostClass,
   buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import type { OpenCustomOptions } from "@/lib/shop/atelier-open-options";
@@ -20,8 +22,10 @@ import {
 import { bannerObjectPosition } from "@/lib/catalog-perso-banner-focus";
 import { resolveAtelierSectionHero, type ShopAtelierCustomConfig } from "@/lib/atelier-custom-config";
 import {
-  ATELIER_HERO_HARBOR_SHIFT_MAX,
-  ATELIER_HERO_HARBOR_SHIFT_MIN,
+  ATELIER_HERO_HARBOR_SHIFT_BOUNDS,
+  ATELIER_HERO_HARBOR_SHIFT_ORDER,
+  ATELIER_HERO_HARBOR_SHIFT_STEP,
+  isAtelierHeroHarborScaleKey,
   clampAtelierHeroHarborShift,
   DEFAULT_ATELIER_HERO_HARBOR_SHIFT,
   normalizeAtelierHeroHarborShift,
@@ -30,10 +34,11 @@ import {
 } from "@/lib/atelier-hero-harbor-shift";
 import { DINGRY_LOGO_MONDE_CITIES_SRC } from "@/lib/dingry-brand";
 import { useTranslation } from "@/hooks/use-translation";
+import { cn } from "@/lib/utils";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
-const ATELIER_HARBOR_SHIFT_KEYS = Object.keys(
-  DEFAULT_ATELIER_HERO_HARBOR_SHIFT,
-) as (keyof AtelierHeroHarborShift)[];
+const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER;
 
 type AtelierCustomSectionProps = {
   config?: ShopAtelierCustomConfig;
@@ -77,7 +82,11 @@ export function AtelierCustomSection({
   }, []);
 
   function updateHarborShift(key: keyof AtelierHeroHarborShift, value: number) {
-    const next = { ...shiftRef.current, [key]: clampAtelierHeroHarborShift(value) };
+    const snapTarget = isAtelierHeroHarborScaleKey(key) ? 100 : 0;
+    const next = {
+      ...shiftRef.current,
+      [key]: clampAtelierHeroHarborShift(key, snapAdminTuneAxis(value, snapTarget)),
+    };
     shiftTouchedRef.current = true;
     shiftRef.current = next;
     setHarborShift(next);
@@ -98,18 +107,56 @@ export function AtelierCustomSection({
     const labels: Record<keyof AtelierHeroHarborShift, string> = {
       logoX: "Logo ↔",
       logoY: "Logo ↕",
+      logoScale: "Logo taille",
       ctaX: "CUSTOM ↔",
       ctaY: "CUSTOM ↕",
+      ctaScale: "CUSTOM taille",
     };
     return buildNumericSliderModules(ATELIER_HARBOR_SHIFT_KEYS, {
       labels,
       values: harborShift,
-      min: ATELIER_HERO_HARBOR_SHIFT_MIN,
-      max: ATELIER_HERO_HARBOR_SHIFT_MAX,
+      min: -320,
+      max: 320,
+      bounds: ATELIER_HERO_HARBOR_SHIFT_BOUNDS,
+      step: ATELIER_HERO_HARBOR_SHIFT_STEP,
       onChange: updateHarborShift,
-      formatValueLabel: (_key, value, label) => `${label} · ${value}px`,
+      formatValueLabel: (key, value, label) => {
+        if (isAtelierHeroHarborScaleKey(key)) {
+          return `${label} · ${value}%`;
+        }
+        const axis =
+          key === "ctaY" || key === "logoY"
+            ? value > 0
+              ? "bas"
+              : value < 0
+                ? "haut"
+                : "0"
+            : value > 0
+              ? "droite"
+              : value < 0
+                ? "gauche"
+                : "0";
+        return `${label} · ${value}px${axis === "0" ? "" : ` (${axis})`}`;
+      },
     });
   }, [harborShift]);
+
+  const harborGuideAxes = useMemo(() => {
+    const key = shiftActiveKey;
+    const value = harborShift[key];
+    if (isAtelierHeroHarborScaleKey(key)) {
+      return {
+        horizontal: { value, snapTo: 100, label: "taille · 100 %" },
+      };
+    }
+    if (key.endsWith("X")) {
+      return { horizontal: { value, snapTo: 0, label: "centre · 0 px" } };
+    }
+    if (key.endsWith("Y")) {
+      return { vertical: { value, snapTo: 0, label: "centre · 0 px" } };
+    }
+    return {};
+  }, [harborShift, shiftActiveKey]);
 
   function saveHarborShift() {
     if (!adminAdjust || shiftStatus === "saving") return;
@@ -132,6 +179,7 @@ export function AtelierCustomSection({
   }
 
   const title = t("atelier.sectionTitle");
+  const titleLines = title.includes("\n") ? title.split("\n") : [title];
   const lead = t("atelier.sectionLead");
   const eyebrow = t("atelier.sectionEyebrow");
   const headline = t("atelier.sectionHeadline");
@@ -173,22 +221,36 @@ export function AtelierCustomSection({
       </section>
       <section
         id="atelier-custom-hero"
-        className="dingry-gold-rule-top dingry-atelier-hero relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-hidden bg-black text-white"
+        className={cn(
+          "dingry-gold-rule-top dingry-atelier-hero relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] bg-black text-white",
+          adminAdjust ? "overflow-visible" : "overflow-hidden",
+        )}
         aria-labelledby="dingry-atelier-hero-title"
         style={harborStyle}
       >
-        <div className="dingry-atelier-hero__stage relative flex min-h-[min(100dvh,56rem)] w-full flex-col">
+        <div
+          className={adminTuneHostClass(
+            adminAdjust && shiftEditorOpen,
+            cn(
+              "dingry-atelier-hero__stage relative flex min-h-[min(100dvh,56rem)] w-full flex-col",
+              adminAdjust && "dingry-atelier-hero__stage--admin",
+            ),
+          )}
+        >
           <AtelierHeroImage
             imageUrl={sectionHero.imageUrl}
             focusX={sectionHero.imageFocusX}
             focusY={sectionHero.imageFocusY}
           />
           <div className="dingry-atelier-hero__scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
+          {adminAdjust && shiftEditorOpen ? (
+            <AdminTuneAlignmentGuides className="dingry-atelier-tune-guides" {...harborGuideAxes} />
+          ) : null}
           {adminAdjust ? (
             shiftEditorOpen ? (
-              <div className="pointer-events-auto absolute inset-x-3 top-3 z-[20] sm:inset-x-6 sm:top-4 lg:max-w-md">
+              <BannerAdminTunePanelBridge dragKey="atelier-hero-harbor">
                 <BannerAdminSmartTunePanel
-                  hint="Choisissez Logo ou CUSTOM · un curseur de placement."
+                  hint="Logo / CUSTOM · repères or · aimant ±10 px"
                   modules={harborShiftModules}
                   activeId={shiftActiveKey}
                   onSelect={(id) => setShiftActiveKey(id as keyof AtelierHeroHarborShift)}
@@ -199,11 +261,11 @@ export function AtelierCustomSection({
                   saving={shiftStatus === "saving"}
                   saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
                 />
-              </div>
+              </BannerAdminTunePanelBridge>
             ) : (
               <button
                 type="button"
-                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} pointer-events-auto absolute right-3 top-3 z-[20] sm:right-6 sm:top-4`}
+                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} dingry-atelier-hero__tune-trigger pointer-events-auto absolute z-[70] sm:right-6`}
                 aria-label="Régler le logo et le bouton CUSTOM du hero atelier"
                 onClick={() => setShiftEditorOpen(true)}
               >
@@ -212,13 +274,19 @@ export function AtelierCustomSection({
             )
           ) : null}
           <div
-            className={`dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-12 z-[2] flex flex-col gap-2 sm:top-14 md:top-16 md:gap-3 ${ATELIER_VITRINE_COPY_SHELL_CLASS}`}
+            className={`dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-2 z-[2] flex flex-col gap-2 sm:top-14 md:top-16 md:gap-3 ${ATELIER_VITRINE_COPY_SHELL_CLASS}`}
           >
             <h2
               id="dingry-atelier-hero-title"
-              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow gold-text dingry-typo-street m-0"
+              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow m-0"
             >
-              {title}
+              {titleLines[0]}
+              {titleLines.length > 1 ? (
+                <>
+                  <br />
+                  {titleLines.slice(1).join(" ")}
+                </>
+              ) : null}
             </h2>
             <p className="max-w-xl text-base text-white/90 md:text-lg">{lead}</p>
           </div>

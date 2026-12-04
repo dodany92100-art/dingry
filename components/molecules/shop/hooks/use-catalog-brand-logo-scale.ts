@@ -9,6 +9,7 @@ import {
   type CatalogBrandLogoScaleMap,
 } from "@/lib/catalog-brand-logo-scale";
 import { useShopJsonMap } from "@/hooks/use-shop-json-map";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
 const SHOP_SCALE_PATH = "/api/shop/catalog-brand-logo-scale";
 const ADMIN_SCALE_PATH = "/api/admin/shop/catalog-brand-logo-scale";
@@ -24,7 +25,7 @@ export function useCatalogBrandLogoScale(adminAdjust: boolean) {
 
   const updateBrandScale = useCallback(
     (brand: Brand, value: number) => {
-      updateKey(brand, clampCatalogBrandLogoScale(value));
+      updateKey(brand, clampCatalogBrandLogoScale(snapAdminTuneAxis(value, 100, 8)));
     },
     [updateKey],
   );
