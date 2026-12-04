@@ -1,16 +1,16 @@
 /** Décalage horizontal desktop des colonnes du footer, en pixels. 0 = position d’origine. */
-export const FOOTER_COLUMN_SHIFT_MIN = -1400;
-export const FOOTER_COLUMN_SHIFT_MAX = 240;
+export const FOOTER_COLUMN_SHIFT_MIN = -480;
+export const FOOTER_COLUMN_SHIFT_MAX = 480;
 
-/** Décalage vertical (toutes largeurs), en pixels. */
-export const FOOTER_COLUMN_SHIFT_Y_MIN = -360;
-export const FOOTER_COLUMN_SHIFT_Y_MAX = 360;
+/** Décalage vertical (desktop), en pixels — plage courte pour éviter colonnes hors footer. */
+export const FOOTER_COLUMN_SHIFT_Y_MIN = -80;
+export const FOOTER_COLUMN_SHIFT_Y_MAX = 80;
 
-/** Bornes curseurs admin (horizontal) — plage utile, clamp serveur inchangé. */
-export const FOOTER_COLUMN_SHIFT_SLIDER_MIN = -400;
-export const FOOTER_COLUMN_SHIFT_SLIDER_MAX = 400;
-export const FOOTER_COLUMN_SHIFT_SLIDER_STEP = 2;
-export const FOOTER_COLUMN_SHIFT_Y_STEP = 2;
+/** Curseurs admin alignés sur le clamp serveur (fin du rail = fin de course réelle). */
+export const FOOTER_COLUMN_SHIFT_SLIDER_MIN = FOOTER_COLUMN_SHIFT_MIN;
+export const FOOTER_COLUMN_SHIFT_SLIDER_MAX = FOOTER_COLUMN_SHIFT_MAX;
+export const FOOTER_COLUMN_SHIFT_SLIDER_STEP = 1;
+export const FOOTER_COLUMN_SHIFT_Y_STEP = 1;
 
 export const FOOTER_COLUMN_IDS = ["marque", "boutique", "legal", "logo", "instagram"] as const;
 
@@ -42,6 +42,14 @@ export const DEFAULT_FOOTER_COLUMN_SHIFT: FooterColumnShift = {
   instagramY: 0,
 };
 
+export function footerColumnShiftsEqual(a: FooterColumnShift, b: FooterColumnShift): boolean {
+  for (const id of FOOTER_COLUMN_IDS) {
+    if (a[id] !== b[id]) return false;
+    if (a[footerColumnShiftYKey(id)] !== b[footerColumnShiftYKey(id)]) return false;
+  }
+  return true;
+}
+
 export function footerColumnShiftYKey(id: FooterColumnId): keyof FooterColumnShift {
   const map: Record<FooterColumnId, keyof FooterColumnShift> = {
     marque: "marqueY",
@@ -61,6 +69,26 @@ export function clampFooterColumnShift(value: number): number {
 export function clampFooterColumnShiftY(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(FOOTER_COLUMN_SHIFT_Y_MAX, Math.max(FOOTER_COLUMN_SHIFT_Y_MIN, Math.round(value)));
+}
+
+/** Vitrine : X enregistré tel quel · Y uniquement en prévisualisation admin (évite colonnes hors écran). */
+export function footerColumnShiftForVitrine(
+  shift: FooterColumnShift,
+  options: { previewTuning: boolean },
+): FooterColumnShift {
+  if (options.previewTuning) return shift;
+  return {
+    marque: clampFooterColumnShift(shift.marque),
+    boutique: clampFooterColumnShift(shift.boutique),
+    legal: clampFooterColumnShift(shift.legal),
+    logo: clampFooterColumnShift(shift.logo),
+    instagram: clampFooterColumnShift(shift.instagram),
+    marqueY: 0,
+    boutiqueY: 0,
+    legalY: 0,
+    logoY: 0,
+    instagramY: 0,
+  };
 }
 
 export function normalizeFooterColumnShift(

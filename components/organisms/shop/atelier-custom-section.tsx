@@ -235,6 +235,8 @@ export function AtelierCustomSection({
               "dingry-atelier-hero__stage relative flex min-h-[min(100dvh,56rem)] w-full flex-col",
               adminAdjust && "dingry-atelier-hero__stage--admin",
             ),
+            undefined,
+            { floatingPanel: Boolean(adminAdjust && shiftEditorOpen) },
           )}
         >
           <AtelierHeroImage
@@ -248,7 +250,10 @@ export function AtelierCustomSection({
           ) : null}
           {adminAdjust ? (
             shiftEditorOpen ? (
-              <BannerAdminTunePanelBridge dragKey="atelier-hero-harbor">
+              <BannerAdminTunePanelBridge
+                dragKey="atelier-hero-harbor-panel"
+                placement="viewport"
+              >
                 <BannerAdminSmartTunePanel
                   hint="Logo / CUSTOM · repères or · aimant ±10 px"
                   modules={harborShiftModules}

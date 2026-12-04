@@ -3,6 +3,7 @@ import "server-only";
 import {
   DEFAULT_RTS_TRIPTYCH_BLOCK_SHIFTS,
   normalizeRtsTriptychBlockShifts,
+  RTS_TRIPTYCH_SHIFT_LAYOUT_VERSION,
   type RtsTriptychBlockShifts,
 } from "@/lib/editorial-rts-triptych-center-shift";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -47,7 +48,10 @@ export async function writeRtsTriptychBlockShifts(shifts: RtsTriptychBlockShifts
   const { error } = await supabaseAdmin().from("shop_private_config").upsert(
     {
       key: RTS_TRIPTYCH_CENTER_SHIFT_KEY,
-      payload: JSON.stringify({ rtsTriptychBlockShifts: next }),
+      payload: JSON.stringify({
+        layoutVersion: RTS_TRIPTYCH_SHIFT_LAYOUT_VERSION,
+        rtsTriptychBlockShifts: next,
+      }),
       is_active: true,
       updated_at: new Date().toISOString(),
     },

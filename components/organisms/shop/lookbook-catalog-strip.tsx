@@ -1,7 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ShopProduct } from "@/lib/catalog";
 import { parseLookbookProductId } from "@/lib/lookbook-product-link";
 import {
@@ -37,6 +37,27 @@ type LookbookCatalogStripProps = {
   products?: readonly ShopProduct[];
   onOpenProduct?: (product: ShopProduct) => void;
 };
+
+const LOOKBOOK_MOBILE_MATRIX_MEDIA = "(max-width: 767px)";
+
+function subscribeLookbookMobileMatrix(onStoreChange: () => void) {
+  const mq = window.matchMedia(LOOKBOOK_MOBILE_MATRIX_MEDIA);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+function getLookbookMobileMatrix() {
+  return window.matchMedia(LOOKBOOK_MOBILE_MATRIX_MEDIA).matches;
+}
+
+/** Matrice défilante · mobile uniquement (≤767px). Desktop = collage éditorial dans le shell. */
+function useLookbookMobileMatrix() {
+  return useSyncExternalStore(
+    subscribeLookbookMobileMatrix,
+    getLookbookMobileMatrix,
+    () => false,
+  );
+}
 
 function pieceHoverLabel(
   slide: LookbookSlide,
@@ -122,6 +143,7 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
   const [lightboxSlide, setLightboxSlide] = useState<LookbookSlide | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const matrixOuterRef = useRef<HTMLDivElement>(null);
+  const mobileMatrix = useLookbookMobileMatrix();
 
   const productById = useMemo(() => {
     const map = new Map<number, ShopProduct>();
@@ -175,7 +197,7 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
 
   /** Défilement horizontal auto (mobile scroll) · pause au survol / toucher. */
   useEffect(() => {
-    if (loadState !== "ready") return;
+    if (loadState !== "ready" || !mobileMatrix) return;
     const outer = matrixOuterRef.current;
     if (!outer) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -233,7 +255,7 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
       outer.removeEventListener("pointerenter", onPointerEnter);
       outer.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [loadState, slides.length]);
+  }, [loadState, mobileMatrix, slides.length]);
 
   if (loadState === "ready" && slides.length === 0) return null;
   if (loadState === "error") return null;
@@ -249,25 +271,197 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
     >
       <div className={styles.shell}>
         <header className={styles.header}>
-          <div className={styles.headerBrandCol}>
-            <p className="dingry-section-eyebrow m-0">{t("lookbookTeaser.eyebrow")}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
-            <img
-              src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
-              alt={t("lookbookTeaser.brandLine")}
-              className={styles.brandMarkLogo}
-              decoding="async"
-            />
-            <h2 className={styles.titleHeading}>
-              <span className={styles.titleHeadingLead}>{t("lookbookTeaser.titleLine1")}</span>
-              <span className={styles.titleHeadingAccent}>{t("lookbookTeaser.titleLine2")}</span>
-            </h2>
-          </div>
+          <p className={`dingry-section-eyebrow m-0 ${styles.eyebrow}`}>{t("lookbookTeaser.eyebrow")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
+          <img
+            src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
+            alt={t("lookbookTeaser.brandLine")}
+            className={styles.brandMarkLogo}
+            decoding="async"
+          />
+          <div className={styles.editorialRule} aria-hidden />
+          <h2 className={styles.subtitleHeading}>
+            <span>{t("lookbookTeaser.titleLine1")}</span>
+            <span className={styles.subtitleSep} aria-hidden>
+              {" "}
+              /{" "}
+            </span>
+            <span>{t("lookbookTeaser.titleLine2")}</span>
+          </h2>
         </header>
 
+        {loadState === "idle" && !mobileMatrix ? (
+          <div className={styles.skeletonStage} aria-hidden>
+            <div className={styles.skeletonPhone} />
+            <div
+              className={styles.skeletonTile}
+              style={{ top: "10%", left: "34%", width: "22%", aspectRatio: "3/4" }}
+            />
+            <div
+              className={styles.skeletonTile}
+              style={{ top: "38%", left: "56%", width: "26%", aspectRatio: "4/3" }}
+            />
+          </div>
+        ) : null}
+
+        {loadState === "ready" && !mobileMatrix && (phoneSlide || collageSlides.length > 0) ? (
+          <div
+            className={styles.stage}
+            data-lookbook-matrix="true"
+            aria-label={t("lookbookTeaser.subtitle")}
+            style={{
+              minHeight: lookbookStageMinHeightCss(
+                collageSlides.length,
+                true,
+                true,
+              ),
+            }}
+          >
+            <div
+              className={styles.phoneAnchor}
+              style={{ ["--lookbook-phone-tilt" as string]: `${LOOKBOOK_PHONE_TILT_DEG}deg` }}
+            >
+              <div className={styles.phoneFrame}>
+                <div className={styles.phoneInner}>
+                  {phoneSlide ? (
+                    phoneIsVideo ? (
+                      <video
+                        ref={heroVideoRef}
+                        className={styles.phoneMedia}
+                        src={phoneSlide.image}
+                        muted
+                        playsInline
+                        loop
+                        autoPlay
+                        preload="metadata"
+                        aria-label={phoneSlide.title}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className="block w-full border-0 bg-transparent p-0"
+                        onClick={() => setLightboxSlide(phoneSlide)}
+                        aria-label={phoneSlide.title}
+                      >
+                        <img
+                          className={styles.phoneMedia}
+                          src={phoneSlide.image}
+                          alt={phoneSlide.title}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </button>
+                    )
+                  ) : (
+                    <div className={styles.phonePlaceholderSurface} aria-hidden />
+                  )}
+                  {phoneSlide && phoneIsVideo ? (
+                    <button
+                      type="button"
+                      className={styles.audioToggle}
+                      aria-pressed={!heroMuted}
+                      aria-label={
+                        heroMuted ? t("lookbookTeaser.unmuteAria") : t("lookbookTeaser.muteAria")
+                      }
+                      onClick={() => setHeroMuted((muted) => !muted)}
+                    >
+                      {heroMuted ? (
+                        <VolumeX size={15} strokeWidth={1.5} aria-hidden />
+                      ) : (
+                        <Volume2 size={15} strokeWidth={1.5} aria-hidden />
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {buildLookbookMatrix(collageSlides).map(({ slotIndex, slide }, renderIndex) => {
+              const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
+              const piece = resolveLookbookPieceStyle(slot, {
+                frameStyle: slide?.frameStyle ?? null,
+                pieceAspect: slide?.pieceAspect ?? null,
+              });
+              const isPlaceholder = slide === null;
+
+              if (isPlaceholder) {
+                return (
+                  <div
+                    key={`lookbook-slot-${slotIndex}`}
+                    className={styles.collagePiece}
+                    data-placeholder="true"
+                    data-aspect={piece.aspect}
+                    data-frame={piece.frame}
+                    data-video-encart={piece.videoEncart ? "true" : undefined}
+                    style={{
+                      top: slot.top,
+                      left: slot.left,
+                      width: slot.width,
+                      zIndex: slot.zIndex,
+                      ["--lookbook-parallax" as string]: `${slot.parallax}px`,
+                      ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
+                      ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
+                      ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
+                    }}
+                    aria-hidden
+                  >
+                    <span className={styles.collageInner}>
+                      <span className={styles.collagePlaceholderSurface} />
+                    </span>
+                  </div>
+                );
+              }
+
+              const isVideo = isLookbookVideoUrl(slide.image);
+              const linkedProduct = resolveProduct(slide);
+              const hoverLabel = pieceHoverLabel(slide, linkedProduct, t("lookbookTeaser.shopTheLook"));
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  className={styles.collagePiece}
+                  data-aspect={piece.aspect}
+                  data-frame={piece.frame}
+                  data-video-encart={piece.videoEncart ? "true" : undefined}
+                  style={{
+                    top: slot.top,
+                    left: slot.left,
+                    width: slot.width,
+                    zIndex: slot.zIndex,
+                    ["--lookbook-parallax" as string]: `${slot.parallax}px`,
+                    ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
+                    ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
+                    ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
+                  }}
+                  onClick={() => setLightboxSlide(slide)}
+                  aria-label={slide.title}
+                >
+                  <span className={styles.collageInner}>
+                    {isVideo ? (
+                      <LookbookMoodboardVideo
+                        className={styles.collageMedia ?? ""}
+                        src={slide.image}
+                        title={slide.title}
+                      />
+                    ) : (
+                      <img
+                        className={styles.collageMedia}
+                        src={slide.image}
+                        alt=""
+                        loading={renderIndex < 4 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    )}
+                    <span className={styles.pieceTag}>{hoverLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
-      {loadState === "idle" ? (
+      {loadState === "idle" && mobileMatrix ? (
         <div className={styles.matrixOuter} aria-hidden>
           <div className={styles.skeletonStage}>
             <div className={styles.skeletonPhone} />
@@ -283,7 +477,7 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
         </div>
       ) : null}
 
-      {loadState === "ready" && (phoneSlide || collageSlides.length > 0) ? (
+      {loadState === "ready" && mobileMatrix && (phoneSlide || collageSlides.length > 0) ? (
         <div
           ref={matrixOuterRef}
           className={styles.matrixOuter}

@@ -232,7 +232,7 @@ export function WishlistDrawer({
                   <button
                     type="button"
                     onClick={() => void shareSelection()}
-                    className="flex w-full items-center justify-center gap-2 border border-white/15 py-3 text-[10px] tracking-[0.2em] text-white/55 uppercase transition-colors hover:border-white/35 hover:text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 py-3 text-[10px] tracking-[0.2em] text-white/55 uppercase transition-colors hover:border-white/35 hover:text-white"
                   >
                     <Share2 size={14} strokeWidth={1.5} aria-hidden />
                     {t("wishlist.shareSelectionCta")}
@@ -243,7 +243,7 @@ export function WishlistDrawer({
                       onDiscoverCollection();
                       onClose();
                     }}
-                    className="w-full border border-white/20 py-3.5 text-[11px] tracking-[0.22em] text-white/70 uppercase transition-colors hover:border-white/40 hover:text-white"
+                    className="w-full rounded-full border border-white/20 py-3.5 text-[11px] tracking-[0.22em] text-white/70 uppercase transition-colors hover:border-white/40 hover:text-white"
                   >
                     {t("wishlist.continueShopping")}
                   </button>

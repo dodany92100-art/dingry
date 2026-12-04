@@ -43,10 +43,10 @@ export function useShopJsonMap<T extends Record<string, number>>({
   }, [shopPath, normalize]);
 
   const persist = useCallback(
-    (payload: T) => {
-      if (!adminPersist) return;
+    (payload: T): Promise<boolean> => {
+      if (!adminPersist) return Promise.resolve(false);
       setSaveStatus("saving");
-      void fetch(adminPath, {
+      return fetch(adminPath, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
@@ -54,20 +54,25 @@ export function useShopJsonMap<T extends Record<string, number>>({
         .then((response) => {
           if (!response.ok) {
             setSaveStatus("error");
-            return;
+            return null;
           }
           return response.json() as Promise<T>;
         })
         .then((saved) => {
-          if (!saved) return;
-          mapRef.current = saved;
-          setMap(saved);
+          if (!saved) return false;
+          const next = normalize(saved);
+          mapRef.current = next;
+          setMap(next);
           setDirty(false);
           setSaveStatus("saved");
+          return true;
         })
-        .catch(() => setSaveStatus("error"));
+        .catch(() => {
+          setSaveStatus("error");
+          return false;
+        });
     },
-    [adminPath, adminPersist],
+    [adminPath, adminPersist, normalize],
   );
 
   const updateKey = useCallback((key: keyof T & string, value: number) => {
@@ -79,9 +84,9 @@ export function useShopJsonMap<T extends Record<string, number>>({
     setSaveStatus("idle");
   }, []);
 
-  const save = useCallback(() => {
-    if (!adminPersist || saveStatus === "saving") return;
-    persist(mapRef.current);
+  const save = useCallback((): Promise<boolean> => {
+    if (!adminPersist || saveStatus === "saving") return Promise.resolve(false);
+    return persist(mapRef.current);
   }, [adminPersist, persist, saveStatus]);
 
   const reset = useCallback(() => {
