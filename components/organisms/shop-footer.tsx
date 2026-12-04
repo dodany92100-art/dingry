@@ -14,8 +14,6 @@ import type { CatalogFilter } from "@/lib/catalog-category";
 import { shopBasePathFromPathname, shopHref } from "@/lib/shop-base-path";
 import { shopSectionHref } from "@/lib/shop-section-href";
 import type { ShopBasePath } from "@/lib/shop-base-path";
-import { BRAND_PAGE_SLUGS } from "@/lib/shop-brand-page-config";
-import { shopBrandPageHref } from "@/lib/shop-brand-page-slug";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
@@ -41,7 +39,9 @@ import {
   FOOTER_COLUMN_SHIFT_Y_MAX,
   FOOTER_COLUMN_SHIFT_Y_MIN,
   FOOTER_COLUMN_SHIFT_Y_STEP,
+  footerColumnShiftsEqual,
   footerColumnShiftYKey,
+  footerColumnShiftForVitrine,
   normalizeFooterColumnShift,
   type FooterColumnId,
   type FooterColumnShift,
@@ -199,7 +199,9 @@ export function ShopFooter({
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
   const [shiftActiveColumn, setShiftActiveColumn] = useState<FooterColumnId>("marque");
   const shiftRef = useRef<FooterColumnShift>(DEFAULT_FOOTER_COLUMN_SHIFT);
+  const shiftSavedRef = useRef<FooterColumnShift>(DEFAULT_FOOTER_COLUMN_SHIFT);
   const shiftTouchedRef = useRef(false);
+  const [shiftOpenSnapshot, setShiftOpenSnapshot] = useState<FooterColumnShift | null>(null);
   const legalBundle = legalDocumentsForLocale(locale);
   const activeLegal = legalDoc ? legalBundle[legalDoc] : null;
   const legalClosing = locale === "en" ? t("footer.legalClosing") : DINGRY_LEGAL_CLOSING;
@@ -211,6 +213,7 @@ export function ShopFooter({
       .then((data: Partial<FooterColumnShift> | null) => {
         if (cancelled || !data || shiftTouchedRef.current) return;
         const next = normalizeFooterColumnShift(data);
+        shiftSavedRef.current = next;
         shiftRef.current = next;
         setColumnShift(next);
       })
@@ -219,6 +222,23 @@ export function ShopFooter({
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (shiftEditorOpen) {
+      setShiftOpenSnapshot({ ...shiftRef.current });
+      return;
+    }
+    setShiftOpenSnapshot(null);
+  }, [shiftEditorOpen]);
+
+  function revertFooterShiftToOpen() {
+    if (!shiftOpenSnapshot || shiftStatus === "saving") return;
+    shiftTouchedRef.current = true;
+    shiftRef.current = shiftOpenSnapshot;
+    setColumnShift(shiftOpenSnapshot);
+    setShiftDirty(!footerColumnShiftsEqual(shiftOpenSnapshot, shiftSavedRef.current));
+    setShiftStatus("idle");
+  }
 
   function updateColumnShift(key: FooterColumnId, value: number) {
     const next = {
@@ -275,18 +295,25 @@ export function ShopFooter({
   }, [columnShift, t]);
 
   function saveColumnShift() {
-    if (!adminAdjust || shiftStatus === "saving") return;
+    if (!adminAdjust || shiftStatus === "saving" || !shiftDirty) return;
     setShiftStatus("saving");
     void fetch("/api/admin/shop/footer-shift", {
       method: "PATCH",
       headers: { "content-type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify(shiftRef.current),
     })
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok) {
           setShiftStatus("error");
           return;
         }
+        const payload = (await response.json()) as Partial<FooterColumnShift>;
+        const saved = normalizeFooterColumnShift(payload);
+        shiftTouchedRef.current = true;
+        shiftSavedRef.current = saved;
+        shiftRef.current = saved;
+        setColumnShift(saved);
         setShiftDirty(false);
         setShiftStatus("saved");
         setShiftEditorOpen(false);
@@ -337,6 +364,12 @@ export function ShopFooter({
     scrollToSection("lookbook");
   }
 
+  const previewFooterTuning = adminAdjust && shiftEditorOpen;
+  const renderedColumnShift = useMemo(
+    () => footerColumnShiftForVitrine(columnShift, { previewTuning: previewFooterTuning }),
+    [columnShift, previewFooterTuning],
+  );
+
   return (
     <>
       <footer className="dingry-footer-stage dingry-footer-classic dingry-below-hero-surface dingry-gold-rule-top relative -mx-4 bg-[#050505] px-4 py-5 sm:-mx-6 sm:px-6 md:py-6 lg:-mx-8 lg:px-8">
@@ -367,11 +400,11 @@ export function ShopFooter({
               }}
             />
           ) : null}
-          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-x-12 lg:gap-x-16">
+          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-x-12 lg:items-start lg:gap-x-16">
             <div className="dingry-footer-brand flex flex-col items-center text-center sm:self-stretch sm:justify-between">
               <div
                 className="dingry-footer-col-shift flex w-full flex-col items-center"
-                style={columnShiftStyle(columnShift.logo, columnShift.logoY)}
+                style={columnShiftStyle(renderedColumnShift.logo, renderedColumnShift.logoY)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
                 <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white/55">
@@ -383,46 +416,41 @@ export function ShopFooter({
                 target="_blank"
                 rel="noreferrer"
                 className="dingry-footer-col-shift dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe mt-6 inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] sm:mt-8 md:mt-10 lg:mt-0 lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
-                style={columnShiftStyle(columnShift.instagram, columnShift.instagramY)}
+                style={columnShiftStyle(renderedColumnShift.instagram, renderedColumnShift.instagramY)}
               >
                 <InstagramIcon />
                 <span className="gold-text normal-case">@dingry_officiel</span>
               </a>
             </div>
 
-            <div className="dingry-footer-nav-grid grid w-full max-w-full grid-cols-1 items-start justify-items-start gap-y-5 lg:ms-auto lg:w-max lg:grid-cols-[max-content_max-content_max-content] lg:justify-self-end lg:gap-x-14 lg:gap-y-4">
+            <div className="min-w-0 w-full">
+            <div className="grid w-full max-w-full grid-cols-2 items-start justify-items-start gap-x-8 gap-y-4 sm:ms-auto sm:max-w-full sm:justify-self-end lg:grid-cols-[max-content_max-content_max-content] lg:gap-x-14">
             <FooterNavColumn
               title={footerCopy.brandColumn}
-              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
-              style={columnShiftStyle(columnShift.marque, columnShift.marqueY)}
+              className="dingry-footer-col-shift max-sm:row-start-3"
+              style={columnShiftStyle(renderedColumnShift.marque, renderedColumnShift.marqueY)}
             >
               <li>
                 <button type="button" onClick={() => goHeritage()} className={boutiqueLinkClass}>
                   {t("nav.heritage")}
                 </button>
               </li>
-              {BRAND_PAGE_SLUGS.map((slug) => (
-                <li key={slug}>
-                  <button
-                    type="button"
-                    onClick={() => router.push(shopBrandPageHref(resolvedBase, slug))}
-                    className={`${boutiqueLinkClass} text-white/40`}
-                  >
-                    {t(`brandPages.links.${slug}`)}
-                  </button>
-                </li>
-              ))}
               <li>
                 <button type="button" onClick={() => goLookbook()} className={boutiqueLinkClass}>
                   {t("nav.lookbook")}
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
+                  {t("footer.navContact")}
                 </button>
               </li>
             </FooterNavColumn>
 
             <FooterNavColumn
               title={footerCopy.boutiqueColumn}
-              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
-              style={columnShiftStyle(columnShift.boutique, columnShift.boutiqueY)}
+              className="dingry-footer-col-shift"
+              style={columnShiftStyle(renderedColumnShift.boutique, renderedColumnShift.boutiqueY)}
             >
               <li>
                 <button type="button" onClick={() => goCatalogue()} className={boutiqueLinkClass}>
@@ -434,18 +462,13 @@ export function ShopFooter({
                   {t("nav.atelier")}
                 </button>
               </li>
-              <li>
-                <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
-                  {t("footer.navContact")}
-                </button>
-              </li>
             </FooterNavColumn>
 
             <FooterNavColumn
               id="mentions-legales"
               title={footerCopy.legalColumn}
-              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
-              style={columnShiftStyle(columnShift.legal, columnShift.legalY)}
+              className="dingry-footer-col-shift max-sm:col-start-2 max-sm:row-start-3"
+              style={columnShiftStyle(renderedColumnShift.legal, renderedColumnShift.legalY)}
             >
               <li>
                 <button type="button" onClick={() => setLegalDoc("cgv")} className={boutiqueLinkClass}>
@@ -466,6 +489,7 @@ export function ShopFooter({
               ))}
             </FooterNavColumn>
             </div>
+            </div>
           </div>
 
           {adminAdjust && shiftEditorOpen ? (
@@ -475,6 +499,8 @@ export function ShopFooter({
                 modules={footerShiftModules}
                 activeId={shiftActiveColumn}
                 onSelect={(id) => setShiftActiveColumn(id as FooterColumnId)}
+                primaryNudgeMode="gaucheDroite"
+                secondaryNudgeMode="hautBas"
                 secondarySlider={{
                   value: columnShift[footerColumnShiftYKey(shiftActiveColumn)],
                   min: FOOTER_COLUMN_SHIFT_Y_MIN,
@@ -485,9 +511,13 @@ export function ShopFooter({
                   onChange: (value) => updateColumnShiftY(shiftActiveColumn, value),
                 }}
                 onSave={saveColumnShift}
+                onUndo={revertFooterShiftToOpen}
+                undoDisabled={
+                  !shiftOpenSnapshot || footerColumnShiftsEqual(columnShift, shiftOpenSnapshot)
+                }
                 onReset={resetColumnShift}
                 onClose={() => setShiftEditorOpen(false)}
-                saveDisabled={!shiftDirty}
+                saveDisabled={!shiftDirty && shiftStatus !== "error"}
                 saving={shiftStatus === "saving"}
                 saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
               />

@@ -46,10 +46,10 @@ export function useShopScalarValue({
   }, [shopPath, parse]);
 
   const persist = useCallback(
-    (payload: number) => {
-      if (!adminPersist) return;
+    (payload: number): Promise<boolean> => {
+      if (!adminPersist) return Promise.resolve(false);
       setSaveStatus("saving");
-      void fetch(adminPath, {
+      return fetch(adminPath, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(serialize(payload)),
@@ -57,19 +57,23 @@ export function useShopScalarValue({
         .then((response) => {
           if (!response.ok) {
             setSaveStatus("error");
-            return;
+            return null;
           }
           return response.json() as Promise<unknown>;
         })
         .then((saved) => {
-          if (saved === undefined) return;
+          if (saved === null || saved === undefined) return false;
           const next = parse(saved);
           valueRef.current = next;
           setValue(next);
           setDirty(false);
           setSaveStatus("saved");
+          return true;
         })
-        .catch(() => setSaveStatus("error"));
+        .catch(() => {
+          setSaveStatus("error");
+          return false;
+        });
     },
     [adminPath, adminPersist, parse, serialize],
   );
@@ -82,9 +86,9 @@ export function useShopScalarValue({
     setSaveStatus("idle");
   }, []);
 
-  const save = useCallback(() => {
-    if (!adminPersist || saveStatus === "saving") return;
-    persist(valueRef.current);
+  const save = useCallback((): Promise<boolean> => {
+    if (!adminPersist || saveStatus === "saving") return Promise.resolve(false);
+    return persist(valueRef.current);
   }, [adminPersist, persist, saveStatus]);
 
   const reset = useCallback(() => {

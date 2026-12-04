@@ -3,52 +3,345 @@
 }
 
 .panel {
+  --tune-gold: 212 175 55;
+  --tune-gold-bright: 243 229 181;
+  --tune-gold-dim: 184 151 46;
   position: relative;
   z-index: 1;
   margin-bottom: 0.85rem;
   display: grid;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem 1.05rem;
-  border: 1px solid rgb(201 162 39 / 0.72);
-  border-radius: 0.55rem;
-  background: rgb(5 5 5 / 0.97);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.85),
-    0 22px 56px rgb(0 0 0 / 0.92);
-  backdrop-filter: blur(14px);
+  gap: 0.9rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border-radius: 1rem;
+  background: rgb(5 5 5 / 0.72);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(16px) saturate(1.05);
+}
+
+.panel:global(.dingry-luxe-gold-frame) {
+  border-radius: 1rem;
+}
+
+/** Curseurs (footer, atelier, etc.) — bandeau horizontal, pas bloc vertical. */
+.panelDraggable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.panelDraggable:active {
+  cursor: grabbing;
+}
+
+.panelDraggable :is(input[type="range"], button, a, label, textarea, select) {
+  cursor: default;
+  touch-action: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+
+.panelBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem 0.65rem;
+  border-radius: 0.85rem;
+  background: rgb(5 5 5 / 0.68);
+}
+
+.panelBannerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  min-width: 0;
+}
+
+.panelBannerRow:last-child {
+  align-items: flex-end;
+}
+
+.panelBanner .panelHeader {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 12.5rem;
+}
+
+.panelBanner .panelHint {
+  padding: 0.4rem 0.5rem;
+}
+
+.panelBanner .panelHintTitle {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.panelBanner .panelHintDetail {
+  font-size: 9px;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 11rem;
+}
+
+.panelBanner .moduleRow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.panelBanner .moduleBtn {
+  padding: 0.4rem 0.6rem;
+  font-size: 9px;
+}
+
+.panelBannerSliders {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.35rem 0.85rem;
+  min-width: 0;
+}
+
+.panelBanner .sliderBlock {
+  flex: 1 1 11rem;
+  min-width: 9.5rem;
+  max-width: 17rem;
+  gap: 0.3rem;
+  padding: 0;
+}
+
+.panelBanner .sliderBlockLabel {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.panelBanner .sliderNudgeBtnGlyph {
+  width: 2.35rem;
+  height: 2.35rem;
+  min-width: 2.35rem;
+  min-height: 2.35rem;
+}
+
+/** Piste / thumb : `dingry-atelier-range` (globals) — ici layout bandeau uniquement. */
+.tuneRange {
+  width: 100%;
+  height: 2.85rem;
+  margin: 0.05rem 0 0.1rem;
+}
+
+.panelBanner .tuneRange {
+  height: 2.65rem;
+}
+
+.actionRowBanner {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+
+.actionRowBanner .actionBtnPrimary,
+.actionRowBanner .actionBtnSecondary {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 9px;
+}
+
+.shellHint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
 }
 
 .panelHint {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.45rem;
-  border-radius: 0.35rem;
-  background: rgb(0 0 0 / 0.55);
-  color: rgb(255 255 255 / 0.82);
-  line-height: 1.45;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.75rem;
+  background: rgb(16 18 24 / 0.88);
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+}
+
+.panelHint:active {
+  cursor: grabbing;
+}
+
+.panelHintBody {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.panelHintTitle {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(var(--tune-gold-bright) / 0.98);
+}
+
+.panelHintDetail {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.panelClose {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border-radius: 999px;
+  background: rgb(16 18 24 / 0.96);
+  color: rgb(var(--tune-gold-bright) / 0.95);
+  cursor: pointer;
+}
+
+.panelClose:hover {
+  border-color: rgb(var(--tune-gold) / 0.9);
+  color: #fff8e0;
+}
+
+.panelClose:focus-visible {
+  outline: 2px solid rgb(var(--tune-gold) / 0.85);
+  outline-offset: 2px;
+}
+
+.panelClose:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .panelHintGrip {
-  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  font-size: 14px;
   line-height: 1;
-  color: rgb(201 162 39 / 0.75);
+  color: rgb(var(--tune-gold) / 0.9);
 }
 
 .label {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.55rem;
   margin: 0;
-  padding: 0.35rem 0.4rem 0;
+  padding: 0.15rem 0.25rem 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: rgb(var(--tune-gold-bright) / 0.98);
+}
+
+.sliderBlock {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.15rem 0.25rem 0;
+}
+
+.sliderBlockLabel {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(var(--tune-gold-bright) / 0.98);
+}
+
+.sliderNudgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.sliderNudgeBtn {
+  flex: 1 1 auto;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgb(var(--tune-gold) / 0.45);
+  border-radius: 999px;
+  background: rgb(8 8 8 / 0.92);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgb(245 220 150 / 0.98);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgb(255 255 255 / 0.88);
+  cursor: pointer;
+}
+
+.sliderNudgeBtn:hover {
+  border-color: rgb(var(--tune-gold) / 0.85);
+  color: rgb(var(--tune-gold-bright) / 0.98);
+}
+
+.sliderNudgeBtn:focus-visible {
+  outline: 2px solid rgb(var(--tune-gold) / 0.85);
+  outline-offset: 2px;
+}
+
+.sliderNudgeBtn.sliderNudgeBtnGlyph {
+  flex: 0 0 auto;
+  min-height: unset;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.sliderNudgeBtnGlyph {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 0.75rem;
+  background: rgb(16 18 24 / 0.96);
+  transition: transform 0.14s ease;
+}
+
+.sliderNudgeBtnGlyph:global(.dingry-luxe-gold-frame) {
+  border-radius: 0.75rem;
+}
+
+.sliderNudgeBtnGlyph:active {
+  transform: scale(0.94);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.sliderNudgeIcon {
+  color: rgb(var(--tune-gold-bright) / 0.98);
+  flex-shrink: 0;
+}
+
+.sliderNudgeBtnGlyph:hover .sliderNudgeIcon {
+  color: #fff8e0;
 }
 
 .scopeRow {
@@ -58,20 +351,11 @@
 }
 
 .scopeBtn {
-  border: 1px solid rgb(201 162 39 / 0.38);
-  background: rgb(8 8 8 / 0.92);
-  padding: 0.4rem 0.55rem;
-  font-size: 8px;
+  padding: 0.45rem 0.75rem;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.82);
-}
-
-.scopeBtnActive {
-  border-color: rgb(201 162 39 / 0.92);
-  background: rgb(201 162 39 / 0.18);
-  color: rgb(245 220 150 / 0.98);
 }
 
 .scopeBody {
@@ -86,21 +370,52 @@
   gap: 0.35rem;
 }
 
-.moduleBtn {
-  border: 1px solid rgb(201 162 39 / 0.45);
-  background: rgb(12 12 12 / 0.95);
-  padding: 0.45rem 0.6rem;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.88);
+/** Or lisible sans dégradé / reflet (`gold-text`). */
+.tunePlainGold {
+  color: rgb(232 201 106 / 0.94);
 }
 
-.moduleBtnActive {
-  border-color: rgb(201 162 39 / 0.9);
-  background: rgb(201 162 39 / 0.14);
-  color: rgb(201 162 39 / 0.98);
+:global(.dingry-catalog-custom-tab--active) .tunePlainGold,
+:global(.dingry-nav-custom-tab--active) .tunePlainGold {
+  color: rgb(252 246 186 / 0.98);
+}
+
+.moduleBtn {
+  padding: 0.5rem 0.8rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actionBtnPrimary,
+.actionBtnSecondary {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.actionBtnPrimary:disabled,
+.actionBtnSecondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.actionBtnPrimary:focus-visible,
+.actionBtnSecondary:focus-visible {
+  outline: 2px solid rgb(var(--tune-gold) / 0.85);
+  outline-offset: 2px;
 }
 
 .pickable {
@@ -108,7 +423,7 @@
 }
 
 .pick {
-  outline: 1px solid rgb(201 162 39 / 0.85);
+  outline: 1px solid rgb(var(--tune-gold) / 0.85);
   outline-offset: 5px;
   border-radius: 2px;
 }
@@ -116,16 +431,38 @@
 :global(.dingry-admin-tune-host--rts-shift-pick) .pickable {
   position: relative;
   z-index: 50;
-  cursor: ns-resize;
+  cursor: grab;
   touch-action: none;
 }
 
 :global(.dingry-admin-tune-host--rts-shift-pick) .pick {
-  cursor: ns-resize;
-  box-shadow: 0 0 0 1px rgb(201 162 39 / 0.35);
+  cursor: grab;
+  box-shadow:
+    0 0 0 1px rgb(var(--tune-gold) / 0.45),
+    0 12px 28px rgb(0 0 0 / 0.35);
 }
 
-:global(.dingry-admin-tune-host--rts-shift-pick) .pick:active {
+:global(.dingry-admin-tune-host--rts-shift-pick) .pick::after {
+  content: "↕";
+  position: absolute;
+  top: -0.55rem;
+  right: -0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--tune-gold) / 0.85);
+  background: rgb(5 5 5 / 0.92);
+  font-size: 0.62rem;
+  line-height: 1;
+  color: rgb(var(--tune-gold-bright) / 0.98);
+  pointer-events: none;
+}
+
+:global(.dingry-admin-tune-host--rts-shift-pick) .pick:active,
+:global(.dingry-admin-tune-host--rts-shift-pick) .pickable:active {
   cursor: grabbing;
 }
 

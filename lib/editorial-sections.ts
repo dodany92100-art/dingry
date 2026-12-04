@@ -49,6 +49,7 @@ export const EDITORIAL_HERITAGE_BANNERS: readonly EditorialHeritageBannerDefinit
     backgroundSrc: EDITORIAL_BANNER_ASSETS.dingry,
     backgroundFallback: DINGRY_TEASING_HERO_SRC,
     mediaLayout: "leftPane",
+    mediaFit: "contain",
     hideLeftTitle: true,
     leadOnRightColumn: true,
   },

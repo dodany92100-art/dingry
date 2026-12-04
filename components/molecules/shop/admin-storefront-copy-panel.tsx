@@ -1,6 +1,17 @@
 "use client";
 
-import { useEffect, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
+import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
 import { CATALOG_FILTERS, type CatalogFilter } from "@/lib/catalog-category";
@@ -28,6 +39,19 @@ type PanelMode = "catalog" | "heritage" | "footer" | "editorial";
 
 export const ADMIN_STOREFRONT_PENCIL_BTN_CLASS =
   "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9a227]/50 bg-black/70 text-[#c9a227] shadow-[0_0_0_1px_rgb(0_0_0/0.35)] transition-colors hover:border-[#c9a227]/75 hover:bg-black/85";
+
+/** Boutons admin vitrine (texte + réglages) · empilés proprement sur mobile. */
+export function AdminStorefrontSectionTools({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("dingry-admin-storefront-tools", className)}>{children}</div>
+  );
+}
 
 const MODE_TITLES: Record<Exclude<PanelMode, "editorial">, string> = {
   catalog: "Titres du menu collection",
@@ -103,7 +127,15 @@ function AdminStorefrontCopyPanel({
   onClose,
 }: AdminStorefrontCopyPanelProps & { onClose: () => void }) {
   const { copy, saveCopy, saving } = useShopStorefrontCopy();
-  const [draft, setDraft] = useState<ShopStorefrontCopyConfig>(copy);
+  const [draft, setDraftState] = useState<ShopStorefrontCopyConfig>(copy);
+  const draftDirtyRef = useRef(false);
+  const setDraft = useCallback<Dispatch<SetStateAction<ShopStorefrontCopyConfig>>>(
+    (update) => {
+      draftDirtyRef.current = true;
+      setDraftState(update);
+    },
+    [],
+  );
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
   const [portalReady, setPortalReady] = useState(false);
   const [uploadingDetail, setUploadingDetail] = useState<"philosophy" | "founder" | null>(null);
@@ -121,7 +153,14 @@ function AdminStorefrontCopyPanel({
   }, []);
 
   useEffect(() => {
-    setDraft(copy);
+    draftDirtyRef.current = false;
+    setDraftState(copy);
+  }, [mode, editorialBannerId]);
+
+  useEffect(() => {
+    if (!draftDirtyRef.current) {
+      setDraftState(copy);
+    }
   }, [copy]);
 
   useEffect(() => {

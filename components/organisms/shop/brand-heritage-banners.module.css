@@ -41,6 +41,67 @@
   column-gap: clamp(0.75rem, 3vw, 2rem);
 }
 
+/** RTS — logo en haut à gauche, filet + accroche centrés sur toute la largeur en dessous. */
+.bannerHeadRts.bannerHeadWithRail {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  row-gap: clamp(0.45rem, 1.1vw, 0.7rem);
+  margin-bottom: 0.5rem;
+  padding-block: 0.55rem 0.5rem;
+}
+
+.bannerHeadRts.bannerHeadWithRail .bannerBrandLogoScaled {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.bannerHeadRts.bannerHeadWithRail > div:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+}
+
+.bannerHeadRts .bannerHeadRail {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  width: 100%;
+  max-width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+/** Même gabarit que le rail FYMA (.fymaStageRail .bannerHeadRail). */
+.bannerHeadRts .bannerHeadRule {
+  flex: 1 1 4.25rem;
+  min-width: 2rem;
+  max-width: 8.5rem;
+}
+
+.bannerHeadTriptychRailOnly.bannerHeadWithRail {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto;
+  margin-bottom: 0.35rem;
+  padding-block: 0.55rem 0.45rem;
+}
+
+.bannerHeadTriptychRailOnly .bannerHeadRail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  max-width: min(100%, 34rem);
+}
+
+.bannerHeadTriptychRailOnly > div:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  z-index: 2;
+}
+
 .bannerHeadFyma.bannerHeadWithRail {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
@@ -79,10 +140,21 @@
   letter-spacing: 0.08em;
   line-height: 1.25;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.92);
+  text-align: center;
 }
 
 @media (max-width: 767px) {
+  .bannerHeadTriptychRailOnly.bannerHeadWithRail {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto;
+    row-gap: 0;
+  }
+
+  .bannerHeadTriptychRailOnly .bannerHeadRail {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
   .bannerHeadWithRail {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -202,6 +274,18 @@
   right: auto;
 }
 
+.previewMediaLeftPane.previewMediaContain {
+  object-fit: contain;
+  object-position: center center;
+  padding: 0.65rem 0.85rem 0.65rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .previewMediaLeftPane.previewMediaContain {
+    padding: 0.85rem 1rem 0.85rem 1.35rem;
+  }
+}
+
 .previewMediaRightPane {
   width: 50%;
   left: auto;
@@ -278,6 +362,47 @@
 .previewCardRts {
   background: #000;
   min-height: 0;
+  overflow: clip;
+}
+
+/**
+ * RTS vitrine · décalages admin en marge (flux normal), pas en transform.
+ * Évite chevauchement texte / bouton et tient au resize.
+ */
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) {
+  container-type: normal;
+  --rts-shift-step: clamp(0.07rem, 0.2vw, 0.15rem);
+  overflow: visible;
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychTitle,
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCopy,
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCtaRow {
+  transform: none;
+}
+
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychTitle {
+  margin-top: calc(
+    clamp(0.25rem, 0.65vw, 0.45rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step)
+  );
+}
+
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCopy {
+  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step));
+  flex: 0 1 auto;
+}
+
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCtaRow {
+  margin-top: calc(
+    clamp(0.65rem, 1.2vw, 0.95rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step)
+  );
+}
+
+.previewCardRts .triptychBody {
+  font-size: clamp(0.7rem, 0.82vw, 0.84rem);
+  line-height: 1.4;
 }
 
 .previewCardFymaFull {
@@ -409,6 +534,75 @@
   }
 }
 
+/** ROCK THE STREET · en-tête intégré puis triptych (accroche centrée sur la carte). */
+.rtsStage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "triptych";
+  row-gap: clamp(0.35rem, 0.85vw, 0.55rem);
+  align-items: start;
+  padding: clamp(0.85rem, 1.6vw, 1.25rem) clamp(0.65rem, 1.5vw, 1.15rem)
+    clamp(0.55rem, 1vw, 0.85rem) clamp(1.15rem, 2.4vw, 1.85rem);
+  background: #000;
+}
+
+.rtsStageTop,
+.editorialCardHead {
+  grid-area: head;
+  display: grid;
+  width: 100%;
+  align-items: center;
+  column-gap: clamp(0.65rem, 2vw, 1.15rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+}
+
+.previewCard .editorialCardHead {
+  position: relative;
+  z-index: 3;
+  padding: clamp(0.55rem, 1.2vw, 0.85rem) clamp(0.85rem, 2vw, 1.35rem)
+    clamp(0.35rem, 0.75vw, 0.55rem);
+  background: #000;
+}
+
+.rtsStageTopLogo {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  align-self: end;
+}
+
+.rtsStageTopRail {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  max-width: min(100%, 34rem);
+}
+
+.rtsStageTopRail .bannerHeadRule {
+  flex: 1 1 4.25rem;
+  min-width: 1.5rem;
+  max-width: 8.5rem;
+}
+
+.rtsStageTopActions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+}
+
+.rtsStageTriptych {
+  grid-area: triptych;
+  width: 100%;
+  min-width: 0;
+}
+
 @media (max-width: 767px) {
   .fymaStage {
     grid-template-columns: minmax(0, 1fr);
@@ -419,6 +613,36 @@
       "copy"
       "photo";
     padding: 0.95rem 0 0.65rem 1.1rem;
+  }
+
+  .rtsStage {
+    padding: 0.95rem 0 0.65rem 1.1rem;
+  }
+
+  .rtsStageTop {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 0.55rem;
+    padding-right: 1rem;
+  }
+
+  .rtsStageTopLogo {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .rtsStageTopActions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .rtsStageTopRail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 100%;
   }
 
   .fymaStageRail {
@@ -495,23 +719,57 @@
   background: #000;
 }
 
-.triptychSymbol,
+.triptychBrandStack,
 .triptychTitle,
 .triptychCtaRow {
   align-self: center;
   text-align: center;
 }
 
+.triptychBrandStack {
+  display: flex;
+  width: 100%;
+  max-width: 12.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  margin: 0;
+  transform: translateY(calc(var(--e-rts-symbol-y, 0) * var(--rts-shift-step)));
+  transform-origin: top center;
+}
+
+.triptychWordmark {
+  display: block;
+  width: auto;
+  max-width: min(100%, calc(var(--e-head-max-w, 13.5) * 1rem));
+  height: calc(var(--e-head-h, 2.05) * 0.42rem);
+  object-fit: contain;
+  object-position: center;
+}
+
+.triptychBrandStackWordmarkOnly {
+  max-width: min(100%, 14rem);
+}
+
+.triptychWordmarkSolo {
+  height: calc(var(--e-head-h, 2.05) * 0.72rem);
+  max-width: min(100%, calc(var(--e-head-max-w, 13.5) * 1rem));
+}
+
 .triptychCopy {
   display: flex;
   width: 100%;
+  min-width: 0;
   min-height: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-direction: column;
   justify-content: flex-start;
   gap: clamp(0.45rem, 0.95vw, 0.7rem);
   padding-inline: clamp(0.15rem, 1.2vw, 0.65rem);
-  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step));
+  transform: translateY(calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step)));
+  transform-origin: top center;
 }
 
 .triptychCopy .triptychBody {
@@ -521,10 +779,10 @@
 
 .triptychSymbol {
   display: block;
-  width: min(10.5rem, 46vw);
+  width: min(8.5rem, 40vw);
   height: auto;
   flex-shrink: 0;
-  margin: calc(var(--e-rts-symbol-y, 0) * var(--rts-shift-step)) 0 0.1rem;
+  margin: 0;
 }
 
 .previewTitle,
@@ -537,12 +795,23 @@
 
 .triptychTitle {
   flex-shrink: 0;
-  margin: calc(clamp(0.35rem, 0.9vw, 0.65rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step)) 0 0;
+  margin: clamp(0.35rem, 0.9vw, 0.65rem) 0 0;
   max-width: min(100%, 20.5rem);
+  transform: translateY(calc(var(--e-rts-title-y, 0) * var(--rts-shift-step)));
+  transform-origin: top center;
   font-size: clamp(1.15rem, 2vw, 1.75rem);
   font-style: normal;
   line-height: 1.08;
   letter-spacing: -0.02em;
+}
+
+.triptychTitleRts {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(1rem, 1.65vw, 1.35rem);
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 .triptychTitleLine {
@@ -633,14 +902,48 @@
 .triptychCtaRow {
   flex-shrink: 0;
   margin-top: auto;
-  padding-top: calc(clamp(0.15rem, 0.35vw, 0.25rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step));
+  padding-top: clamp(0.15rem, 0.35vw, 0.25rem);
+  transform: translateY(calc(var(--e-rts-cta-y, 0) * var(--rts-shift-step)));
+  transform-origin: top center;
+}
+
+.triptychCenter[data-admin-rts-shift-pick="true"] {
+  justify-content: flex-start;
+  gap: clamp(0.55rem, 1.1vw, 0.85rem);
+}
+
+.triptychCenter[data-admin-rts-shift-pick="true"] .triptychCopy {
+  flex: 0 1 auto;
+}
+
+.triptychCenter[data-admin-rts-shift-pick="true"] .triptychCtaRow {
+  margin-top: clamp(0.35rem, 0.9vw, 0.65rem);
+}
+
+.triptychCenter[data-admin-rts-shift-drag="true"] {
+  user-select: none;
+}
+
+.triptychCenter[data-admin-rts-shift-pick="true"] .triptychCtaRow :is(button, a) {
+  pointer-events: none;
 }
 
 @media (max-width: 767px) {
   .previewCard.previewCardRts {
     min-height: 0;
-    overflow-x: clip;
-    overflow-y: visible;
+    overflow: clip;
+  }
+
+  .previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) {
+    --rts-shift-step: clamp(0.06rem, 0.32vw, 0.12rem);
+  }
+
+  .previewCardRts .triptychTitleRts {
+    font-size: clamp(0.92rem, 4.2vw, 1.12rem);
+  }
+
+  .previewCardRts .triptychBody {
+    font-size: clamp(0.72rem, 3.1vw, 0.82rem);
   }
 
   .triptychGrid {
@@ -654,13 +957,17 @@
 
   .triptychCenter {
     grid-area: center;
-    container-type: size;
-    --rts-shift-step: 1cqh;
-    min-height: 13.5rem;
+    min-height: 0;
     overflow: visible;
     justify-content: flex-start;
     padding-top: 0.75rem;
     padding-bottom: 0.85rem;
+  }
+
+  .triptychCenter[data-admin-rts-shift-pick="true"] {
+    container-type: size;
+    --rts-shift-step: 1cqh;
+    min-height: 13.5rem;
   }
 
   .triptychSideLeft {
@@ -684,7 +991,29 @@
 
 @media (min-width: 768px) {
   .previewCard.previewCardRts {
-    min-height: clamp(25rem, 32vw, 31rem);
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .rtsStageTopLogo {
+    height: calc(var(--e-head-h-sm, 4.35) * 1rem);
+  }
+
+  .previewCardRts .triptychGrid {
+    align-items: start;
+  }
+
+  .previewCardRts .triptychSide {
+    align-self: stretch;
+  }
+
+  .previewCardRts .triptychSideMedia {
+    min-height: clamp(14rem, 26vw, 21rem);
+    max-height: none;
+  }
+
+  .previewCardRts .triptychTitleRts {
+    font-size: clamp(0.95rem, 1.35vw, 1.22rem);
   }
 
   .triptychGrid {
@@ -698,23 +1027,42 @@
   }
 
   .triptychSymbol {
-    width: min(9.75rem, 14vw);
+    width: min(7.25rem, 11vw);
+  }
+
+  .triptychWordmark {
+    height: calc(var(--e-head-h-sm, 2.3) * 0.38rem);
+  }
+
+  .triptychWordmarkSolo {
+    height: calc(var(--e-head-h-sm, 2.3) * 0.62rem);
   }
 
   .triptychCenter {
-    justify-content: flex-start;
-    gap: clamp(0.45rem, 1vw, 0.75rem);
-    padding-top: clamp(0.7rem, 1.35vw, 1rem);
-    padding-bottom: clamp(0.65rem, 1.1vw, 0.9rem);
-    padding-inline: clamp(1rem, 2.2vw, 1.5rem);
+    justify-content: space-between;
+    gap: clamp(0.35rem, 0.85vw, 0.65rem);
+    padding-top: clamp(0.55rem, 1.1vw, 0.85rem);
+    padding-bottom: clamp(0.55rem, 1vw, 0.75rem);
+    padding-inline: clamp(0.85rem, 2vw, 1.35rem);
   }
 
   .triptychTitle {
-    margin-top: calc(clamp(0.45rem, 1vw, 0.75rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step));
+    margin-top: clamp(0.25rem, 0.65vw, 0.45rem);
   }
 
   .triptychBody {
-    line-height: 1.45;
+    font-size: clamp(0.78rem, 0.92vw, 0.88rem);
+    line-height: 1.42;
+  }
+
+  .triptychBodyClampHost .triptychBody[data-triptych-collapsible="true"] {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  .previewCardRts .triptychReadMore {
+    display: none;
   }
 }
 

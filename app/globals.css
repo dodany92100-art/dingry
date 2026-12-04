@@ -3971,10 +3971,17 @@ body {
 
 .dingry-sale-ui.dingry-cart-drawer-panel [data-cart-line],
 .dingry-sale-ui.dingry-cart-drawer-panel [data-cart-confirm],
-.dingry-sale-ui.dingry-cart-drawer-panel button,
-.dingry-sale-ui .dingry-checkout-pay-surface button,
-.dingry-sale-ui .dingry-checkout-pay-surface a {
+.dingry-sale-ui.dingry-cart-drawer-panel button:not(.dingry-gold-pill-btn):not(.rounded-full),
+.dingry-sale-ui .dingry-checkout-pay-surface button:not(.dingry-gold-pill-btn):not(.rounded-full),
+.dingry-sale-ui .dingry-checkout-pay-surface a:not(.rounded-full) {
   border-radius: 0;
+}
+
+.dingry-sale-ui.dingry-cart-drawer-panel .dingry-gold-pill-btn,
+.dingry-sale-ui.dingry-wishlist-drawer-panel .dingry-gold-pill-btn,
+.dingry-sale-ui.dingry-cart-drawer-panel button.rounded-full,
+.dingry-sale-ui.dingry-wishlist-drawer-panel button.rounded-full {
+  border-radius: 9999px;
 }
 
 .dingry-sale-ui .dingry-product-photo {
@@ -4208,34 +4215,12 @@ body {
   --footer-shift-scale: 1;
 }
 
-.dingry-footer-col-shift {
-  transform: translate(
-    calc(var(--footer-shift-x, 0) * var(--footer-shift-scale) * 1px),
-    calc(var(--footer-shift-y, 0) * var(--footer-shift-scale) * 1px)
-  );
-}
-
-@media (max-width: 767px) {
-  .dingry-footer-classic {
-    --footer-shift-scale: 0.65;
-  }
-
-  .dingry-footer-nav-grid {
-    max-width: 100%;
-  }
-
+@media (min-width: 1024px) {
   .dingry-footer-col-shift {
-    position: relative;
-    z-index: 0;
-  }
-}
-
-/** Vitrine mobile / tablette — colonnes nav empilées à gauche (Marque → Boutique → Légal). */
-@media (max-width: 1023px) {
-  .dingry-footer-nav-grid .dingry-footer-col-shift {
-    transform: none;
-    width: 100%;
-    max-width: 100%;
+    transform: translate(
+      calc(var(--footer-shift-x, 0) * var(--footer-shift-scale) * 1px),
+      calc(var(--footer-shift-y, 0) * var(--footer-shift-scale) * 1px)
+    );
   }
 }
 
@@ -4379,6 +4364,27 @@ body {
   cursor: grabbing;
 }
 
+/** Paire crayon / curseurs · vitrine admin (Origines, footer, bandeaux). */
+.dingry-admin-storefront-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .dingry-admin-storefront-tools {
+    gap: 0.3rem;
+  }
+
+  .dingry-admin-storefront-tools :is(button, a) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 .dingry-admin-tune-panel-bridge {
   position: absolute;
   inset-inline: clamp(0.5rem, 3vw, 1rem);
@@ -4389,8 +4395,6 @@ body {
 
 .dingry-admin-tune-panel-bridge--draggable {
   pointer-events: auto;
-  touch-action: none;
-  cursor: grab;
 }
 
 /** Modales admin vitrine · poignée titre (pouce). */
@@ -4413,9 +4417,6 @@ body {
   vertical-align: middle;
 }
 
-.dingry-admin-tune-panel-bridge--draggable:active {
-  cursor: grabbing;
-}
 
 .dingry-admin-tune-panel-bridge__anchor {
   transform: translateY(34%);
@@ -4428,8 +4429,12 @@ body {
   max-width: min(100%, 21.5rem);
 }
 
+.dingry-admin-tune-panel-bridge__anchor > [data-tune-layout="banner"] {
+  max-width: min(calc(100vw - 1.25rem), 56rem);
+}
+
 @media (max-width: 767px) {
-  .dingry-admin-tune-host--bridge-open {
+  .dingry-admin-tune-host--bridge-open:not(.dingry-admin-tune-host--bridge-floating) {
     padding-bottom: 7.25rem;
   }
 
@@ -4439,7 +4444,7 @@ body {
 
   /** Footer · 2 curseurs : panneau plus haut, marge bas d’écran. */
   .dingry-footer-stage .dingry-admin-tune-host--bridge-open {
-    padding-bottom: 10rem;
+    padding-bottom: 7.5rem;
   }
 
   .dingry-footer-stage .dingry-admin-tune-panel-bridge__anchor {
@@ -4453,8 +4458,10 @@ body {
 
 @media (min-width: 768px) {
   .dingry-admin-tune-panel-bridge {
-    inset-inline: auto clamp(0.85rem, 2.5vw, 1.75rem);
-    width: min(24rem, 46vw);
+    inset-inline: auto;
+    left: 50%;
+    right: auto;
+    width: min(56rem, calc(100vw - 2rem));
   }
 
   .dingry-admin-tune-panel-bridge__anchor {
@@ -4464,6 +4471,25 @@ body {
   .dingry-footer-stage .dingry-admin-tune-panel-bridge__anchor {
     transform: translateY(28%);
   }
+}
+
+.dingry-admin-tune-panel-bridge .dingry-atelier-range::-webkit-slider-thumb {
+  height: 1.35rem;
+  width: 1.35rem;
+  margin-top: -0.48rem;
+}
+
+.dingry-admin-tune-panel-bridge .dingry-atelier-range::-moz-range-thumb {
+  height: 1.35rem;
+  width: 1.35rem;
+}
+
+.dingry-admin-tune-panel-bridge .dingry-atelier-range::-webkit-slider-runnable-track {
+  height: 0.48rem;
+}
+
+.dingry-admin-tune-panel-bridge .dingry-atelier-range::-moz-range-track {
+  height: 0.48rem;
 }
 
 .dingry-footer-shift-range {

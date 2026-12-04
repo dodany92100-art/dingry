@@ -24,7 +24,7 @@ export async function PATCH(request: Request) {
   const shifts = normalizeRtsTriptychBlockShifts(body);
   try {
     const saved = await writeRtsTriptychBlockShifts(shifts);
-    return jsonNoStore(saved);
+    return jsonNoStore({ rtsTriptychBlockShifts: saved });
   } catch {
     return jsonNoStore({ error: "Enregistrement impossible." }, { status: 500 });
   }
