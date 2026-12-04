@@ -17,6 +17,19 @@ import { jsonNoStore } from "@/lib/http";
 
 export const runtime = "nodejs";
 
+export const LEGACY_ABSOLUTE_STOCK_PATCH_ERROR =
+  "Cette page est obsolète, recharge-la pour modifier le stock.";
+
+function rejectLegacyAbsoluteStockPatch(fields: {
+  stock?: number;
+  stockDelta?: number;
+}): ReturnType<typeof jsonNoStore> | null {
+  if (fields.stock !== undefined && fields.stockDelta === undefined) {
+    return jsonNoStore({ error: LEGACY_ABSOLUTE_STOCK_PATCH_ERROR }, { status: 400 });
+  }
+  return null;
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -82,10 +95,18 @@ export async function PATCH(
 
       const clearImage = formData.get("clearImage") === "1";
       const clearImageBack = formData.get("clearImageBack") === "1";
+
+      const patch = { ...parsed.fields };
+      const legacyStock = rejectLegacyAbsoluteStockPatch(patch);
+      if (legacyStock) return legacyStock;
+
       const product = await updateProduct(
         id,
         {
-          ...parsed.fields,
+          ...patch,
+          ...(typeof patch.stockDelta === "number"
+            ? { strictStockDelta: true as const }
+            : {}),
           ...(clearImage ? { clearImage: true } : {}),
           ...(clearImageBack ? { clearImageBack: true } : {}),
           ...(fileBack ? { versoFile: fileBack } : {}),
@@ -106,7 +127,10 @@ export async function PATCH(
     }
 
     if (typeof body.stockDelta === "number") {
-      const product = await updateProduct(id, { stockDelta: body.stockDelta });
+      const product = await updateProduct(id, {
+        stockDelta: body.stockDelta,
+        strictStockDelta: true,
+      });
       revalidateShopCatalog();
       return jsonNoStore({ product });
     }
@@ -121,7 +145,15 @@ export async function PATCH(
     if (parsed.error) {
       return jsonNoStore({ error: parsed.error }, { status: 400 });
     }
-    const product = await updateProduct(id, parsed.fields);
+
+    const patch = { ...parsed.fields };
+    const legacyStock = rejectLegacyAbsoluteStockPatch(patch);
+    if (legacyStock) return legacyStock;
+
+    const product = await updateProduct(id, {
+      ...patch,
+      ...(typeof patch.stockDelta === "number" ? { strictStockDelta: true as const } : {}),
+    });
     revalidateShopCatalog();
     return jsonNoStore({ product });
   } catch (error) {

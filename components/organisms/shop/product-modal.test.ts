@@ -10,6 +10,7 @@ import {
 } from "@/components/organisms/shop/product-modal";
 
 const modalPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "product-modal.tsx");
+const modalCssPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "product-modal.module.css");
 
 describe("product-modal (MWG)", () => {
   it("expose un id de titre pour aria-labelledby", () => {
@@ -29,6 +30,18 @@ describe("product-modal (MWG)", () => {
     expect(source).toMatch(/role="dialog"/);
     expect(source).toMatch(/aria-modal="true"/);
     expect(source).toMatch(/aria-labelledby=\{DINGRY_PRODUCT_MODAL_TITLE_ID\}/);
+  });
+
+  it("mobile PDP : aligne le scroll sur desktop sans toucher au breakpoint ≥768px", () => {
+    const css = readFileSync(modalCssPath, "utf8");
+    expect(css).toMatch(/@media \(max-width: 767px\)/);
+    expect(css).toMatch(/\.dingryPdpDark \.bodyScroll \.keyPoints/);
+    expect(css).toMatch(/max-height: min\(46dvh, 26rem\)/);
+    expect(css).toMatch(/\.dingryPdpDark \.purchaseDock[\s\S]*position: static/);
+    const desktopHide = css.indexOf("@media (min-width: 768px)");
+    const mobileBlock = css.indexOf("PDP mobile : même hiérarchie");
+    expect(mobileBlock).toBeGreaterThan(-1);
+    expect(desktopHide).toBeGreaterThan(-1);
   });
 });
 

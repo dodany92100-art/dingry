@@ -13,6 +13,8 @@ import {
 import {
   adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
+  adminTuneHostClass,
   buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
@@ -22,6 +24,12 @@ import {
   DEFAULT_ORIGINES_PREVIEW_OPACITY,
   originesPreviewObjectPosition,
 } from "@/lib/origines-preview-focus";
+import { cn } from "@/lib/utils";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import {
+  snapAdminTuneAxis,
+  snapAdminTuneAxisNearest,
+} from "@/lib/admin-tune-snap";
 import styles from "./heritage-section.module.css";
 
 type HeritageSectionProps = {
@@ -107,7 +115,9 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   }
 
   function updateFocusY(next: number) {
-    const y = clampOriginesPreviewFocusY(next);
+    const y = clampOriginesPreviewFocusY(
+      snapAdminTuneAxisNearest(next, [50, DEFAULT_ORIGINES_PREVIEW_FOCUS_Y], 8),
+    );
     focusTouchedRef.current = true;
     adjustRef.current.y = y;
     setFocusY(y);
@@ -116,7 +126,9 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   }
 
   function updateOpacity(next: number) {
-    const nextOpacity = clampOriginesPreviewOpacity(next);
+    const nextOpacity = clampOriginesPreviewOpacity(
+      snapAdminTuneAxis(next, DEFAULT_ORIGINES_PREVIEW_OPACITY, 8),
+    );
     focusTouchedRef.current = true;
     adjustRef.current.opacity = nextOpacity;
     setOpacity(nextOpacity);
@@ -183,22 +195,12 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
         </div>
       </div>
 
-      {adminAdjust && focusEditorOpen ? (
-        <BannerAdminSmartTunePanel
-          hint="Choisissez Cadrage ou Opacité · un curseur."
-          modules={originesTuneModules}
-          activeId={focusActiveModule}
-          onSelect={(id) => setFocusActiveModule(id as "focusY" | "opacity")}
-          onSave={saveOriginesAdjust}
-          onReset={resetOriginesAdjust}
-          onClose={() => setFocusEditorOpen(false)}
-          saveDisabled={!focusDirty}
-          saving={focusStatus === "saving"}
-          saveLabel={adminSmartTuneSaveLabel(focusDirty, focusStatus)}
-        />
-      ) : null}
-
-      <div className={styles.previewCard}>
+      <div
+        className={cn(
+          styles.previewCard,
+          adminTuneHostClass(adminAdjust && focusEditorOpen),
+        )}
+      >
         <figure
           className={styles.previewFigure}
           style={
@@ -224,6 +226,38 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
             decoding="async"
           />
         </figure>
+        {adminAdjust && focusEditorOpen ? (
+          <AdminTuneAlignmentGuides
+            className="dingry-origines-tune-guides"
+            {...(focusActiveModule === "focusY"
+              ? {
+                  vertical: { value: focusY, snapTo: 50, label: "cadrage · 50 %" },
+                }
+              : {
+                  vertical: {
+                    value: opacity,
+                    snapTo: DEFAULT_ORIGINES_PREVIEW_OPACITY,
+                    label: "opacité · 100 %",
+                  },
+                })}
+          />
+        ) : null}
+        {adminAdjust && focusEditorOpen ? (
+          <BannerAdminTunePanelBridge dragKey="origines-preview">
+            <BannerAdminSmartTunePanel
+              hint="Origines · repères or · aimant cadrage 50 % / opacité 100 %"
+              modules={originesTuneModules}
+              activeId={focusActiveModule}
+              onSelect={(id) => setFocusActiveModule(id as "focusY" | "opacity")}
+              onSave={saveOriginesAdjust}
+              onReset={resetOriginesAdjust}
+              onClose={() => setFocusEditorOpen(false)}
+              saveDisabled={!focusDirty}
+              saving={focusStatus === "saving"}
+              saveLabel={adminSmartTuneSaveLabel(focusDirty, focusStatus)}
+            />
+          </BannerAdminTunePanelBridge>
+        ) : null}
         <div className={styles.previewStory}>
           <h2 className={styles.previewStoryTitle}>{band.bandTitle}</h2>
           <p className={styles.previewStoryBody}>{band.bandTeaser}</p>

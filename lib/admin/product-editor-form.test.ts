@@ -6,6 +6,7 @@ import {
   parseColorDeclinationsInput,
   productEditorFormFrom,
   sectionDirtyFlags,
+  stockPatchForProductSave,
 } from "@/lib/admin/product-editor-form";
 import type { AdminProduct } from "@/lib/admin/types";
 
@@ -48,10 +49,45 @@ describe("product-editor-form", () => {
     expect(formStateMatchesBaseline({ ...form, price: "46" }, base)).toBe(false);
   });
 
-  it("sectionDirtyFlags marque price quand le stock change", () => {
+  it("sectionDirtyFlags marque stock (pas price) quand seul le stock change", () => {
     const form = productEditorFormFrom(sampleProduct());
     const baseline = productEditorFormFrom(sampleProduct());
-    expect(sectionDirtyFlags({ ...form, stock: "5" }, baseline, false).price).toBe(true);
+    const flags = sectionDirtyFlags({ ...form, stock: "5" }, baseline, false);
+    expect(flags.stock).toBe(true);
+    expect(flags.price).toBe(false);
+  });
+
+  it("enregistrement fiche : prix seul sans stock ; écart +2 si 10→12", () => {
+    const baseline = productEditorFormFrom(sampleProduct({ stock: 10 }));
+    const priceOnly = { ...baseline, price: "46" };
+    const dirtyPrice = sectionDirtyFlags(priceOnly, baseline, false);
+    const fdPrice = buildFormDataComplete(
+      priceOnly,
+      null,
+      null,
+      "draft",
+      undefined,
+      undefined,
+      undefined,
+      stockPatchForProductSave("99", priceOnly, baseline, dirtyPrice),
+    );
+    expect(fdPrice.has("stock")).toBe(false);
+    expect(fdPrice.has("stockDelta")).toBe(false);
+
+    const stockChanged = { ...baseline, stock: "12" };
+    const dirtyStock = sectionDirtyFlags(stockChanged, baseline, false);
+    const fdStock = buildFormDataComplete(
+      stockChanged,
+      null,
+      null,
+      "draft",
+      undefined,
+      undefined,
+      undefined,
+      stockPatchForProductSave("99", stockChanged, baseline, dirtyStock),
+    );
+    expect(fdStock.get("stockDelta")).toBe("2");
+    expect(fdStock.has("stock")).toBe(false);
   });
 
   it("parseColorDeclinationsInput déduplique sans sensibilité à la casse", () => {

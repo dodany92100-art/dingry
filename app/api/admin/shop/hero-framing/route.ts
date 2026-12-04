@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { jsonNoStore } from "@/lib/http";
 import {
   normalizeShopHeroFramingMap,
+  normalizeShopHeroFramingViewport,
   normalizeShopHeroSlideFraming,
   type ShopHeroSlideFraming,
 } from "@/lib/shop-hero-framing";
@@ -74,15 +75,35 @@ export async function PATCH(request: Request) {
       scale: 1,
     };
 
-  const framing = normalizeShopHeroSlideFraming(
+  const viewport = record.viewport === "mobile" ? "mobile" : "desktop";
+  const patchViewport = normalizeShopHeroFramingViewport(
     framingRaw as Partial<ShopHeroSlideFraming>,
     base,
   );
 
   try {
     const current = await readShopHeroFramingMap();
+  const previous = current[slideId] ?? base;
+  const nextSlideFraming: ShopHeroSlideFraming =
+    viewport === "mobile"
+      ? normalizeShopHeroSlideFraming(
+          {
+            focalX: previous.focalX,
+            focalY: previous.focalY,
+            scale: previous.scale,
+            mobile: patchViewport,
+          },
+          base,
+        )
+      : normalizeShopHeroSlideFraming(
+          {
+            ...patchViewport,
+            mobile: previous.mobile,
+          },
+          base,
+        );
     const merged = normalizeShopHeroFramingMap(
-      { ...current, [slideId]: framing },
+      { ...current, [slideId]: nextSlideFraming },
       DEFAULT_SHOP_HERO_FRAMING_DEFAULTS,
     );
     const saved = await writeShopHeroFramingMap(merged);

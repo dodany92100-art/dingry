@@ -30,9 +30,15 @@ export type SectionDirtyFlags = {
   general: boolean;
   sizes: boolean;
   price: boolean;
+  stock: boolean;
   media: boolean;
   story: boolean;
 };
+
+export type ProductEditorStockPatch =
+  | { mode: "omit" }
+  | { mode: "absolute" }
+  | { mode: "delta"; delta: number };
 
 export function colorDeclinationsLabel(colors: readonly string[]): string {
   return colors.map((item) => item.trim()).filter(Boolean).join(", ");
@@ -194,10 +200,24 @@ export function sectionDirtyFlags(
   const sizes =
     !sizesEqual(form.sizes, baseline.sizes) ||
     (pants && form.variant.trim() !== baseline.variant.trim());
-  const price =
-    Number(form.price) !== Number(baseline.price) || Number(form.stock) !== Number(baseline.stock);
+  const price = Number(form.price) !== Number(baseline.price);
+  const stock = Number(form.stock) !== Number(baseline.stock);
   const story = !formStoryMatchesBaseline(form, baseline);
-  return { general, sizes, price, media: mediaPending, story };
+  return { general, sizes, price, stock, media: mediaPending, story };
+}
+
+export function stockPatchForProductSave(
+  editingId: string | null,
+  form: ProductEditorFormState,
+  baseline: ProductEditorFormState,
+  dirty: Pick<SectionDirtyFlags, "stock">,
+): ProductEditorStockPatch {
+  if (!editingId) return { mode: "absolute" };
+  if (!dirty.stock) return { mode: "omit" };
+  const next = Math.floor(Number(form.stock));
+  const initial = Math.floor(Number(baseline.stock));
+  if (!Number.isInteger(next) || !Number.isInteger(initial)) return { mode: "omit" };
+  return { mode: "delta", delta: next - initial };
 }
 
 export function hydrateProductEditorModalUi(
@@ -264,6 +284,7 @@ export function buildFormDataForScope(
   pantsVariantOverride?: string,
   preuploadedRecto?: AdminImageUploadResponse | null,
   preuploadedVerso?: AdminImageUploadResponse | null,
+  stockPatch: ProductEditorStockPatch = { mode: "absolute" },
 ): FormData {
   const formData = new FormData();
   if (scope === "product") {
@@ -274,7 +295,11 @@ export function buildFormDataForScope(
     formData.set("brand", form.brand);
     formData.set("collection", form.collection);
     formData.set("price", form.price);
-    formData.set("stock", form.stock.trim());
+    if (stockPatch.mode === "absolute") {
+      formData.set("stock", form.stock.trim());
+    } else if (stockPatch.mode === "delta" && stockPatch.delta !== 0) {
+      formData.set("stockDelta", String(stockPatch.delta));
+    }
     formData.set("sizes", form.sizes.join(","));
     formData.set("colorDeclinations", resolvedColorDeclinations(form).join(","));
     formData.set("publishStatus", publishStatus);
@@ -308,6 +333,7 @@ export function buildFormDataComplete(
   pantsVariantOverride?: string,
   preuploadedRecto?: AdminImageUploadResponse | null,
   preuploadedVerso?: AdminImageUploadResponse | null,
+  stockPatch: ProductEditorStockPatch = { mode: "absolute" },
 ): FormData {
   const formData = buildFormDataForScope(
     form,
@@ -318,6 +344,7 @@ export function buildFormDataComplete(
     pantsVariantOverride,
     preuploadedRecto,
     preuploadedVerso,
+    stockPatch,
   );
   appendStoryFields(formData, form);
   return formData;

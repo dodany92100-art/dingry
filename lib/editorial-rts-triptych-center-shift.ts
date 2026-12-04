@@ -1,7 +1,13 @@
 import type { CSSProperties } from "react";
 
-export const RTS_TRIPTYCH_CENTER_SHIFT_MIN = -160;
-export const RTS_TRIPTYCH_CENTER_SHIFT_MAX = 160;
+/** Décalage vertical admin RTS · % de la hauteur de la colonne centrale (unités `cqh` en CSS). */
+export const RTS_TRIPTYCH_CENTER_SHIFT_MIN = -35;
+export const RTS_TRIPTYCH_CENTER_SHIFT_MAX = 35;
+
+/** Hauteur de référence pour migrer les anciennes valeurs px → %. */
+const RTS_TRIPTYCH_LEGACY_PX_REF_HEIGHT = 520;
+/** Au-delà de ce seuil absolu, une valeur stockée est traitée comme px legacy. */
+const RTS_TRIPTYCH_LEGACY_PX_THRESHOLD = 36;
 
 export type RtsTriptychBlockId = "symbol" | "title" | "copy" | "cta";
 
@@ -31,12 +37,31 @@ export const DEFAULT_RTS_TRIPTYCH_BLOCK_SHIFTS: RtsTriptychBlockShifts = {
 /** @deprecated Ancien scalaire unique — migration automatique vers les 4 blocs. */
 export const DEFAULT_RTS_TRIPTYCH_CENTER_SHIFT_PX = 0;
 
-export function clampRtsTriptychCenterShiftPx(value: number): number {
+export function clampRtsTriptychBlockShiftPct(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(
     RTS_TRIPTYCH_CENTER_SHIFT_MAX,
     Math.max(RTS_TRIPTYCH_CENTER_SHIFT_MIN, Math.round(value)),
   );
+}
+
+/** @deprecated Nom historique (px) — valeurs en % hauteur colonne. */
+export function clampRtsTriptychCenterShiftPx(value: number): number {
+  return clampRtsTriptychBlockShiftPct(value);
+}
+
+function pxLegacyToPct(px: number): number {
+  return clampRtsTriptychBlockShiftPct(
+    Math.round((px / RTS_TRIPTYCH_LEGACY_PX_REF_HEIGHT) * 100),
+  );
+}
+
+function coerceStoredShift(raw: number): number {
+  if (!Number.isFinite(raw)) return 0;
+  if (Math.abs(raw) >= RTS_TRIPTYCH_LEGACY_PX_THRESHOLD) {
+    return pxLegacyToPct(raw);
+  }
+  return clampRtsTriptychBlockShiftPct(raw);
 }
 
 export function normalizeRtsTriptychBlockShifts(input: unknown): RtsTriptychBlockShifts {
@@ -51,12 +76,12 @@ export function normalizeRtsTriptychBlockShifts(input: unknown): RtsTriptychBloc
 
   for (const id of Object.keys(base) as RtsTriptychBlockId[]) {
     const raw = nested[id];
-    if (typeof raw === "number") base[id] = clampRtsTriptychCenterShiftPx(raw);
+    if (typeof raw === "number") base[id] = coerceStoredShift(raw);
   }
 
   const legacy = record.rtsTriptychCenterShiftPx;
   if (typeof legacy === "number") {
-    const y = clampRtsTriptychCenterShiftPx(legacy);
+    const y = pxLegacyToPct(legacy);
     if (base.title === 0) base.title = y;
     if (base.copy === 0) base.copy = y;
     if (base.cta === 0) base.cta = y;
@@ -70,12 +95,13 @@ export function normalizeRtsTriptychCenterShiftPx(input: unknown): number {
   return normalizeRtsTriptychBlockShifts(input).title;
 }
 
+/** Variables CSS unitaires (% → `calc(var * 1cqh / 100)` sur `.triptychCenter`). */
 export function rtsTriptychCenterShiftStyle(shifts: RtsTriptychBlockShifts): CSSProperties {
   const s = normalizeRtsTriptychBlockShifts(shifts);
   return {
-    "--e-rts-symbol-y": `${s.symbol}px`,
-    "--e-rts-title-y": `${s.title}px`,
-    "--e-rts-copy-y": `${s.copy}px`,
-    "--e-rts-cta-y": `${s.cta}px`,
+    "--e-rts-symbol-y": String(s.symbol),
+    "--e-rts-title-y": String(s.title),
+    "--e-rts-copy-y": String(s.copy),
+    "--e-rts-cta-y": String(s.cta),
   } as CSSProperties;
 }

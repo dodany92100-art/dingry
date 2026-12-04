@@ -9,6 +9,7 @@ import {
   type RtsTriptychBlockShifts,
 } from "@/lib/editorial-rts-triptych-center-shift";
 import { useShopJsonMap } from "@/hooks/use-shop-json-map";
+import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 
 const SHOP_PATH = "/api/shop/editorial-rts-triptych-center-shift";
 const ADMIN_PATH = "/api/admin/shop/editorial-rts-triptych-center-shift";
@@ -28,7 +29,7 @@ export function useEditorialRtsTriptychCenterShift(adminAdjust: boolean) {
 
   const updateRtsTriptychBlockShift = useCallback(
     (id: RtsTriptychBlockId, value: number) => {
-      updateKey(id, clampRtsTriptychCenterShiftPx(value));
+      updateKey(id, clampRtsTriptychCenterShiftPx(snapAdminTuneAxis(value, 0)));
     },
     [updateKey],
   );

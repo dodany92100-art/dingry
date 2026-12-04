@@ -21,17 +21,29 @@ import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
   AdminStorefrontCopyTrigger,
 } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import { snapFooterColumnShiftAxis } from "@/lib/footer-column-shift-snap";
 import {
   adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
+  adminTuneHostClass,
   buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
 import {
   clampFooterColumnShift,
+  clampFooterColumnShiftY,
   DEFAULT_FOOTER_COLUMN_SHIFT,
-  FOOTER_COLUMN_SHIFT_MAX,
-  FOOTER_COLUMN_SHIFT_MIN,
+  FOOTER_COLUMN_IDS,
+  FOOTER_COLUMN_SHIFT_SLIDER_MAX,
+  FOOTER_COLUMN_SHIFT_SLIDER_MIN,
+  FOOTER_COLUMN_SHIFT_SLIDER_STEP,
+  FOOTER_COLUMN_SHIFT_Y_MAX,
+  FOOTER_COLUMN_SHIFT_Y_MIN,
+  FOOTER_COLUMN_SHIFT_Y_STEP,
+  footerColumnShiftYKey,
   normalizeFooterColumnShift,
+  type FooterColumnId,
   type FooterColumnShift,
 } from "@/lib/footer-column-shift";
 
@@ -39,7 +51,6 @@ const DINGRY_INSTAGRAM_URL = "https://www.instagram.com/dingry_officiel/";
 
 const LEGAL_CLOSING_IDS = new Set<LegalDocId>(["cgv", "rgpd", "retours", "livraison", "expedition"]);
 
-const FOOTER_SHIFT_KEYS = Object.keys(DEFAULT_FOOTER_COLUMN_SHIFT) as (keyof FooterColumnShift)[];
 
 const FOOTER_LEGAL_LINKS: { id: LegalDocId; labelKey: "privacy" | "shipping" | "pricing" | "returns" }[] = [
   { id: "rgpd", labelKey: "privacy" },
@@ -159,8 +170,11 @@ type ShopFooterProps = {
   adminAdjust?: boolean;
 };
 
-function columnShiftStyle(px: number): CSSProperties {
-  return { "--footer-shift": `${px}px` } as CSSProperties;
+function columnShiftStyle(x: number, y: number): CSSProperties {
+  return {
+    "--footer-shift-x": String(x),
+    "--footer-shift-y": String(y),
+  } as CSSProperties;
 }
 
 export function ShopFooter({
@@ -183,7 +197,7 @@ export function ShopFooter({
   const [shiftStatus, setShiftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
-  const [shiftActiveColumn, setShiftActiveColumn] = useState<keyof FooterColumnShift>("marque");
+  const [shiftActiveColumn, setShiftActiveColumn] = useState<FooterColumnId>("marque");
   const shiftRef = useRef<FooterColumnShift>(DEFAULT_FOOTER_COLUMN_SHIFT);
   const shiftTouchedRef = useRef(false);
   const legalBundle = legalDocumentsForLocale(locale);
@@ -206,8 +220,24 @@ export function ShopFooter({
     };
   }, []);
 
-  function updateColumnShift(key: keyof FooterColumnShift, value: number) {
-    const next = { ...shiftRef.current, [key]: clampFooterColumnShift(value) };
+  function updateColumnShift(key: FooterColumnId, value: number) {
+    const next = {
+      ...shiftRef.current,
+      [key]: clampFooterColumnShift(snapFooterColumnShiftAxis(value)),
+    };
+    shiftTouchedRef.current = true;
+    shiftRef.current = next;
+    setColumnShift(next);
+    setShiftDirty(true);
+    setShiftStatus("idle");
+  }
+
+  function updateColumnShiftY(key: FooterColumnId, value: number) {
+    const yKey = footerColumnShiftYKey(key);
+    const next = {
+      ...shiftRef.current,
+      [yKey]: clampFooterColumnShiftY(snapFooterColumnShiftAxis(value)),
+    };
     shiftTouchedRef.current = true;
     shiftRef.current = next;
     setColumnShift(next);
@@ -225,18 +255,19 @@ export function ShopFooter({
   }
 
   const footerShiftModules = useMemo(() => {
-    const labels: Record<keyof FooterColumnShift, string> = {
+    const labels: Record<FooterColumnId, string> = {
       marque: t("footer.brandColumn"),
       boutique: t("footer.boutiqueColumn"),
       legal: t("footer.legalModalEyebrow"),
       logo: "Logo",
       instagram: "Instagram",
     };
-    return buildNumericSliderModules(FOOTER_SHIFT_KEYS, {
+    return buildNumericSliderModules(FOOTER_COLUMN_IDS, {
       labels,
       values: columnShift,
-      min: FOOTER_COLUMN_SHIFT_MIN,
-      max: FOOTER_COLUMN_SHIFT_MAX,
+      min: FOOTER_COLUMN_SHIFT_SLIDER_MIN,
+      max: FOOTER_COLUMN_SHIFT_SLIDER_MAX,
+      step: FOOTER_COLUMN_SHIFT_SLIDER_STEP,
       onChange: updateColumnShift,
       formatValueLabel: (_key, value, label) => `${label} · ${value}px`,
       formatAriaLabel: (_key, label) => `Décalage horizontal · ${label}`,
@@ -309,42 +340,38 @@ export function ShopFooter({
   return (
     <>
       <footer className="dingry-footer-stage dingry-footer-classic dingry-below-hero-surface dingry-gold-rule-top relative -mx-4 bg-[#050505] px-4 py-5 sm:-mx-6 sm:px-6 md:py-6 lg:-mx-8 lg:px-8">
-        <div className="w-full">
+        <div className={adminTuneHostClass(adminAdjust && shiftEditorOpen, "w-full")}>
           {adminAdjust ? (
             <div className="mb-2 flex items-center gap-1">
               <AdminStorefrontCopyTrigger mode="footer" ariaLabel="Modifier les textes du footer" />
+              {!shiftEditorOpen ? (
+                <button
+                  type="button"
+                  className={ADMIN_STOREFRONT_PENCIL_BTN_CLASS}
+                  aria-label="Régler le placement du footer"
+                  onClick={() => setShiftEditorOpen(true)}
+                >
+                  <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                </button>
+              ) : null}
             </div>
           ) : null}
-          {adminAdjust ? (
-            shiftEditorOpen ? (
-              <BannerAdminSmartTunePanel
-                hint="Choisissez une colonne du footer · un curseur horizontal."
-                modules={footerShiftModules}
-                activeId={shiftActiveColumn}
-                onSelect={(id) => setShiftActiveColumn(id as keyof FooterColumnShift)}
-                onSave={saveColumnShift}
-                onReset={resetColumnShift}
-                onClose={() => setShiftEditorOpen(false)}
-                saveDisabled={!shiftDirty}
-                saving={shiftStatus === "saving"}
-                saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
-              />
-            ) : (
-              <button
-                type="button"
-                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} mb-3`}
-                aria-label="Régler le placement du footer"
-                onClick={() => setShiftEditorOpen(true)}
-              >
-                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-              </button>
-            )
+          {adminAdjust && shiftEditorOpen ? (
+            <AdminTuneAlignmentGuides
+              className="dingry-footer-shift-guides"
+              horizontal={{ value: columnShift[shiftActiveColumn], snapTo: 0, label: "centre · 0 px" }}
+              vertical={{
+                value: columnShift[footerColumnShiftYKey(shiftActiveColumn)],
+                snapTo: 0,
+                label: "centre · 0 px",
+              }}
+            />
           ) : null}
           <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-x-12 lg:gap-x-16">
             <div className="dingry-footer-brand flex flex-col items-center text-center sm:self-stretch sm:justify-between">
               <div
                 className="dingry-footer-col-shift flex w-full flex-col items-center"
-                style={columnShiftStyle(columnShift.logo)}
+                style={columnShiftStyle(columnShift.logo, columnShift.logoY)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
                 <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white/55">
@@ -356,18 +383,18 @@ export function ShopFooter({
                 target="_blank"
                 rel="noreferrer"
                 className="dingry-footer-col-shift dingry-catalog-custom-tab dingry-nav-custom-tab dingry-interactive-luxe mt-6 inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.16em] sm:mt-8 md:mt-10 lg:mt-0 lg:px-4 lg:text-[10px] lg:tracking-[0.18em]"
-                style={columnShiftStyle(columnShift.instagram)}
+                style={columnShiftStyle(columnShift.instagram, columnShift.instagramY)}
               >
                 <InstagramIcon />
                 <span className="gold-text normal-case">@dingry_officiel</span>
               </a>
             </div>
 
-            <div className="grid w-full max-w-full grid-cols-2 items-start justify-items-start gap-x-8 gap-y-4 sm:ms-auto sm:w-max sm:justify-self-end lg:grid-cols-[max-content_max-content_max-content] lg:gap-x-14">
+            <div className="dingry-footer-nav-grid grid w-full max-w-full grid-cols-1 items-start justify-items-start gap-y-5 lg:ms-auto lg:w-max lg:grid-cols-[max-content_max-content_max-content] lg:justify-self-end lg:gap-x-14 lg:gap-y-4">
             <FooterNavColumn
               title={footerCopy.brandColumn}
-              className="dingry-footer-col-shift max-sm:row-start-3"
-              style={columnShiftStyle(columnShift.marque)}
+              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
+              style={columnShiftStyle(columnShift.marque, columnShift.marqueY)}
             >
               <li>
                 <button type="button" onClick={() => goHeritage()} className={boutiqueLinkClass}>
@@ -394,8 +421,8 @@ export function ShopFooter({
 
             <FooterNavColumn
               title={footerCopy.boutiqueColumn}
-              className="dingry-footer-col-shift"
-              style={columnShiftStyle(columnShift.boutique)}
+              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
+              style={columnShiftStyle(columnShift.boutique, columnShift.boutiqueY)}
             >
               <li>
                 <button type="button" onClick={() => goCatalogue()} className={boutiqueLinkClass}>
@@ -417,8 +444,8 @@ export function ShopFooter({
             <FooterNavColumn
               id="mentions-legales"
               title={footerCopy.legalColumn}
-              className="dingry-footer-col-shift max-sm:col-start-2 max-sm:row-start-3"
-              style={columnShiftStyle(columnShift.legal)}
+              className="dingry-footer-col-shift w-full min-w-0 sm:w-auto"
+              style={columnShiftStyle(columnShift.legal, columnShift.legalY)}
             >
               <li>
                 <button type="button" onClick={() => setLegalDoc("cgv")} className={boutiqueLinkClass}>
@@ -440,6 +467,32 @@ export function ShopFooter({
             </FooterNavColumn>
             </div>
           </div>
+
+          {adminAdjust && shiftEditorOpen ? (
+            <BannerAdminTunePanelBridge dragKey="footer-column-shift">
+              <BannerAdminSmartTunePanel
+                hint="Footer · repères or (centre = 0 px) · aimant ±10 px"
+                modules={footerShiftModules}
+                activeId={shiftActiveColumn}
+                onSelect={(id) => setShiftActiveColumn(id as FooterColumnId)}
+                secondarySlider={{
+                  value: columnShift[footerColumnShiftYKey(shiftActiveColumn)],
+                  min: FOOTER_COLUMN_SHIFT_Y_MIN,
+                  max: FOOTER_COLUMN_SHIFT_Y_MAX,
+                  step: FOOTER_COLUMN_SHIFT_Y_STEP,
+                  valueLabel: `${footerShiftModules.find((m) => m.id === shiftActiveColumn)?.label ?? ""} · vertical · ${columnShift[footerColumnShiftYKey(shiftActiveColumn)]}px`,
+                  ariaLabel: `Décalage vertical · ${shiftActiveColumn}`,
+                  onChange: (value) => updateColumnShiftY(shiftActiveColumn, value),
+                }}
+                onSave={saveColumnShift}
+                onReset={resetColumnShift}
+                onClose={() => setShiftEditorOpen(false)}
+                saveDisabled={!shiftDirty}
+                saving={shiftStatus === "saving"}
+                saveLabel={adminSmartTuneSaveLabel(shiftDirty, shiftStatus)}
+              />
+            </BannerAdminTunePanelBridge>
+          ) : null}
 
           <div className="dingry-footer-newsletter-stage mt-6 flex w-full justify-center md:mt-7">
             <div className="mx-auto w-full max-w-5xl px-1 sm:px-2">

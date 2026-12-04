@@ -55,7 +55,18 @@ import {
 import { primaryPersoBannerFromCityVisuals } from "@/lib/catalog-perso-banner-cities";
 import { readBannerFocusFields } from "@/lib/catalog-perso-banner-focus";
 import { getSharedRedis } from "@/lib/ratelimit";
-import { adjustStock, readStockQuantity, seedStockIfMissing, writeStockQuantity } from "@/lib/stock";
+import {
+  adjustStock,
+  adjustStockBatchLine,
+  claimStockBatch,
+  completeStockBatch,
+  readStockBatchMarker,
+  readStockQuantity,
+  seedStockIfMissing,
+  writeStockQuantity,
+  type StockBatchPersistedResult,
+} from "@/lib/stock";
+import type { StockBatchDeltaRow } from "@/lib/admin/stock-autosave-build";
 import { buildStorefrontOnlineProducts } from "@/lib/admin/storefront-online-catalog";
 import {
   createSeededStore,
@@ -1364,9 +1375,16 @@ async function findProductRecord(id: string): Promise<AdminProduct | undefined> 
   return snap.store.products.find((item) => item.id === id);
 }
 
+type ProductStockPatch = Partial<ProductInput> &
+  ProductUpdateMedia & {
+    stockDelta?: number;
+    /** Lot CRM stock : écart strict, sans repli SET absolu. */
+    strictStockDelta?: boolean;
+  };
+
 export async function updateProduct(
   id: string,
-  input: Partial<ProductInput> & ProductUpdateMedia & { stockDelta?: number },
+  input: ProductStockPatch,
   file?: File,
 ): Promise<AdminProduct | null> {
   let uploadedRecto: Awaited<ReturnType<typeof uploadProductImage>> | undefined;
@@ -1374,7 +1392,9 @@ export async function updateProduct(
   let previousRecto: AdminProduct | undefined;
   let previousVerso: AdminProduct | undefined;
   let previousForClearBack: AdminProduct | undefined;
+  const strictStockDelta = input.strictStockDelta === true;
   let fields = { ...input };
+  delete (fields as ProductStockPatch).strictStockDelta;
   const rectoFile = file ?? fields.rectoFile;
   const versoFile = fields.versoFile;
   const clearImageBack = fields.clearImageBack === true;
@@ -1390,6 +1410,9 @@ export async function updateProduct(
         throw new ProductStockAdjustError(adjusted.error, adjusted.code);
       }
       if (adjusted.code === "missing") {
+        if (strictStockDelta) {
+          throw new ProductStockAdjustError(adjusted.error, adjusted.code);
+        }
         const current = await findProductRecord(id);
         const baseline = Math.max(0, Math.floor(current?.stock ?? 0));
         const nextStock = Math.max(0, baseline + fields.stockDelta);
@@ -1507,6 +1530,149 @@ export async function updateProduct(
 
 export async function updateProductStock(id: string, nextStock: number): Promise<AdminProduct | null> {
   return updateProduct(id, { stock: nextStock });
+}
+
+export async function updateProductStockDelta(
+  id: string,
+  stockDelta: number,
+): Promise<AdminProduct | null> {
+  return updateProduct(id, { stockDelta, strictStockDelta: true });
+}
+
+/** @internal Hook Vitest — cible d’application d’un écart stock (lot CRM). */
+export const stockDeltaRowApply = {
+  apply(id: string, stockDelta: number, batchId?: string): Promise<AdminProduct | null> {
+    if (!batchId?.trim()) {
+      return updateProductStockDelta(id, stockDelta);
+    }
+    return applyStockBatchLineWithIdempotence(batchId.trim(), id, stockDelta);
+  },
+};
+
+async function applyStockBatchLineWithIdempotence(
+  batchId: string,
+  id: string,
+  stockDelta: number,
+): Promise<AdminProduct | null> {
+  const productId = Number(id);
+  if (!Number.isInteger(productId) || productId <= 0) {
+    throw new ProductStockAdjustError("Produit introuvable.", "unavailable");
+  }
+
+  const adjusted = await adjustStockBatchLine(batchId, id, productId, stockDelta);
+  if (!adjusted.ok) {
+    throw new ProductStockAdjustError(adjusted.error, adjusted.code);
+  }
+
+  if (adjusted.cached) {
+    const row = await findProductRecord(id);
+    if (!row) return null;
+    return { ...row, stock: Math.max(0, adjusted.quantity) };
+  }
+
+  return updateProduct(id, { stock: adjusted.quantity });
+}
+
+export type StockBatchApplyFailure = { id: string; reason: string };
+
+export type StockBatchApplyResult = {
+  products: AdminProduct[];
+  failed: StockBatchApplyFailure[];
+  duplicate: boolean;
+};
+
+async function adminProductsFromBatchCache(
+  cache: StockBatchPersistedResult,
+): Promise<AdminProduct[]> {
+  const products: AdminProduct[] = [];
+  for (const id of cache.productIds) {
+    const row = await findProductRecord(id);
+    if (!row) continue;
+    const stock = cache.stocks[id];
+    products.push(
+      typeof stock === "number" && Number.isFinite(stock)
+        ? { ...row, stock: Math.max(0, Math.floor(stock)) }
+        : row,
+    );
+  }
+  return products;
+}
+
+/** Lot écarts CRM · idempotent par `batchId` (Redis). */
+export async function applyAdminStockBatch(
+  batchId: string,
+  updates: readonly StockBatchDeltaRow[],
+): Promise<StockBatchApplyResult> {
+  const marker = await readStockBatchMarker(batchId);
+  if (marker && marker !== "in_progress") {
+    const products = await adminProductsFromBatchCache(marker);
+    return { products, failed: marker.failed, duplicate: true };
+  }
+  if (marker === "in_progress") {
+    const again = await readStockBatchMarker(batchId);
+    if (again && again !== "in_progress") {
+      const products = await adminProductsFromBatchCache(again);
+      return { products, failed: again.failed, duplicate: true };
+    }
+    return {
+      products: [],
+      failed: updates.map((row) => ({
+        id: row.id,
+        reason: "Lot en cours d'enregistrement.",
+      })),
+      duplicate: false,
+    };
+  }
+
+  const claimed = await claimStockBatch(batchId);
+  if (!claimed) {
+    const raced = await readStockBatchMarker(batchId);
+    if (raced && raced !== "in_progress") {
+      const products = await adminProductsFromBatchCache(raced);
+      return { products, failed: raced.failed, duplicate: true };
+    }
+    return {
+      products: [],
+      failed: updates.map((row) => ({
+        id: row.id,
+        reason: "Impossible de réserver le lot (réessayez).",
+      })),
+      duplicate: false,
+    };
+  }
+
+  const products: AdminProduct[] = [];
+  const failed: StockBatchApplyFailure[] = [];
+  const stocks: Record<string, number> = {};
+  const productIds: string[] = [];
+
+  for (const { id, stockDelta } of updates) {
+    try {
+      const updated = await stockDeltaRowApply.apply(id, stockDelta, batchId);
+      if (!updated) {
+        failed.push({ id, reason: "Produit introuvable." });
+        continue;
+      }
+      products.push(updated);
+      stocks[id] = updated.stock;
+      productIds.push(id);
+    } catch (error) {
+      if (error instanceof ProductStockAdjustError) {
+        failed.push({ id, reason: error.message });
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  const persisted: StockBatchPersistedResult = {
+    productIds,
+    stocks,
+    failed,
+  };
+  await completeStockBatch(batchId, persisted);
+
+  return { products, failed, duplicate: false };
 }
 
 function tombstoneCatalogPair(tombstone: Set<string>, id: string): void {

@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
+import { useAdminPanelDrag } from "@/hooks/use-admin-panel-drag";
 import { cn } from "@/lib/utils";
 import styles from "./banner-admin-smart-tune-panel.module.css";
 
@@ -35,6 +36,7 @@ export function buildNumericSliderModules<const K extends string>(
     values: Record<K, number>;
     min: number;
     max: number;
+    bounds?: Partial<Record<K, { min: number; max: number }>>;
     step?: number;
     onChange: (key: K, value: number) => void;
     formatValueLabel: (key: K, value: number, label: string) => string;
@@ -44,13 +46,14 @@ export function buildNumericSliderModules<const K extends string>(
   return keys.map((key) => {
     const label = options.labels[key];
     const value = options.values[key];
+    const axisBounds = options.bounds?.[key];
     return {
       id: key,
       label,
       value,
-      min: options.min,
-      max: options.max,
-      step: options.step ?? 1,
+      min: axisBounds?.min ?? options.min,
+      max: axisBounds?.max ?? options.max,
+      step: options.step ?? 2,
       valueLabel: options.formatValueLabel(key, value, label),
       ariaLabel: options.formatAriaLabel?.(key, label) ?? label,
       onChange: (next) => options.onChange(key, next),
@@ -97,6 +100,34 @@ export function BannerAdminSmartModuleShell({
   );
 }
 
+/** Panneau calé à cheval sur le bord bas de la vignette (section suivante visible). */
+export function BannerAdminTunePanelBridge({
+  children,
+  className,
+  dragKey = "storefront-tune",
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Clé session (déplacement au doigt mémorisé par vignette). */
+  dragKey?: string;
+}) {
+  const { panelStyle, pointerProps } = useAdminPanelDrag(dragKey, { surface: "panel" });
+
+  return (
+    <div
+      className={cn("dingry-admin-tune-panel-bridge", "dingry-admin-tune-panel-bridge--draggable", className)}
+      style={panelStyle}
+      {...pointerProps}
+    >
+      <div className="dingry-admin-tune-panel-bridge__anchor">{children}</div>
+    </div>
+  );
+}
+
+export function adminTuneHostClass(bridgeOpen: boolean, className?: string) {
+  return cn("dingry-admin-tune-host", bridgeOpen && "dingry-admin-tune-host--bridge-open", className);
+}
+
 export function adminPickSurfaceClass(
   pickActive: boolean,
   selected: boolean,
@@ -123,6 +154,11 @@ type BannerAdminSmartTunePanelProps = {
   saveLabel?: string;
   resetLabel?: string;
   closeWithoutSaveLabel?: string;
+  /** Second curseur (ex. décalage vertical footer). */
+  secondarySlider?: Pick<
+    BannerAdminTuneModule,
+    "value" | "min" | "max" | "step" | "valueLabel" | "ariaLabel" | "onChange"
+  >;
 };
 
 export function BannerAdminSmartTunePanel({
@@ -139,6 +175,7 @@ export function BannerAdminSmartTunePanel({
   saveLabel,
   resetLabel,
   closeWithoutSaveLabel,
+  secondarySlider,
 }: BannerAdminSmartTunePanelProps) {
   const active = modules.find((module) => module.id === activeId) ?? modules[0];
   if (!active) return null;
@@ -149,7 +186,13 @@ export function BannerAdminSmartTunePanel({
 
   return (
     <div className={cn(styles.panel, className)}>
-      <p className="m-0 text-[9px] uppercase tracking-[0.14em] text-white/45">{hint}</p>
+      <p className={cn("m-0 text-[9px] uppercase tracking-[0.14em] text-white/45", styles.panelHint)}>
+        <span className={styles.panelHintGrip} aria-hidden>
+          ⠿
+        </span>
+        {hint}
+        <span className="normal-case tracking-normal text-white/55"> · glisser ici</span>
+      </p>
       <div className={styles.moduleRow} role="tablist">
         {modules.map((module) => (
           <button
@@ -175,8 +218,25 @@ export function BannerAdminSmartTunePanel({
           aria-label={active.ariaLabel}
           className="dingry-footer-shift-range"
           onChange={(event) => active.onChange(Number(event.target.value))}
+          onInput={(event) => active.onChange(Number(event.currentTarget.value))}
         />
       </label>
+      {secondarySlider ? (
+        <label className={styles.label}>
+          <span>{secondarySlider.valueLabel}</span>
+          <input
+            type="range"
+            min={secondarySlider.min}
+            max={secondarySlider.max}
+            step={secondarySlider.step ?? 1}
+            value={secondarySlider.value}
+            aria-label={secondarySlider.ariaLabel}
+            className="dingry-footer-shift-range"
+            onChange={(event) => secondarySlider.onChange(Number(event.target.value))}
+            onInput={(event) => secondarySlider.onChange(Number(event.currentTarget.value))}
+          />
+        </label>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

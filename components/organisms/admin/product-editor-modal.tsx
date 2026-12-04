@@ -140,6 +140,7 @@ import {
   productEditorFormFrom,
   resolvedColorDeclinations,
   sectionDirtyFlags,
+  stockPatchForProductSave,
   waistDeclinationsLabel,
   type ProductEditorFormState,
   type ProductEditorTab,
@@ -1115,6 +1116,8 @@ export function ProductEditorModal({
         : formToSave.variant.trim() ||
           formToSave.colorDeclinations.find((c) => c.trim())?.trim() ||
           "";
+      const dirty = sectionDirtyFlags(form, baselineForm, false);
+      const stockPatch = stockPatchForProductSave(editingId, formToSave, baselineForm, dirty);
       const payload = buildFormDataComplete(
         { ...formToSave, variant: variantForSave },
         imageRectoFile,
@@ -1123,6 +1126,7 @@ export function ProductEditorModal({
         pantsVariant,
         preuploadedRecto,
         preuploadedVerso,
+        stockPatch,
       );
       if (imageRectoCleared && !imageRectoFile && !preuploadedRecto?.url) payload.set("clearImage", "1");
       if (imageVersoCleared && !imageVersoFile && !preuploadedVerso?.url) payload.set("clearImageBack", "1");
@@ -1178,6 +1182,8 @@ export function ProductEditorModal({
         const storyVariant = isPantsCategory(formToSave.category)
           ? pickPantActiveVariant(formToSave.sizes, formToSave.variant)
           : formToSave.variant;
+        const dirty = sectionDirtyFlags(form, baselineForm, false);
+        const stockPatch = stockPatchForProductSave(null, formToSave, baselineForm, dirty);
         const result = await onSubmit(
           null,
           buildFormDataComplete(
@@ -1188,6 +1194,7 @@ export function ProductEditorModal({
             pantsVariant,
             preuploadedRecto,
             preuploadedVerso,
+            stockPatch,
           ),
         );
         if ("error" in result) {
@@ -1384,6 +1391,7 @@ export function ProductEditorModal({
       sectionDirty.general ||
       sectionDirty.sizes ||
       sectionDirty.price ||
+      sectionDirty.stock ||
       sectionDirty.story
     );
   }, [mediaDirty, sectionDirty]);
@@ -1392,7 +1400,7 @@ export function ProductEditorModal({
     const labels: string[] = [];
     if (sectionDirty.general) labels.push("Infos & reclass.");
     if (sectionDirty.sizes) labels.push("Tailles");
-    if (sectionDirty.price) labels.push("Prix / stock");
+    if (sectionDirty.price || sectionDirty.stock) labels.push("Prix / stock");
     if (sectionDirty.media) labels.push("Médias");
     if (sectionDirty.story) labels.push("Description");
     return labels;
@@ -1442,7 +1450,8 @@ export function ProductEditorModal({
       !mediaDirty &&
       !sectionDirty.general &&
       !sectionDirty.sizes &&
-      !sectionDirty.price;
+      !sectionDirty.price &&
+      !sectionDirty.stock;
     void (storyOnlySave ? saveStoryTab(publishStatus) : saveProductTab(publishStatus)).finally(() => {
       saveInFlightRef.current = false;
     });
@@ -2048,7 +2057,7 @@ export function ProductEditorModal({
 
                   <AdminEditorAccordion
                     title="Prix · stock"
-                    dirty={sectionDirty.price}
+                    dirty={sectionDirty.price || sectionDirty.stock}
                     density="compact"
                     defaultOpen
                   >

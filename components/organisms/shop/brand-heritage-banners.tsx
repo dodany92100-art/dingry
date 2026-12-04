@@ -56,9 +56,12 @@ import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
+  adminTuneHostClass,
   type BannerAdminTuneModule,
   adminPickSurfaceClass,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
 import styles from "./brand-heritage-banners.module.css";
 
 const FOCUS_DRAG_SENSITIVITY = 0.12;
@@ -150,6 +153,7 @@ function HeritageBannerCard({
   const isFyma = def.id === "fyma";
   const isRtsTriptych = def.id === "rockTheStreet" && isTriptych;
   const triptychShiftPickMode = adminAdjust && isRtsTriptych && triptychShiftEditorOpen;
+  const [triptychCopyExpanded, setTriptychCopyExpanded] = useState(false);
   const pickTriptychBlock = useCallback(
     (blockId: RtsTriptychBlockId) => {
       if (!triptychShiftPickMode) return;
@@ -236,7 +240,8 @@ function HeritageBannerCard({
         value: shift,
         min: RTS_TRIPTYCH_CENTER_SHIFT_MIN,
         max: RTS_TRIPTYCH_CENTER_SHIFT_MAX,
-        valueLabel: `${RTS_TRIPTYCH_BLOCK_LABELS[blockId]} · ${shift > 0 ? "+" : ""}${shift}px`,
+        step: 1,
+        valueLabel: `${RTS_TRIPTYCH_BLOCK_LABELS[blockId]} · ${shift > 0 ? "+" : ""}${shift}% h`,
         onChange: (value: number) => onRtsTriptychBlockShiftChange(blockId, value),
         ariaLabel: `Décalage ${RTS_TRIPTYCH_BLOCK_LABELS[blockId]}`,
       };
@@ -246,6 +251,10 @@ function HeritageBannerCard({
   useEffect(() => {
     if (headTuningOpen) setHeadTuneTarget("headLogo");
   }, [def.id, headTuningOpen]);
+
+  useEffect(() => {
+    setTriptychCopyExpanded(false);
+  }, [def.id, editorial.bodyRight]);
   const isPhotoFullBleed = Boolean(def.photoFullBleed);
   const veilClass = isLeftPane
       ? styles.previewVeilLeftPane
@@ -417,8 +426,70 @@ function HeritageBannerCard({
     </div>
   ) : null;
 
+  const tuneBridgeOpen =
+    adminAdjust && (headTuningOpen || (isRtsTriptych && triptychShiftEditorOpen));
+
+  const editorialTuneGuides = useMemo(() => {
+    if (adminAdjust && headTuningOpen) {
+      if (headTuneTarget === "headLogo") {
+        return {
+          horizontal: {
+            value: headLogoScale,
+            snapTo: 100,
+            label: "logo · 100 %",
+          },
+        };
+      }
+      if (headTuneTarget === "fymaPhoto") {
+        return {
+          horizontal: {
+            value: fymaMediaScalePercent,
+            snapTo: 100,
+            label: "photo · 100 %",
+          },
+        };
+      }
+      if (headTuneTarget === "fymaCopyWidth") {
+        return {
+          horizontal: {
+            value: fymaCopyWidthPercent,
+            snapTo: 100,
+            label: "texte · 100 %",
+          },
+        };
+      }
+    }
+    if (adminAdjust && isRtsTriptych && triptychShiftEditorOpen) {
+      return {
+        vertical: {
+          value: rtsTriptychBlockShifts[rtsShiftTarget],
+          snapTo: 0,
+          label: "centre · 0 %",
+        },
+      };
+    }
+    return null;
+  }, [
+    adminAdjust,
+    fymaCopyWidthPercent,
+    fymaMediaScalePercent,
+    headLogoScale,
+    headTuneTarget,
+    headTuningOpen,
+    isRtsTriptych,
+    rtsShiftTarget,
+    rtsTriptychBlockShifts,
+    triptychShiftEditorOpen,
+  ]);
+
   return (
-    <div>
+    <div className={adminTuneHostClass(Boolean(tuneBridgeOpen), "relative")}>
+      {editorialTuneGuides ? (
+        <AdminTuneAlignmentGuides
+          className="dingry-editorial-tune-guides"
+          {...editorialTuneGuides}
+        />
+      ) : null}
       {isPhotoFullBleed ? null : (
       <div
         className={cn(
@@ -456,34 +527,6 @@ function HeritageBannerCard({
         {headAdminActions}
       </div>
       )}
-
-      {adminAdjust && headTuningOpen ? (
-        <BannerAdminSmartTunePanel
-          hint="Cliquez un élément du bandeau (contour or) ou choisissez un module · un curseur."
-          modules={headTuneModules}
-          activeId={headTuneTarget}
-          onSelect={(id) => setHeadTuneTarget(id as HeadTuneModuleId)}
-          onSave={onSaveTuning}
-          onReset={onResetTuning}
-          onClose={onToggleHeadTuning}
-          saveDisabled={tuningSaveDisabled}
-          saving={tuningSaving}
-        />
-      ) : null}
-
-      {adminAdjust && isRtsTriptych && triptychShiftEditorOpen ? (
-        <BannerAdminSmartTunePanel
-          hint="Cliquez un bloc du triptych (contour or) ou choisissez le module · + = descend."
-          modules={triptychShiftModules}
-          activeId={rtsShiftTarget}
-          onSelect={(id) => setRtsShiftTarget(id as RtsTriptychBlockId)}
-          onSave={onSaveTriptychShift}
-          onReset={onResetTriptychShift}
-          onClose={onToggleTriptychShift}
-          saveDisabled={triptychShiftSaveDisabled}
-          saving={triptychShiftSaving}
-        />
-      ) : null}
 
       {framingActive ? (
         <p className={styles.focusHint}>
@@ -594,7 +637,31 @@ function HeritageBannerCard({
                 {editorial.hookLeft.trim() ? (
                   <p className={styles.triptychBody}>{editorial.hookLeft}</p>
                 ) : null}
-                <p className={styles.triptychBody}>{editorial.bodyRight}</p>
+                <div className={styles.triptychBodyClampHost}>
+                  <p
+                    className={styles.triptychBody}
+                    data-triptych-collapsible={isRtsTriptych ? "true" : undefined}
+                    data-expanded={isRtsTriptych && triptychCopyExpanded ? "true" : undefined}
+                  >
+                    {editorial.bodyRight}
+                  </p>
+                  {isRtsTriptych ? (
+                    <button
+                      type="button"
+                      className={styles.triptychReadMore}
+                      aria-expanded={triptychCopyExpanded}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setTriptychCopyExpanded((open) => !open);
+                      }}
+                    >
+                      {triptychCopyExpanded
+                        ? t("editorialBanners.readLess")
+                        : t("editorialBanners.readMore")}
+                      <span className={styles.triptychReadMoreChevron} aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
               </div>
               <div
                 className={triptychPickSurface("cta", styles.triptychCtaRow ?? "")}
@@ -857,6 +924,36 @@ function HeritageBannerCard({
           </>
         )}
       </article>
+      {adminAdjust && headTuningOpen ? (
+        <BannerAdminTunePanelBridge dragKey={`editorial-head-${def.id}`}>
+          <BannerAdminSmartTunePanel
+            hint="Bandeau · repères or · aimant 100 % · contour or = module actif"
+            modules={headTuneModules}
+            activeId={headTuneTarget}
+            onSelect={(id) => setHeadTuneTarget(id as HeadTuneModuleId)}
+            onSave={onSaveTuning}
+            onReset={onResetTuning}
+            onClose={onToggleHeadTuning}
+            saveDisabled={tuningSaveDisabled}
+            saving={tuningSaving}
+          />
+        </BannerAdminTunePanelBridge>
+      ) : null}
+      {adminAdjust && isRtsTriptych && triptychShiftEditorOpen ? (
+        <BannerAdminTunePanelBridge dragKey={`editorial-rts-shift-${def.id}`}>
+          <BannerAdminSmartTunePanel
+            hint="Triptych · repères or · centre 0 % · + = descend"
+            modules={triptychShiftModules}
+            activeId={rtsShiftTarget}
+            onSelect={(id) => setRtsShiftTarget(id as RtsTriptychBlockId)}
+            onSave={onSaveTriptychShift}
+            onReset={onResetTriptychShift}
+            onClose={onToggleTriptychShift}
+            saveDisabled={triptychShiftSaveDisabled}
+            saving={triptychShiftSaving}
+          />
+        </BannerAdminTunePanelBridge>
+      ) : null}
       {def.id === "dingry" || def.id === "fyma" ? (
         <div
           className="dingry-gold-rule-top relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mt-7 w-screen max-w-[100vw] md:mt-9"

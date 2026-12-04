@@ -471,18 +471,23 @@
 }
 
 .triptychCenter {
-  --e-rts-symbol-y: 0px;
-  --e-rts-title-y: 0px;
-  --e-rts-copy-y: 0px;
-  --e-rts-cta-y: 0px;
+  --e-rts-symbol-y: 0;
+  --e-rts-title-y: 0;
+  --e-rts-copy-y: 0;
+  --e-rts-cta-y: 0;
+  /* Unité des décalages admin (% → longueur). */
+  --rts-shift-step: 1cqh;
+  container-type: size;
+  container-name: rts-triptych-center;
   display: flex;
   min-width: 0;
   min-height: 100%;
   flex-direction: column;
   align-items: stretch;
-  justify-content: space-evenly;
-  gap: clamp(0.55rem, 1.15vw, 0.85rem);
-  padding: clamp(0.9rem, 2vw, 1.35rem) clamp(0.85rem, 2.5vw, 1.35rem);
+  justify-content: flex-start;
+  gap: clamp(0.4rem, 0.95vw, 0.7rem);
+  padding: clamp(0.65rem, 1.5vw, 1rem) clamp(0.85rem, 2.5vw, 1.35rem)
+    clamp(0.85rem, 1.6vw, 1.15rem);
   background: #000;
 }
 
@@ -496,12 +501,13 @@
 .triptychCopy {
   display: flex;
   width: 100%;
+  min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(0.6rem, 1.1vw, 0.85rem);
+  justify-content: flex-start;
+  gap: clamp(0.45rem, 0.95vw, 0.7rem);
   padding-inline: clamp(0.15rem, 1.2vw, 0.65rem);
-  transform: translateY(var(--e-rts-copy-y, 0px));
+  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step) / 100);
 }
 
 .triptychCopy .triptychBody {
@@ -513,8 +519,8 @@
   display: block;
   width: min(10.5rem, 46vw);
   height: auto;
-  margin-bottom: 0.15rem;
-  transform: translateY(var(--e-rts-symbol-y, 0px));
+  flex-shrink: 0;
+  margin: calc(var(--e-rts-symbol-y, 0) * var(--rts-shift-step) / 100) 0 0.1rem;
 }
 
 .previewTitle,
@@ -526,13 +532,13 @@
 }
 
 .triptychTitle {
-  margin: clamp(0.55rem, 1.35vw, 0.95rem) 0 0;
+  flex-shrink: 0;
+  margin: calc(clamp(0.35rem, 0.9vw, 0.65rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step) / 100) 0 0;
   max-width: min(100%, 20.5rem);
   font-size: clamp(1.15rem, 2vw, 1.75rem);
   font-style: normal;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  transform: translateY(var(--e-rts-title-y, 0px));
 }
 
 .triptychTitleLine {
@@ -560,26 +566,96 @@
   color: rgb(255 255 255 / 0.88);
 }
 
-.triptychCtaRow {
-  margin-top: clamp(0.1rem, 0.45vw, 0.3rem);
-  padding-top: 0;
-  transform: translateY(var(--e-rts-cta-y, 0px));
+.triptychBodyClampHost {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.triptychReadMore {
+  display: none;
 }
 
 @media (max-width: 767px) {
+  .triptychBodyClampHost .triptychBody[data-triptych-collapsible="true"]:not([data-expanded="true"]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
+
+  .triptychReadMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+    padding: 0.35rem 0 0.15rem;
+    border: none;
+    background: transparent;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(216 185 106 / 0.95);
+    cursor: pointer;
+    min-height: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  .triptychReadMore:focus-visible {
+    outline: 2px solid rgb(191 149 63 / 0.75);
+    outline-offset: 3px;
+  }
+
+  .triptychReadMoreChevron {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid rgb(216 185 106 / 0.95);
+    border-bottom: 1.5px solid rgb(216 185 106 / 0.95);
+    transform: rotate(45deg) translateY(-0.08em);
+    transition: transform 0.2s ease;
+  }
+
+  .triptychReadMore[aria-expanded="true"] .triptychReadMoreChevron {
+    transform: rotate(-135deg) translateY(0.06em);
+  }
+}
+
+.triptychCtaRow {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: calc(clamp(0.15rem, 0.35vw, 0.25rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step) / 100);
+}
+
+@media (max-width: 767px) {
+  .previewCard.previewCardRts {
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   .triptychGrid {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "center center"
       "left right";
     row-gap: 0;
+    align-items: start;
   }
 
   .triptychCenter {
     grid-area: center;
-    min-height: 0;
-    justify-content: space-evenly;
-    padding-top: 0.85rem;
+    container-type: normal;
+    --rts-shift-step: 0.55dvh;
+    min-height: min-content;
+    overflow: visible;
+    justify-content: flex-start;
+    padding-top: 0.75rem;
     padding-bottom: 0.85rem;
   }
 
@@ -598,7 +674,7 @@
 
 @media (min-width: 768px) {
   .previewCard.previewCardRts {
-    min-height: 0;
+    min-height: clamp(25rem, 32vw, 31rem);
   }
 
   .triptychGrid {
@@ -616,23 +692,19 @@
   }
 
   .triptychCenter {
-    justify-content: space-evenly;
-    gap: clamp(0.65rem, 1.25vw, 0.95rem);
-    padding-top: clamp(1rem, 1.85vw, 1.35rem);
-    padding-bottom: clamp(0.45rem, 0.95vw, 0.7rem);
+    justify-content: flex-start;
+    gap: clamp(0.45rem, 1vw, 0.75rem);
+    padding-top: clamp(0.7rem, 1.35vw, 1rem);
+    padding-bottom: clamp(0.65rem, 1.1vw, 0.9rem);
     padding-inline: clamp(1rem, 2.2vw, 1.5rem);
   }
 
   .triptychTitle {
-    margin-top: clamp(1rem, 2.2vw, 1.65rem);
+    margin-top: calc(clamp(0.45rem, 1vw, 0.75rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step) / 100);
   }
 
   .triptychBody {
-    line-height: 1.5;
-  }
-
-  .triptychCtaRow {
-    margin-top: clamp(0.1rem, 0.45vw, 0.3rem);
+    line-height: 1.45;
   }
 }
 
@@ -747,8 +819,20 @@
 }
 
 @media (max-width: 767px) {
-  .previewGridRightPane {
-    padding-top: 46%;
+  .previewCard {
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .previewGrid {
+    padding: 1rem 1rem 1.35rem;
+    gap: 0.95rem;
+  }
+
+  .previewGridRightPane,
+  .previewGridSingleRight {
+    padding-top: clamp(10.5rem, 36vw, 13.5rem);
   }
 
   .previewColFymaText {
@@ -757,6 +841,43 @@
 
   .previewColMediaPad {
     display: none;
+  }
+
+  .triptychCenter {
+    gap: 0.55rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .triptychCopy {
+    position: relative;
+    z-index: 2;
+    flex: 0 1 auto;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .triptychCtaRow {
+    margin-top: 0.35rem;
+    padding-top: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .triptychTitle {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(1.22rem, 5.8vw, 1.62rem);
+  }
+
+  .triptychBody {
+    font-size: 0.875rem;
+    line-height: 1.48;
+  }
+
+  .triptychSymbol {
+    width: min(7.75rem, 46vw);
+    max-height: min(4.5rem, 18vw);
+    object-fit: contain;
   }
 }
 

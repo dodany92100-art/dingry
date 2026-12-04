@@ -1,24 +1,18 @@
 import type { StockPendingChanges } from "@/lib/admin/stock-autosave-types";
 
-export function buildStockBatchUpdates(
-  pendingChanges: StockPendingChanges,
-  stockBaseline: Record<string, number>,
-): { id: string; stock: number }[] {
-  const updates: { id: string; stock: number }[] = [];
+export type StockBatchDeltaRow = { id: string; stockDelta: number };
+
+/** Écarts cumulés depuis la baseline admin (pas de cible absolue). */
+export function buildStockBatchDeltas(pendingChanges: StockPendingChanges): StockBatchDeltaRow[] {
+  const updates: StockBatchDeltaRow[] = [];
   for (const [id, delta] of Object.entries(pendingChanges)) {
     if (!Number.isInteger(delta) || delta === 0) continue;
-    const base = stockBaseline[id];
-    if (base === undefined) continue;
-    const stock = base + delta;
-    if (stock < 0 || stock > 9999) continue;
-    if (stock !== base) updates.push({ id, stock });
+    if (delta < -9999 || delta > 9999) continue;
+    updates.push({ id, stockDelta: delta });
   }
   return updates;
 }
 
-export function hasUnsyncedStock(
-  pendingChanges: StockPendingChanges,
-  stockBaseline: Record<string, number>,
-): boolean {
-  return buildStockBatchUpdates(pendingChanges, stockBaseline).length > 0;
+export function hasUnsyncedStock(pendingChanges: StockPendingChanges): boolean {
+  return buildStockBatchDeltas(pendingChanges).length > 0;
 }

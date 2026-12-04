@@ -4,10 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminActionToastState } from "@/components/organisms/admin/admin-action-toast";
 import { publishDropBatchAction } from "@/app/actions/admin";
 import type { DropBatchItem } from "@/lib/admin/drop-batch";
-import {
-  buildStockBatchUpdates,
-  hasUnsyncedStock,
-} from "@/lib/admin/stock-autosave-build";
+import { buildStockBatchDeltas, hasUnsyncedStock } from "@/lib/admin/stock-autosave-build";
 import {
   STOCK_AUTOSAVE_DEBOUNCE_MS,
   type StockAutosaveStatusMap,
@@ -28,6 +25,13 @@ export type BulkEditSnapshotRow = { stock: number; price: number };
 
 function stockBaselineFromProducts(list: AdminProduct[]): Record<string, number> {
   return Object.fromEntries(list.map((item) => [item.id, item.stock]));
+}
+
+function newStockBatchId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `batch-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 function buildDropBatchItems(
@@ -184,9 +188,10 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         stockDebounceRef.current = null;
       }
 
-      const updates = buildStockBatchUpdates(pendingChangesRef.current, stockBaselineRef.current);
+      const updates = buildStockBatchDeltas(pendingChangesRef.current);
       if (updates.length === 0) return;
 
+      const batchId = newStockBatchId();
       stockFlushInFlightRef.current = true;
       const ids = updates.map((row) => row.id);
       setSavingPhase(ids);
@@ -196,7 +201,7 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         const response = await fetch("/api/admin/products/stock-batch", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ updates }),
+          body: JSON.stringify({ batchId, updates }),
           ...(options?.keepalive ? { keepalive: true } : {}),
         });
         if (response.status === 401) {
@@ -206,7 +211,7 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         const data = (await response.json().catch(() => ({}))) as {
           products?: AdminProduct[];
           error?: string;
-          failed?: string[];
+          failed?: { id: string; reason: string }[];
         };
         if (!response.ok) {
           const message = data.error || "Stock non enregistré.";
@@ -240,14 +245,16 @@ export function useAdminProducts({ onUnauthorized }: Options) {
 
         const failed = data.failed ?? [];
         if (failed.length > 0) {
+          const failedIds = failed.map((row) => row.id).join(", ");
+          const detail = failed.map((row) => `${row.id}: ${row.reason}`).join(" · ");
           setStockToast({
-            message: `Échec partiel : ${failed.join(", ")}.`,
+            message: `Échec partiel : ${failedIds}.`,
             variant: "error",
           });
-          setStockError(`Échec partiel : ${failed.join(", ")}.`);
+          setStockError(`Échec partiel : ${detail}`);
         }
 
-        if (hasUnsyncedStock(pendingChangesRef.current, stockBaselineRef.current)) {
+        if (hasUnsyncedStock(pendingChangesRef.current)) {
           stockDebounceRef.current = setTimeout(() => {
             stockDebounceRef.current = null;
             void flushStockAutosave();
@@ -276,9 +283,10 @@ export function useAdminProducts({ onUnauthorized }: Options) {
       clearTimeout(stockDebounceRef.current);
       stockDebounceRef.current = null;
     }
-    const updates = buildStockBatchUpdates(pendingChangesRef.current, stockBaselineRef.current);
+    const updates = buildStockBatchDeltas(pendingChangesRef.current);
     if (updates.length === 0) return;
-    const body = JSON.stringify({ updates });
+    const batchId = newStockBatchId();
+    const body = JSON.stringify({ batchId, updates });
     const sent = navigator.sendBeacon(
       "/api/admin/products/stock-batch",
       new Blob([body], { type: "application/json" }),
@@ -329,7 +337,7 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         for (const id of ids) delete next[id];
         return next;
       });
-      if (hasUnsyncedStock(pendingChangesRef.current, stockBaselineRef.current)) {
+      if (hasUnsyncedStock(pendingChangesRef.current)) {
         scheduleStockAutosave();
       }
     },
@@ -338,10 +346,7 @@ export function useAdminProducts({ onUnauthorized }: Options) {
 
   useEffect(() => {
     const flushIfPending = () => {
-      if (
-        stockDebounceRef.current ||
-        hasUnsyncedStock(pendingChangesRef.current, stockBaselineRef.current)
-      ) {
+      if (stockDebounceRef.current || hasUnsyncedStock(pendingChangesRef.current)) {
         emergencyFlushStock();
       }
     };
@@ -552,7 +557,7 @@ export function useAdminProducts({ onUnauthorized }: Options) {
 
       if (
         stockNeedsFlush.length > 0 &&
-        hasUnsyncedStock(pendingChangesRef.current, stockBaselineRef.current)
+        hasUnsyncedStock(pendingChangesRef.current)
       ) {
         await flushStockAutosave();
       }
