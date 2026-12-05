@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { adminTuneShiftCssVars } from "@/lib/admin-tune-responsive-shift";
 
 export const ATELIER_EDITORIAL_BLOCK_IDS = ["headline", "body", "surcharge"] as const;
 
@@ -117,12 +118,5 @@ export function atelierEditorialBlockStyle(
   const x = shift[atelierEditorialBlockShiftKey(block, "X")];
   const y = shift[atelierEditorialBlockShiftKey(block, "Y")];
   const scale = shift[atelierEditorialBlockShiftKey(block, "Scale")];
-  if (x === 0 && y === 0 && scale === 100) return undefined;
-  const parts: string[] = [];
-  if (x !== 0 || y !== 0) parts.push(`translate(${x}px, ${y}px)`);
-  if (scale !== 100) parts.push(`scale(${scale / 100})`);
-  return {
-    transform: parts.join(" "),
-    transformOrigin: "left top",
-  };
+  return adminTuneShiftCssVars(x, y, scale);
 }

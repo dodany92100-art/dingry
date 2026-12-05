@@ -30,6 +30,7 @@ import {
 import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
 import { useLookbookHeaderShiftAdmin } from "@/components/organisms/shop/hooks/use-lookbook-header-shift-admin";
 import type { LookbookHeaderTargetId } from "@/lib/lookbook-header-shift";
+import { DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS } from "@/lib/admin-tune-responsive-shift";
 import { cn } from "@/lib/utils";
 import styles from "./lookbook-catalog-strip.module.css";
 
@@ -304,7 +305,11 @@ export function LookbookCatalogStrip({
         ) : null}
         <header className={styles.header}>
           <p
-            className={cn(`dingry-section-eyebrow m-0 ${styles.eyebrow}`, styles.headerShift)}
+            className={cn(
+              DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
+              `dingry-section-eyebrow m-0 ${styles.eyebrow}`,
+              styles.headerShift,
+            )}
             style={headerShift.shiftBlockStyle("eyebrow")}
           >
             {t("lookbookTeaser.eyebrow")}
@@ -313,13 +318,17 @@ export function LookbookCatalogStrip({
           <img
             src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
             alt={t("lookbookTeaser.brandLine")}
-            className={cn(styles.brandMarkLogo, styles.headerShift)}
+            className={cn(DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS, styles.brandMarkLogo, styles.headerShift)}
             style={headerShift.shiftBlockStyle("logo")}
             decoding="async"
           />
           <div className={styles.editorialRule} aria-hidden />
           <h2
-            className={cn(styles.subtitleHeading, styles.headerShift)}
+            className={cn(
+              DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
+              styles.subtitleHeading,
+              styles.headerShift,
+            )}
             style={headerShift.shiftBlockStyle("subtitle")}
           >
             <span>{t("lookbookTeaser.titleLine1")}</span>
