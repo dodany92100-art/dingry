@@ -1806,16 +1806,24 @@ body {
 }
 
 .dingry-section-eyebrow {
-  font-size: clamp(14px, 1.35vw, 18px);
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  line-height: 1.3;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  line-height: 1.35;
   text-transform: uppercase;
   background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+@media (min-width: 640px) {
+  .dingry-section-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1846,19 +1854,13 @@ body {
   cursor: default;
 }
 
-/** Voile hero atelier — fond mat (évite reflet chrome / haut trop lumineux). */
+/** Voile hero atelier — désactivé (photo pleine lumière). */
 .dingry-atelier-hero__scrim {
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 0.9) 0%,
-    rgb(0 0 0 / 0.45) 46%,
-    rgb(0 0 0 / 0.5) 100%
-  );
+  display: none;
 }
 
-/** Photo plein écran — atténue reflets studio sur le textile. */
 .dingry-atelier-hero__backdrop :is(img, video) {
-  filter: brightness(0.94) contrast(0.97) saturate(0.98);
+  filter: none;
 }
 
 /** Bandeau éditorial sous le hero atelier — même lecture que titres catalogue (CAPS…). */
@@ -1866,15 +1868,8 @@ body {
   background-color: #000;
 }
 
-/** Surtitre or · échelle Anton, un cran sous le H3 street. */
 .dingry-atelier-editorial .dingry-section-eyebrow.dingry-atelier-editorial__eyebrow {
-  font-family: var(--font-anton), "Arial Narrow", sans-serif;
-  font-size: clamp(1.25rem, 2.65vw, 1.75rem);
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0.22em;
-  line-height: 1.2;
-  padding-bottom: 0.15rem;
+  padding-bottom: 0.1rem;
 }
 
 .dingry-atelier-editorial #atelier-custom-headline {
@@ -1884,6 +1879,17 @@ body {
 
 .dingry-atelier-editorial__copy {
   color: rgb(255 255 255 / 0.85);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+  .dingry-atelier-editorial__copy {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
 }
 
 .dingry-atelier-editorial__body {
@@ -1931,15 +1937,6 @@ body {
   .dingry-atelier-hero__backdrop :is(img, video) {
     object-fit: contain !important;
     object-position: center center;
-  }
-
-  .dingry-atelier-hero__scrim {
-    background: linear-gradient(
-      180deg,
-      rgb(0 0 0 / 0.42) 0%,
-      rgb(0 0 0 / 0.28) 42%,
-      rgb(0 0 0 / 0.38) 100%
-    );
   }
 
   .dingry-atelier-hero__copy-static {

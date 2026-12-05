@@ -22,6 +22,7 @@ import { EDITORIAL_HERITAGE_BANNERS, type EditorialHeritageBannerDefinition } fr
 import { cn } from "@/lib/utils";
 import {
   clampEditorialBannerFocus,
+  DEFAULT_EDITORIAL_BANNER_FOCUS,
   editorialBannerObjectPosition,
   RTS_TRIPTYCH_SIDE_RIGHT_FOCUS,
   type EditorialBannerFocus,
@@ -809,8 +810,20 @@ function HeritageBannerCard({
   };
 
   const smartPanelOnReset = () => {
-    if (smartScope === "layout") onResetTuning();
-    else if (smartScope === "triptych") onResetTriptychShift();
+    if (smartScope === "layout") {
+      onResetTuning();
+      return;
+    }
+    if (smartScope === "triptych") {
+      onResetTriptychShift();
+      return;
+    }
+    if (smartScope === "frame") {
+      const defaults = DEFAULT_EDITORIAL_BANNER_FOCUS[def.id];
+      latestFocusRef.current = defaults;
+      onFocusChange(defaults);
+      saveFocus(defaults);
+    }
   };
 
   const headTuneShiftPanelSliders = useMemo(() => {
@@ -1428,7 +1441,7 @@ function HeritageBannerCard({
             activeId={smartPanelActiveId}
             onSelect={smartPanelOnSelect}
             onSave={smartPanelOnSave}
-            onReset={smartScope === "textes" || smartScope === "frame" ? undefined : smartPanelOnReset}
+            onReset={smartScope === "textes" ? undefined : smartPanelOnReset}
             onClose={() => void smartPanelOnClose()}
             saveDisabled={smartPanelSaveDisabled}
             saving={smartPanelSaving}

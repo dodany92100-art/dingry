@@ -26,7 +26,7 @@ describe("clampAtelierHeroHarborShift", () => {
 
   it("borne les tailles", () => {
     expect(clampAtelierHeroHarborShift("ctaScale", 40)).toBe(72);
-    expect(clampAtelierHeroHarborShift("logoScale", 200)).toBe(128);
+    expect(clampAtelierHeroHarborShift("logoScale", 200)).toBe(168);
   });
 });
 

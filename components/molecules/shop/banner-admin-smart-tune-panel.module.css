@@ -6,6 +6,16 @@
   --tune-gold: 212 175 55;
   --tune-gold-bright: 243 229 181;
   --tune-gold-dim: 184 151 46;
+  font-family:
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    var(--font-sans),
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   position: relative;
   z-index: 1;
   margin-bottom: 0.85rem;
@@ -57,6 +67,13 @@
   align-items: center;
   gap: 0.45rem 0.65rem;
   min-width: 0;
+  width: 100%;
+}
+
+.panelBannerRow > .panelClose {
+  flex: 0 0 auto;
+  margin-left: auto;
+  align-self: flex-start;
 }
 
 .panelBannerRow:last-child {
@@ -92,11 +109,32 @@
 .panelBanner .moduleRow {
   flex: 1 1 auto;
   min-width: 0;
+  gap: 0.45rem;
+  padding: 0.3rem 0.35rem;
+  border-radius: 0.7rem;
+  background: rgb(0 0 0 / 0.42);
 }
 
 .panelBanner .moduleBtn {
-  padding: 0.4rem 0.6rem;
-  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.panelBanner .moduleBtn .tunePlainGold {
+  color: rgb(244 220 140 / 0.98);
+}
+
+.panelBanner .moduleBtn:global(.dingry-catalog-custom-tab--active) .tunePlainGold,
+.panelBanner .moduleBtn:global(.dingry-nav-custom-tab--active) .tunePlainGold {
+  color: rgb(255 250 220 / 1);
+  font-weight: 700;
 }
 
 .panelBannerSliders {
@@ -112,8 +150,22 @@
   flex: 1 1 11rem;
   min-width: 9.5rem;
   max-width: 17rem;
-  gap: 0.3rem;
+  gap: 0.35rem;
   padding: 0;
+}
+
+.panelBanner .sliderBlockHeading {
+  gap: 0.15rem 0.45rem;
+}
+
+.panelBanner .sliderBlockMeta {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.panelBanner .sliderBlockValue {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
 }
 
 .panelBanner .sliderBlockLabel {
@@ -123,10 +175,18 @@
 }
 
 .panelBanner .sliderNudgeBtnGlyph {
-  width: 2.35rem;
-  height: 2.35rem;
-  min-width: 2.35rem;
-  min-height: 2.35rem;
+  flex-direction: column;
+  gap: 0.12rem;
+  width: 3.1rem;
+  height: auto;
+  min-width: 3.1rem;
+  min-height: 3.1rem;
+  padding: 0.35rem 0.25rem 0.28rem;
+}
+
+.panelBanner .sliderNudgeCaption {
+  font-size: 8px;
+  letter-spacing: 0.06em;
 }
 
 /** Piste / thumb : `dingry-atelier-range` (globals) — ici layout bandeau uniquement. */
@@ -188,7 +248,42 @@
 .panelHintBody {
   display: grid;
   gap: 0.2rem;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+.panelMoveNudgeRow {
+  display: flex;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.panelMoveNudgeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border-radius: 0.45rem;
+  background: rgb(16 18 24 / 0.96);
+  cursor: pointer;
+}
+
+.panelMoveNudgeIcon {
+  color: rgb(244 220 140 / 0.96);
+}
+
+.panelBanner .panelHint {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.panelBanner .panelMoveNudgeBtn {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .panelHintTitle {
@@ -208,6 +303,7 @@
 .panelClose {
   display: flex;
   flex-shrink: 0;
+  margin-left: auto;
   align-items: center;
   justify-content: center;
   width: 1.85rem;
@@ -261,11 +357,44 @@
   padding: 0.15rem 0.25rem 0;
 }
 
+.sliderBlockHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  line-height: 1.2;
+}
+
+.sliderBlockMeta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(244 220 140 / 0.88);
+}
+
+.sliderBlockValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: rgb(255 250 220 / 0.98);
+}
+
 .sliderBlockLabel {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
   color: rgb(var(--tune-gold-bright) / 0.98);
+}
+
+.sliderNudgeCaption {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(244 220 140 / 0.9);
 }
 
 .sliderNudgeRow {
@@ -314,8 +443,10 @@
 .sliderNudgeBtnGlyph {
   flex: 0 0 auto;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.15rem;
   width: 2.75rem;
   height: 2.75rem;
   min-width: 2.75rem;
@@ -470,4 +601,16 @@
   position: relative;
   z-index: 50;
   cursor: pointer;
+}
+
+:global(.dingry-admin-tune-host--editorial-block-pick) .pickable {
+  position: relative;
+  z-index: 50;
+  cursor: pointer;
+}
+
+:global(.dingry-admin-tune-host--editorial-block-pick) .pick {
+  box-shadow:
+    0 0 0 1px rgb(var(--tune-gold) / 0.45),
+    0 12px 28px rgb(0 0 0 / 0.35);
 }
