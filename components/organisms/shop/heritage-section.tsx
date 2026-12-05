@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { DINGRY_HERITAGE_FOUNDER_SRC, DINGRY_ORIGINES_BAND_PORTRAIT_SRC } from "@/lib/dingry-brand";
-import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
@@ -42,9 +41,7 @@ type HeritageSectionProps = {
 
 export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToBlock }: HeritageSectionProps) {
   void _scrollToBlock;
-  const { t, dict } = useTranslation();
-  const chronology =
-    dict.heritage.chronology.length > 0 ? dict.heritage.chronology : DINGRY_HERITAGE_CHRONOLOGY;
+  const { t } = useTranslation();
   const { copy } = useShopStorefrontCopy();
   const band = copy.heritagePreview;
   const details = copy.heritageDetails;
@@ -156,26 +153,6 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   function toggleDetails() {
     setDetailsOpen((open) => !open);
   }
-
-  const chronologySection = (
-    <section className={styles.sectionChronology} aria-labelledby="origines-chronology-title">
-      <h2 id="origines-chronology-title" className={styles.detailChronologyTitle}>
-        {t("heritageReader.chronologyTitle")}
-      </h2>
-      <div className={styles.detailChronologyTrack}>
-        <div className={styles.detailChronologyLine} aria-hidden />
-        <ol className={styles.detailChronologyList}>
-          {chronology.map((milestone) => (
-            <li key={milestone.year} className={styles.detailChronologyItem}>
-              <span className={styles.detailChronologyMarker} aria-hidden />
-              <p className={styles.detailChronologyYear}>{milestone.year}</p>
-              <p className={styles.detailChronologyLabel}>{milestone.label}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
 
   return (
     <section className="dingry-heritage-band dingry-below-hero-surface dingry-gold-rule-top -mx-4 bg-[#050505] px-4 py-10 sm:-mx-6 sm:px-6 md:py-14 lg:-mx-8 lg:px-8">
@@ -313,8 +290,6 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           </div>
         </div>
       </div>
-
-      {chronologySection}
     </section>
   );
 }

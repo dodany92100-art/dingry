@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import Image from "next/image";
 import { SlidersHorizontal } from "lucide-react";
 import {
@@ -10,6 +17,7 @@ import {
   adminSmartTuneSaveLabel,
   BannerAdminSmartTunePanel,
   BannerAdminTunePanelBridge,
+  adminPickSurfaceClass,
   adminTuneHostClass,
   buildNumericSliderModules,
 } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
@@ -37,6 +45,11 @@ import { useTranslation } from "@/hooks/use-translation";
 import { cn } from "@/lib/utils";
 import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
 import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
+import { useAtelierEditorialBlockShiftAdmin } from "@/components/organisms/shop/hooks/use-atelier-editorial-block-shift-admin";
+import {
+  type AtelierEditorialBlockId,
+  type AtelierEditorialBlockShiftKey,
+} from "@/lib/atelier-editorial-block-shift";
 
 const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER;
 
@@ -60,6 +73,7 @@ export function AtelierCustomSection({
   const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("logoX");
   const shiftRef = useRef<AtelierHeroHarborShift>(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
   const shiftTouchedRef = useRef(false);
+  const editorialShift = useAtelierEditorialBlockShiftAdmin(adminAdjust);
 
   useEffect(() => {
     void import("@/components/organisms/shop/personalize-modal");
@@ -178,8 +192,7 @@ export function AtelierCustomSection({
       .catch(() => setShiftStatus("error"));
   }
 
-  const title = t("atelier.sectionTitle");
-  const titleLines = title.includes("\n") ? title.split("\n") : [title];
+  const title = t("atelier.sectionTitle").replace(/\s*\n+\s*/g, " ").trim();
   const lead = t("atelier.sectionLead");
   const eyebrow = t("atelier.sectionEyebrow");
   const headline = t("atelier.sectionHeadline");
@@ -193,30 +206,137 @@ export function AtelierCustomSection({
 
   if (config && !config.enabled) return null;
 
+  const editorialPickMode = Boolean(adminAdjust && editorialShift.shiftEditorOpen);
+  const editorialPickSurface = (block: AtelierEditorialBlockId, className: string) =>
+    adminPickSurfaceClass(editorialPickMode, editorialShift.activeBlock === block, className);
+
   return (
     <>
       <section
         id="atelier-custom-editorial"
         aria-labelledby="atelier-custom-headline"
-        className={`dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] pt-4 pb-8 md:pt-5 md:pb-10`}
+        className={cn(
+          `dingry-atelier-editorial dingry-gold-rule-top bg-black text-white ${DINGRY_SECTION_SCROLL_OFFSET_CLASS} relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] pt-4 pb-8 md:pt-5 md:pb-10`,
+          adminAdjust && "overflow-visible",
+        )}
       >
-        <div className={`${ATELIER_VITRINE_COPY_SHELL_CLASS} flex flex-col gap-5 md:gap-6`}>
+        <div
+          className={adminTuneHostClass(
+            adminAdjust && editorialShift.shiftEditorOpen,
+            cn(`${ATELIER_VITRINE_COPY_SHELL_CLASS} relative flex flex-col gap-5 md:gap-6`),
+            editorialPickMode ? "dingry-admin-tune-host--editorial-block-pick" : undefined,
+            { floatingPanel: Boolean(adminAdjust && editorialShift.shiftEditorOpen) },
+          )}
+        >
+          {adminAdjust && editorialShift.shiftEditorOpen ? (
+            <AdminTuneAlignmentGuides
+              className="dingry-atelier-tune-guides"
+              {...editorialShift.guideAxes}
+            />
+          ) : null}
+          {adminAdjust ? (
+            editorialShift.shiftEditorOpen ? (
+              <BannerAdminTunePanelBridge dragKey="atelier-editorial-block-panel" placement="viewport">
+                <BannerAdminSmartTunePanel
+                  hint="3 blocs éditoriaux · repères or · aimant ±10 px"
+                  modules={editorialShift.shiftModules}
+                  activeId={editorialShift.activeKey}
+                  onSelect={(id) =>
+                    editorialShift.setActiveKey(id as AtelierEditorialBlockShiftKey)
+                  }
+                  onSave={editorialShift.saveShift}
+                  onReset={editorialShift.resetShift}
+                  onClose={() => editorialShift.setShiftEditorOpen(false)}
+                  saveDisabled={!editorialShift.shiftDirty}
+                  saving={editorialShift.shiftStatus === "saving"}
+                  saveLabel={adminSmartTuneSaveLabel(
+                    editorialShift.shiftDirty,
+                    editorialShift.shiftStatus,
+                  )}
+                />
+              </BannerAdminTunePanelBridge>
+            ) : (
+              <button
+                type="button"
+                className={`${ADMIN_STOREFRONT_PENCIL_BTN_CLASS} dingry-atelier-editorial__tune-trigger pointer-events-auto absolute top-0 right-0 z-[70] sm:right-0`}
+                aria-label="Régler position et taille des textes éditoriaux atelier"
+                onClick={() => editorialShift.setShiftEditorOpen(true)}
+              >
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              </button>
+            )
+          ) : null}
           <div className="flex flex-col gap-4 md:gap-5">
             <p className="dingry-section-eyebrow dingry-atelier-editorial__eyebrow m-0">{eyebrow}</p>
             <h3
               id="atelier-custom-headline"
-              className={`dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`}
+              style={editorialShift.blockStyle("headline")}
+              className={editorialPickSurface(
+                "headline",
+                `dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`,
+              )}
+              {...(editorialPickMode
+                ? {
+                    role: "button" as const,
+                    tabIndex: 0,
+                    onClick: () => editorialShift.selectBlock("headline"),
+                    onKeyDown: (event: KeyboardEvent) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        editorialShift.selectBlock("headline");
+                      }
+                    },
+                  }
+                : {})}
             >
               {headline}
             </h3>
           </div>
-          <div className="dingry-atelier-editorial__copy space-y-3 text-base leading-relaxed md:text-lg">
-            <p className="dingry-atelier-editorial__body m-0 font-normal">{body}</p>
-            <p className="dingry-atelier-editorial__tagline m-0 font-normal">{tagline}</p>
-            <p className="dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base">
-              {surchargeNote}
-            </p>
+          <div
+            style={editorialShift.blockStyle("body")}
+            className={editorialPickSurface(
+              "body",
+              "dingry-atelier-editorial__copy space-y-3",
+            )}
+            {...(editorialPickMode
+              ? {
+                  role: "button" as const,
+                  tabIndex: 0,
+                  onClick: () => editorialShift.selectBlock("body"),
+                  onKeyDown: (event: React.KeyboardEvent) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      editorialShift.selectBlock("body");
+                    }
+                  },
+                }
+              : {})}
+          >
+            <p className="dingry-atelier-editorial__body m-0">{body}</p>
+            <p className="dingry-atelier-editorial__tagline m-0">{tagline}</p>
           </div>
+          <p
+            style={editorialShift.blockStyle("surcharge")}
+            className={editorialPickSurface(
+              "surcharge",
+              "dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base",
+            )}
+            {...(editorialPickMode
+              ? {
+                  role: "button" as const,
+                  tabIndex: 0,
+                  onClick: () => editorialShift.selectBlock("surcharge"),
+                  onKeyDown: (event: React.KeyboardEvent) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      editorialShift.selectBlock("surcharge");
+                    }
+                  },
+                }
+              : {})}
+          >
+            {surchargeNote}
+          </p>
         </div>
       </section>
       <section
@@ -283,15 +403,9 @@ export function AtelierCustomSection({
           >
             <h2
               id="dingry-atelier-hero-title"
-              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow m-0"
+              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow m-0 max-w-none whitespace-nowrap"
             >
-              {titleLines[0]}
-              {titleLines.length > 1 ? (
-                <>
-                  <br />
-                  {titleLines.slice(1).join(" ")}
-                </>
-              ) : null}
+              {title}
             </h2>
             <p className="max-w-xl text-base text-white/90 md:text-lg">{lead}</p>
           </div>

@@ -27,10 +27,74 @@ function getAdminTuneDesktopViewport() {
   return window.matchMedia(ADMIN_TUNE_DRAG_HANDLE_MEDIA).matches;
 }
 
-const AdminTuneDragHandleContext = createContext<HTMLAttributes<HTMLElement> | undefined>(undefined);
+type AdminTuneBridgeControls = {
+  pointerProps: HTMLAttributes<HTMLElement>;
+  nudgeBy: (dx: number, dy: number) => void;
+};
+
+const AdminTuneBridgeContext = createContext<AdminTuneBridgeControls | undefined>(undefined);
 
 function useAdminTuneDragHandleProps() {
-  return useContext(AdminTuneDragHandleContext);
+  return useContext(AdminTuneBridgeContext)?.pointerProps;
+}
+
+function useAdminTunePanelNudge() {
+  return useContext(AdminTuneBridgeContext)?.nudgeBy;
+}
+
+const ADMIN_TUNE_PANEL_NUDGE_STEP_PX = 14;
+
+function PanelPositionNudgeButtons() {
+  const nudgeBy = useAdminTunePanelNudge();
+  if (!nudgeBy) return null;
+  const step = ADMIN_TUNE_PANEL_NUDGE_STEP_PX;
+  const btnClass = cn(
+    styles.panelMoveNudgeBtn,
+    "dingry-luxe-gold-frame",
+    "dingry-interactive-luxe",
+  );
+  const iconProps = {
+    size: 16,
+    strokeWidth: 2.5,
+    className: styles.panelMoveNudgeIcon,
+    "aria-hidden": true as const,
+  };
+  return (
+    <div className={styles.panelMoveNudgeRow} data-admin-no-drag>
+      <button
+        type="button"
+        className={btnClass}
+        onClick={() => nudgeBy(-step, 0)}
+        aria-label="Décaler le panneau vers la gauche"
+      >
+        <ArrowLeft {...iconProps} />
+      </button>
+      <button
+        type="button"
+        className={btnClass}
+        onClick={() => nudgeBy(step, 0)}
+        aria-label="Décaler le panneau vers la droite"
+      >
+        <ArrowRight {...iconProps} />
+      </button>
+      <button
+        type="button"
+        className={btnClass}
+        onClick={() => nudgeBy(0, -step)}
+        aria-label="Décaler le panneau vers le haut"
+      >
+        <ArrowUp {...iconProps} />
+      </button>
+      <button
+        type="button"
+        className={btnClass}
+        onClick={() => nudgeBy(0, step)}
+        aria-label="Décaler le panneau vers le bas"
+      >
+        <ArrowDown {...iconProps} />
+      </button>
+    </div>
+  );
 }
 
 export type BannerAdminTuneModule = {
@@ -52,6 +116,30 @@ function clampSliderValue(value: number, min: number, max: number) {
 }
 
 type TuneSliderNudgeMode = "value" | "gaucheDroite" | "hautBas";
+
+/** Flèches ↔ / ↕ ou ± selon l’id du module (atelier logoX, footer, etc.). */
+function resolveSliderNudgeMode(moduleId: string, explicit: TuneSliderNudgeMode): TuneSliderNudgeMode {
+  if (explicit !== "value") return explicit;
+  const id = moduleId.toLowerCase();
+  if (
+    id.endsWith("y") ||
+    id.includes("vertical") ||
+    id.includes("↕") ||
+    id.includes("haut") ||
+    id === "focusy"
+  ) {
+    return "hautBas";
+  }
+  if (
+    id.endsWith("x") ||
+    id.includes("↔") ||
+    id.includes("horiz") ||
+    id === "focusx"
+  ) {
+    return "gaucheDroite";
+  }
+  return "value";
+}
 
 function tuneOngletBtnClass(active: boolean, className?: string) {
   return cn(
@@ -132,10 +220,22 @@ function TuneSliderWithGaucheDroite({
     onChange(clampSliderValue(value + delta, min, max));
   };
   const nudgeStep = Math.max(step * 12, 10);
+  const labelSep = valueLabel.lastIndexOf(" · ");
+  const labelTitle = labelSep >= 0 ? valueLabel.slice(0, labelSep) : valueLabel;
+  const labelValue = labelSep >= 0 ? valueLabel.slice(labelSep + 3) : null;
+  const nudgeDecreaseCaption = gaucheDroite ? "Gauche" : hautBas ? "Haut" : "Moins";
+  const nudgeIncreaseCaption = gaucheDroite ? "Droite" : hautBas ? "Bas" : "Plus";
 
   return (
     <div className={styles.sliderBlock}>
-      <span className={styles.sliderBlockLabel}>{valueLabel}</span>
+      {labelValue ? (
+        <div className={styles.sliderBlockHeading}>
+          <span className={styles.sliderBlockMeta}>{labelTitle}</span>
+          <span className={styles.sliderBlockValue}>{labelValue}</span>
+        </div>
+      ) : (
+        <span className={styles.sliderBlockLabel}>{valueLabel}</span>
+      )}
       <div className={styles.sliderNudgeRow}>
         <button
           type="button"
@@ -151,6 +251,7 @@ function TuneSliderWithGaucheDroite({
           }
         >
           <TuneNudgeIcon mode={nudgeMode} direction="decrease" />
+          <span className={styles.sliderNudgeCaption}>{nudgeDecreaseCaption}</span>
         </button>
         <button
           type="button"
@@ -166,6 +267,7 @@ function TuneSliderWithGaucheDroite({
           }
         >
           <TuneNudgeIcon mode={nudgeMode} direction="increase" />
+          <span className={styles.sliderNudgeCaption}>{nudgeIncreaseCaption}</span>
         </button>
       </div>
       <input
@@ -287,7 +389,7 @@ export function BannerAdminTunePanelBridge({
     getAdminTuneDesktopViewport,
     () => false,
   );
-  const { drag, pointerProps } = useAdminPanelDrag(dragKey, { surface: "panel" });
+  const { drag, pointerProps, nudgeBy } = useAdminPanelDrag(dragKey, { surface: "panel" });
   const viewportFloating = placement === "viewport";
 
   const panelStyle = viewportFloating
@@ -303,7 +405,7 @@ export function BannerAdminTunePanelBridge({
         };
 
   const bridgeNode = (
-    <AdminTuneDragHandleContext.Provider value={pointerProps}>
+    <AdminTuneBridgeContext.Provider value={{ pointerProps, nudgeBy }}>
       <div
         className={cn(
           "dingry-admin-tune-panel-bridge",
@@ -316,7 +418,7 @@ export function BannerAdminTunePanelBridge({
       >
         <div className="dingry-admin-tune-panel-bridge__anchor">{children}</div>
       </div>
-    </AdminTuneDragHandleContext.Provider>
+    </AdminTuneBridgeContext.Provider>
   );
 
   if (viewportFloating && portalReady) {
@@ -428,33 +530,43 @@ export function BannerAdminSmartTunePanel({
     saveLabel ?? (saving ? "Enregistrement…" : "Enregistrer");
 
   const bannerBar = !scopeBody;
+  const activePrimaryNudgeMode = active
+    ? resolveSliderNudgeMode(active.id, primaryNudgeMode)
+    : primaryNudgeMode;
+
+  const panelHintBlock = (
+    <div
+      className={cn(styles.panelHint, "dingry-luxe-gold-frame")}
+      role="presentation"
+      aria-hidden={bannerBar}
+    >
+      <span className={styles.panelHintGrip} aria-hidden>
+        ⠿
+      </span>
+      <span className={styles.panelHintBody}>
+        <span className={styles.panelHintTitle}>Glisser pour déplacer</span>
+        <span className={styles.panelHintDetail}>{hint}</span>
+      </span>
+      <PanelPositionNudgeButtons />
+    </div>
+  );
+
+  const panelCloseIconBtn = onClose ? (
+    <button
+      type="button"
+      className={cn(styles.panelClose, "dingry-luxe-gold-frame", "dingry-interactive-luxe")}
+      onClick={onClose}
+      disabled={saving}
+      aria-label="Fermer le panneau de réglage"
+    >
+      <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+    </button>
+  ) : null;
 
   const panelHeader = (
     <div className={styles.panelHeader}>
-      <div
-        className={cn(styles.panelHint, "dingry-luxe-gold-frame")}
-        role="presentation"
-        aria-hidden={bannerBar}
-      >
-        <span className={styles.panelHintGrip} aria-hidden>
-          ⠿
-        </span>
-        <span className={styles.panelHintBody}>
-          <span className={styles.panelHintTitle}>Glisser pour déplacer ← → ↑ ↓</span>
-          <span className={styles.panelHintDetail}>{hint}</span>
-        </span>
-      </div>
-      {onClose ? (
-        <button
-          type="button"
-          className={cn(styles.panelClose, "dingry-luxe-gold-frame", "dingry-interactive-luxe")}
-          onClick={onClose}
-          disabled={saving}
-          aria-label="Fermer le panneau de réglage"
-        >
-          <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-        </button>
-      ) : null}
+      {panelHintBlock}
+      {!bannerBar ? panelCloseIconBtn : null}
     </div>
   );
 
@@ -504,7 +616,7 @@ export function BannerAdminSmartTunePanel({
           step={active.step ?? 1}
           value={active.value}
           onChange={active.onChange}
-          nudgeMode={primaryNudgeMode}
+          nudgeMode={activePrimaryNudgeMode}
         />
       ) : null}
       {secondarySlider ? (
@@ -564,16 +676,15 @@ export function BannerAdminSmartTunePanel({
           <span className={styles.tunePlainGold}>{closeWithoutSaveLabel ?? "Fermer"}</span>
         </button>
       ) : null}
-      {onReset ? (
-        <button
-          type="button"
-          className={tuneActionBtnClass(false, styles.actionBtnSecondary)}
-          disabled={saving}
-          onClick={onReset}
-        >
-          <span className={styles.tunePlainGold}>{resetLabel ?? "Tout remettre à zéro"}</span>
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className={tuneActionBtnClass(false, styles.actionBtnSecondary)}
+        disabled={saving || !onReset}
+        onClick={() => onReset?.()}
+        title={onReset ? undefined : "Réinitialisation indisponible dans ce mode"}
+      >
+        <span className={styles.tunePlainGold}>{resetLabel ?? "Tout remettre à zéro"}</span>
+      </button>
     </div>
   );
 
@@ -598,6 +709,7 @@ export function BannerAdminSmartTunePanel({
             {panelHeader}
             {scopeTabsRow}
             {moduleTabsRow}
+            {panelCloseIconBtn}
           </div>
           <div className={styles.panelBannerRow}>
             <div className={styles.panelBannerSliders}>{sliderBlocks}</div>

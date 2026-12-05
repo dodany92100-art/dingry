@@ -127,5 +127,16 @@ export function useAdminPanelDrag(dragKey: string, options: UseAdminPanelDragOpt
     transform: `translate(${drag.x}px, ${drag.y}px)`,
   };
 
-  return { drag, panelStyle, pointerProps };
+  const nudgeBy = useCallback(
+    (dx: number, dy: number) => {
+      setDrag((prev) => {
+        const next = { x: prev.x + dx, y: prev.y + dy };
+        persistDrag(next);
+        return next;
+      });
+    },
+    [persistDrag],
+  );
+
+  return { drag, panelStyle, pointerProps, nudgeBy };
 }

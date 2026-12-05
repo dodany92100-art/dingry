@@ -519,7 +519,7 @@ function DingryShopPageInner() {
               rootMargin="520px 0px 48px 0px"
               placeholderClassName="dingry-gold-rule-top min-h-[18rem] [contain-intrinsic-size:auto_18rem]"
             >
-              <LookbookCatalogStrip />
+              <LookbookCatalogStrip adminAdjust={adminSession} />
             </LazyWhenVisible>
             <LazyWhenVisible
               scrollRootRef={pageScrollRef}

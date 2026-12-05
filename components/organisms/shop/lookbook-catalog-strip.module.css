@@ -5,10 +5,23 @@
 }
 
 .shell {
+  position: relative;
   margin-inline: auto;
   width: 100%;
   max-width: 1400px;
   padding-inline: 1rem;
+}
+
+.headerTuneTrigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 12;
+}
+
+.headerShift {
+  position: relative;
+  z-index: 1;
 }
 
 @media (min-width: 640px) {

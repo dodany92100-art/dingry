@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2, VolumeX } from "lucide-react";
+import { SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ShopProduct } from "@/lib/catalog";
 import { parseLookbookProductId } from "@/lib/lookbook-product-link";
@@ -20,6 +20,17 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import { LookbookLightbox } from "@/components/organisms/shop/lookbook-lightbox";
 import { CATALOG_BRAND_BAND_LOGO_ASSETS } from "@/lib/catalog-brand-logos";
+import { ADMIN_STOREFRONT_PENCIL_BTN_CLASS } from "@/components/molecules/shop/admin-storefront-copy-panel";
+import {
+  adminSmartTuneSaveLabel,
+  BannerAdminSmartTunePanel,
+  BannerAdminTunePanelBridge,
+  adminTuneHostClass,
+} from "@/components/molecules/shop/banner-admin-smart-tune-panel";
+import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import { useLookbookHeaderShiftAdmin } from "@/components/organisms/shop/hooks/use-lookbook-header-shift-admin";
+import type { LookbookHeaderTargetId } from "@/lib/lookbook-header-shift";
+import { cn } from "@/lib/utils";
 import styles from "./lookbook-catalog-strip.module.css";
 
 export type LookbookSlide = {
@@ -36,6 +47,7 @@ type LookbookLoadState = "idle" | "ready" | "error";
 type LookbookCatalogStripProps = {
   products?: readonly ShopProduct[];
   onOpenProduct?: (product: ShopProduct) => void;
+  adminAdjust?: boolean;
 };
 
 const LOOKBOOK_MOBILE_MATRIX_MEDIA = "(max-width: 767px)";
@@ -135,8 +147,13 @@ function LookbookMoodboardVideo({
 }
 
 /** Section lookbook éditorial — moodboard, cadre vidéo 9:16, lightbox. */
-export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookCatalogStripProps) {
+export function LookbookCatalogStrip({
+  products = [],
+  onOpenProduct,
+  adminAdjust = false,
+}: LookbookCatalogStripProps) {
   const { t } = useTranslation();
+  const headerShift = useLookbookHeaderShiftAdmin(adminAdjust);
   const [slides, setSlides] = useState<LookbookSlide[]>([]);
   const [loadState, setLoadState] = useState<LookbookLoadState>("idle");
   const [heroMuted, setHeroMuted] = useState(true);
@@ -269,18 +286,42 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
     <section
       className={`dingry-lookbook-band dingry-gold-rule-top scroll-mt-28 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-[100vw] overflow-x-visible py-16 md:py-20 ${styles.band}`}
     >
-      <div className={styles.shell}>
+      <div
+        className={cn(
+          styles.shell,
+          adminTuneHostClass(adminAdjust && headerShift.shiftEditorOpen),
+        )}
+      >
+        {adminAdjust && !headerShift.shiftEditorOpen ? (
+          <button
+            type="button"
+            className={cn(ADMIN_STOREFRONT_PENCIL_BTN_CLASS, styles.headerTuneTrigger)}
+            aria-label="Régler le surtitre, le logo et le titre lookbook"
+            onClick={() => headerShift.setShiftEditorOpen(true)}
+          >
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          </button>
+        ) : null}
         <header className={styles.header}>
-          <p className={`dingry-section-eyebrow m-0 ${styles.eyebrow}`}>{t("lookbookTeaser.eyebrow")}</p>
+          <p
+            className={cn(`dingry-section-eyebrow m-0 ${styles.eyebrow}`, styles.headerShift)}
+            style={headerShift.shiftBlockStyle("eyebrow")}
+          >
+            {t("lookbookTeaser.eyebrow")}
+          </p>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset marque local */}
           <img
             src={CATALOG_BRAND_BAND_LOGO_ASSETS.dingry}
             alt={t("lookbookTeaser.brandLine")}
-            className={styles.brandMarkLogo}
+            className={cn(styles.brandMarkLogo, styles.headerShift)}
+            style={headerShift.shiftBlockStyle("logo")}
             decoding="async"
           />
           <div className={styles.editorialRule} aria-hidden />
-          <h2 className={styles.subtitleHeading}>
+          <h2
+            className={cn(styles.subtitleHeading, styles.headerShift)}
+            style={headerShift.shiftBlockStyle("subtitle")}
+          >
             <span>{t("lookbookTeaser.titleLine1")}</span>
             <span className={styles.subtitleSep} aria-hidden>
               {" "}
@@ -289,6 +330,30 @@ export function LookbookCatalogStrip({ products = [], onOpenProduct }: LookbookC
             <span>{t("lookbookTeaser.titleLine2")}</span>
           </h2>
         </header>
+        {adminAdjust && headerShift.shiftEditorOpen ? (
+          <>
+            <AdminTuneAlignmentGuides className={styles.headerTuneGuides} horizontal={{ value: 0, snapTo: 0 }} />
+            <BannerAdminTunePanelBridge dragKey="lookbook-header-shift">
+              <BannerAdminSmartTunePanel
+                hint="En-tête lookbook · repères or · aimant ±10 px"
+                modules={headerShift.shiftModules}
+                activeId={headerShift.activeTarget}
+                onSelect={(id) => headerShift.setActiveTarget(id as LookbookHeaderTargetId)}
+                primaryNudgeMode="gaucheDroite"
+                secondaryNudgeMode="hautBas"
+                secondarySlider={headerShift.secondarySlider}
+                onSave={headerShift.saveShift}
+                onUndo={headerShift.revertShiftToOpen}
+                undoDisabled={headerShift.undoDisabled}
+                onReset={headerShift.resetShift}
+                onClose={() => headerShift.setShiftEditorOpen(false)}
+                saveDisabled={!headerShift.shiftDirty && headerShift.shiftStatus !== "error"}
+                saving={headerShift.shiftStatus === "saving"}
+                saveLabel={adminSmartTuneSaveLabel(headerShift.shiftDirty, headerShift.shiftStatus)}
+              />
+            </BannerAdminTunePanelBridge>
+          </>
+        ) : null}
 
         {loadState === "idle" && !mobileMatrix ? (
           <div className={styles.skeletonStage} aria-hidden>

@@ -16,11 +16,11 @@ export const ATELIER_HERO_HARBOR_SHIFT_BOUNDS: Record<
 > = {
   logoX: { min: -48, max: 120 },
   logoY: { min: -120, max: 110 },
-  logoScale: { min: 72, max: 128 },
+  logoScale: { min: 72, max: 168 },
   ctaX: { min: -32, max: 96 },
   /** +Y = descend (translate). */
   ctaY: { min: -90, max: 160 },
-  ctaScale: { min: 72, max: 128 },
+  ctaScale: { min: 72, max: 168 },
 };
 
 export const ATELIER_HERO_HARBOR_SHIFT_ORDER: AtelierHeroHarborShiftKey[] = [

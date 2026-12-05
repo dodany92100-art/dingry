@@ -113,19 +113,6 @@
   color: rgb(255 255 255 / 0.78);
 }
 
-.sectionChronology {
-  margin-top: 1.5rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
-}
-
-@media (min-width: 768px) {
-  .sectionChronology {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
-  }
-}
-
 .detailStream {
   display: flex;
   flex-direction: column;
@@ -228,81 +215,6 @@
   outline-offset: 3px;
 }
 
-.detailChronologyTitle {
-  margin: 0 0 1rem;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.48);
-}
-
-.detailChronologyTrack {
-  position: relative;
-  padding: 0 0.25rem 0.25rem;
-}
-
-.detailChronologyLine {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 0.4375rem;
-  height: 1px;
-  background: rgb(179 135 40 / 0.7);
-  pointer-events: none;
-}
-
-.detailChronologyList {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 0.35rem;
-}
-
-@media (min-width: 640px) {
-  .detailChronologyList {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.35rem;
-  }
-}
-
-.detailChronologyItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.5rem;
-}
-
-.detailChronologyMarker {
-  position: relative;
-  z-index: 1;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #b38728;
-  box-shadow: 0 0 0 3px #050505;
-}
-
-.detailChronologyYear {
-  margin: 0;
-  font-size: clamp(0.625rem, 2.4vw, 0.75rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgb(255 255 255 / 0.92);
-}
-
-.detailChronologyLabel {
-  margin: 0;
-  font-size: clamp(0.5625rem, 2.1vw, 0.6875rem);
-  line-height: 1.35;
-  color: rgb(255 255 255 / 0.5);
-}
-
 @media (max-width: 767px) {
   .previewFigure {
     position: relative;
@@ -320,50 +232,6 @@
   .previewStoryBody {
     font-size: 0.9375rem;
     line-height: 1.62;
-  }
-
-  .detailChronologyTrack {
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    margin-inline: -0.15rem;
-    padding-inline: 0.15rem 0.35rem;
-    scrollbar-width: thin;
-  }
-
-  .detailChronologyList {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1.35rem;
-    width: max-content;
-    min-width: 100%;
-    padding-bottom: 0.35rem;
-  }
-
-  .detailChronologyItem {
-    flex: 0 0 auto;
-    min-width: 5.25rem;
-    max-width: 6.75rem;
-    scroll-snap-align: start;
-  }
-
-  .detailChronologyYear {
-    font-size: 0.75rem;
-  }
-
-  .detailChronologyLabel {
-    font-size: 0.6875rem;
-    line-height: 1.35;
-    color: rgb(255 255 255 / 0.62);
-  }
-
-  .detailChronologyLine {
-    left: 0;
-    right: 0;
-    width: max(100%, 22rem);
   }
 }
 
