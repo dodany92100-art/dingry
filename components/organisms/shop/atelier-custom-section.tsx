@@ -44,6 +44,7 @@ import { DINGRY_LOGO_MONDE_CITIES_SRC } from "@/lib/dingry-brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { cn } from "@/lib/utils";
 import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
+import { DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS } from "@/lib/admin-tune-responsive-shift";
 import { snapAdminTuneAxis } from "@/lib/admin-tune-snap";
 import { useAtelierEditorialBlockShiftAdmin } from "@/components/organisms/shop/hooks/use-atelier-editorial-block-shift-admin";
 import {
@@ -273,7 +274,10 @@ export function AtelierCustomSection({
               style={editorialShift.blockStyle("headline")}
               className={editorialPickSurface(
                 "headline",
-                `dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`,
+                cn(
+                  DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
+                  `dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`,
+                ),
               )}
               {...(editorialPickMode
                 ? {
@@ -296,7 +300,7 @@ export function AtelierCustomSection({
             style={editorialShift.blockStyle("body")}
             className={editorialPickSurface(
               "body",
-              "dingry-atelier-editorial__copy space-y-3",
+              cn(DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS, "dingry-atelier-editorial__copy space-y-3"),
             )}
             {...(editorialPickMode
               ? {
@@ -319,7 +323,10 @@ export function AtelierCustomSection({
             style={editorialShift.blockStyle("surcharge")}
             className={editorialPickSurface(
               "surcharge",
-              "dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base",
+              cn(
+                DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
+                "dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base",
+              ),
             )}
             {...(editorialPickMode
               ? {

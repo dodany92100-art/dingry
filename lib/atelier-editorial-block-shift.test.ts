@@ -28,8 +28,9 @@ describe("atelier-editorial-block-shift", () => {
   it("style translate + scale", () => {
     const shift = normalizeAtelierEditorialBlockShift({ headlineX: 8, headlineScale: 110 });
     expect(atelierEditorialBlockStyle(shift, "headline")).toEqual({
-      transform: "translate(8px, 0px) scale(1.1)",
-      transformOrigin: "left top",
+      "--dingry-tune-x": "8",
+      "--dingry-tune-y": "0",
+      "--dingry-tune-scale": "1.1",
     });
   });
 });

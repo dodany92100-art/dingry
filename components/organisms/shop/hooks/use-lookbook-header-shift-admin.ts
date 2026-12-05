@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildNumericSliderModules } from "@/components/molecules/shop/banner-admin-smart-tune-panel";
+import { adminTuneShiftCssVars } from "@/lib/admin-tune-responsive-shift";
 import { snapFooterColumnShiftAxis } from "@/lib/footer-column-shift-snap";
 import {
   clampLookbookHeaderShift,
@@ -159,8 +160,7 @@ export function useLookbookHeaderShiftAdmin(adminAdjust: boolean) {
   function shiftBlockStyle(id: LookbookHeaderTargetId) {
     const x = renderedShift[id];
     const y = renderedShift[lookbookHeaderShiftYKey(id)];
-    if (x === 0 && y === 0) return undefined;
-    return { transform: `translate(${x}px, ${y}px)` } as const;
+    return adminTuneShiftCssVars(x, y, 100);
   }
 
   return {

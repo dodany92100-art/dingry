@@ -1834,9 +1834,29 @@ body {
   }
 }
 
-/** Curseurs admin atelier : 1 unité stockée = 1px translate (voir atelier-hero-harbor-shift). */
+/**
+ * Curseurs admin (crayon) : px stockés = réf. 1440px de large.
+ * Vitrine plus étroite : même réglage, décalage proportionnel (--dingry-tune-shift-scale).
+ * Panneau ouvert (bridge) : échelle 1 = WYSIWYG sur la largeur courante.
+ */
+.dingry-shop {
+  --dingry-tune-shift-scale: clamp(0.38, 100vw / 1440, 1);
+}
+
+.dingry-admin-tune-host--bridge-open {
+  --dingry-tune-shift-scale: 1;
+}
+
+.dingry-admin-tune-shift-target {
+  transform-origin: left top;
+  translate: calc(var(--dingry-tune-x, 0) * var(--dingry-tune-shift-scale, 1) * 1px)
+    calc(var(--dingry-tune-y, 0) * var(--dingry-tune-shift-scale, 1) * 1px);
+  scale: var(--dingry-tune-scale, 1);
+}
+
+/** Curseurs admin atelier harbor : 1 unité = 1px à l’échelle vitrine (voir atelier-hero-harbor-shift). */
 .dingry-atelier-hero {
-  --atelier-harbor-shift-scale: 1;
+  --atelier-harbor-shift-scale: var(--dingry-tune-shift-scale, 1);
 }
 
 .dingry-atelier-hero .dingry-section-eyebrow.dingry-atelier-hero__eyebrow {
