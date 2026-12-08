@@ -45,6 +45,8 @@ type VitrinePublishTabProps = {
   onLookbookDelete: (slide: AdminLookbookSlideView) => void;
   onLookbookReorderDrop: (fromIndex: number, toIndex: number) => void;
   onLookbookImportBatch: (files: File[]) => void;
+  lookbookHighlightSlideId?: string | null;
+  lookbookFocusSlotId?: string | null;
   atelierConfig: AdminAtelierCustomConfig;
   atelierCustomized: boolean;
   atelierSaving: boolean;
@@ -77,6 +79,8 @@ export function VitrinePublishTab({
   onLookbookDelete,
   onLookbookReorderDrop,
   onLookbookImportBatch,
+  lookbookHighlightSlideId = null,
+  lookbookFocusSlotId = null,
   atelierConfig,
   atelierCustomized,
   atelierSaving,
@@ -336,6 +340,8 @@ export function VitrinePublishTab({
             onDelete={onLookbookDelete}
             onReorderDrop={onLookbookReorderDrop}
             onImportBatch={onLookbookImportBatch}
+            highlightSlideId={lookbookHighlightSlideId}
+            focusSlotId={lookbookFocusSlotId}
           />
         </section>
       ) : panel === "atelier" ? (

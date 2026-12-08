@@ -33,6 +33,8 @@ function CatalogBrandLogoMark({
           "dingry-catalog-logo",
           styles.catalogBrandLogoImg,
           item.cutout ? styles.catalogBrandLogoImgCutout : null,
+          item.brand === "ROCK THE STREET" ? styles.catalogBrandLogoImgRts : null,
+          item.logoClassName,
           highlighted || !interactive ? "opacity-100" : "opacity-90 group-hover:opacity-100",
         )}
       />

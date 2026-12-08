@@ -45,6 +45,11 @@
   mix-blend-mode: normal;
 }
 
+/** X Rock The Street — un peu plus large que haut (curseur taille / optique). */
+.catalogBrandLogoImgRts {
+  max-width: min(96%, calc(var(--catalog-brand-logo-max, 82%) * 1.18));
+}
+
 :global(.dingry-shop #catalogue) .catalogBrandLogoBand,
 :global(.dingry-shop #catalogue) .catalogBrandLogoCard {
   background-color: #050505 !important;
