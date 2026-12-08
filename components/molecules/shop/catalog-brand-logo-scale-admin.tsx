@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { CATALOG_BRAND_LOGO_BAND } from "@/lib/catalog-brand-logos";
 import {
+  CATALOG_BRAND_LOGO_SCALE_BOUNDS,
   CATALOG_BRAND_LOGO_SCALE_MAX,
   CATALOG_BRAND_LOGO_SCALE_MIN,
   catalogBrandLogoScaleLabel,
@@ -62,6 +63,7 @@ export function CatalogBrandLogoScaleAdmin({
       values: logoScales,
       min: CATALOG_BRAND_LOGO_SCALE_MIN,
       max: CATALOG_BRAND_LOGO_SCALE_MAX,
+      bounds: CATALOG_BRAND_LOGO_SCALE_BOUNDS,
       onChange: onScaleChange,
       formatValueLabel: (key, value) => `${catalogBrandLogoScaleLabel(key)} · ${value}%`,
       formatAriaLabel: (key) => {

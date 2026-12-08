@@ -25,7 +25,7 @@ export function useCatalogBrandLogoScale(adminAdjust: boolean) {
 
   const updateBrandScale = useCallback(
     (brand: Brand, value: number) => {
-      updateKey(brand, clampCatalogBrandLogoScale(snapAdminTuneAxis(value, 100, 8)));
+      updateKey(brand, clampCatalogBrandLogoScale(snapAdminTuneAxis(value, 100, 8), brand));
     },
     [updateKey],
   );

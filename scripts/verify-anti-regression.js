@@ -266,6 +266,28 @@ if (fs.existsSync(catalogBandPath)) {
   }
 }
 
+const lookbookStripPath = path.join(root, 'components/organisms/shop/lookbook-catalog-strip.tsx');
+if (fs.existsSync(lookbookStripPath)) {
+  const lookbookStrip = fs.readFileSync(lookbookStripPath, 'utf8');
+  if (!lookbookStrip.includes('LookbookCollageAdminSlotBadge')) {
+    logError('lookbook-catalog-strip.tsx : badges numéros cadres admin manquants.');
+    vitrinePerfOk = false;
+  } else if (
+    !lookbookStrip.includes('LookbookPhoneAdminSlotBadge') ||
+    !/adminAdjust[\s\S]{0,120}LookbookCollageAdminSlotBadge/.test(lookbookStrip)
+  ) {
+    logError('lookbook-catalog-strip.tsx : badges cadres lookbook réservés au mode adminAdjust.');
+    vitrinePerfOk = false;
+  }
+  if (!lookbookStrip.includes('data-slot-id')) {
+    logError('lookbook-catalog-strip.tsx : data-slot-id attendu sur les cadres collage.');
+    vitrinePerfOk = false;
+  }
+} else {
+  logError('components/organisms/shop/lookbook-catalog-strip.tsx introuvable.');
+  vitrinePerfOk = false;
+}
+
 if (vitrinePerfOk) {
   logSuccess('Perf vitrine : focus unique, bandeaux lazy, hero partiel, hooks tuning.');
 }

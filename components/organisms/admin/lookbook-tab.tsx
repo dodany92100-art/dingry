@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { GripVertical, Upload } from "lucide-react";
 import type { AdminLookbookSlideView } from "@/lib/admin/types";
 import { LOOKBOOK_BATCH_UPLOAD_MAX } from "@/lib/admin/lookbook-limits";
@@ -17,6 +17,8 @@ type LookbookTabProps = {
   onDelete: (slide: AdminLookbookSlideView) => void;
   onReorderDrop: (fromIndex: number, toIndex: number) => void;
   onImportBatch: (files: File[]) => void;
+  highlightSlideId?: string | null;
+  focusSlotId?: string | null;
 };
 
 export function LookbookTab({
@@ -29,6 +31,8 @@ export function LookbookTab({
   onDelete,
   onReorderDrop,
   onImportBatch,
+  highlightSlideId = null,
+  focusSlotId = null,
 }: LookbookTabProps) {
   const batchInputRef = useRef<HTMLInputElement>(null);
   const ordered = useMemo(
@@ -44,6 +48,12 @@ export function LookbookTab({
     if (!reorderEnabled) return;
     onReorderDrop(fromIndex, toIndex);
   };
+
+  useEffect(() => {
+    if (!highlightSlideId) return;
+    const row = document.querySelector(`[data-lookbook-crm-row="${highlightSlideId}"]`);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [highlightSlideId, ordered.length]);
 
   const handleBatchPick = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -97,6 +107,16 @@ export function LookbookTab({
 
       {error ? <p className="mb-3 text-sm text-red-400">{error}</p> : null}
 
+      {focusSlotId ? (
+        <p className="mb-3 rounded-lg border border-[#c9a86a]/35 bg-[#070707]/90 px-3 py-2 text-[10px] leading-relaxed tracking-[0.1em] text-[#e8d5a3]/90">
+          Cadre <span className="font-semibold text-white">#{focusSlotId}</span> ciblé depuis la vitrine
+          {focusSlotId === "00"
+            ? " · cadre téléphone 9:16 (1ʳᵉ visuel publié)"
+            : " · placement moodboard selon l’ordre CRM"}
+          .
+        </p>
+      ) : null}
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(260px,320px)] xl:items-start">
         <div className="dingry-admin-stock border border-white/10">
           {ordered.length === 0 ? (
@@ -104,8 +124,14 @@ export function LookbookTab({
           ) : (
             ordered.map((slide, index) => {
               const isSeed = slide.source === "seed";
+              const rowHighlighted = highlightSlideId === slide.id;
               const row = (
-                <div className="flex items-center gap-3 px-3 py-3 md:gap-4 md:px-4">
+                <div
+                  className={`flex items-center gap-3 px-3 py-3 md:gap-4 md:px-4 ${
+                    rowHighlighted ? "bg-[#c9a86a]/[0.07] ring-1 ring-inset ring-[#c9a86a]/45" : ""
+                  }`}
+                  data-lookbook-crm-row={slide.id}
+                >
                   <div
                     className="flex shrink-0 items-center gap-1 text-white/35"
                     data-admin-no-reorder

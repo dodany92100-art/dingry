@@ -54,8 +54,8 @@ export function HeritageEditorial() {
           <div className={styles.chronologyTrack}>
             <div className={styles.chronologyLine} aria-hidden />
             <ol className={styles.chronologyList}>
-              {heritage.chronology.map((milestone) => (
-                <li key={milestone.year} className={styles.chronologyItem}>
+              {heritage.chronology.map((milestone, index) => (
+                <li key={`${milestone.year}-${index}`} className={styles.chronologyItem}>
                   <span className={styles.chronologyMarker} aria-hidden />
                   <p className={styles.chronologyYear}>{milestone.year}</p>
                   <p className={styles.chronologyLabel}>{milestone.label}</p>

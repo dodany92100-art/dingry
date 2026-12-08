@@ -1,9 +1,22 @@
 import type { AdminLookbookSlide } from "@/lib/admin/types";
+import { StoreUnavailableError } from "@/lib/admin/store-errors";
 import {
   normalizeStoredLookbookFrameStyle,
   normalizeStoredLookbookPieceAspect,
 } from "@/lib/lookbook-piece-prefs";
 import { supabaseAdmin } from "@/lib/supabase/server";
+
+export const LOOKBOOK_DISPLAY_COLUMNS_MIGRATION_HINT =
+  "Colonnes lookbook absentes en base (frame_style / piece_aspect). Supabase → SQL : exécuter la migration supabase/migrations/20261203120000_lookbook_slide_display.sql puis attendre le rafraîchissement du schéma API.";
+
+function assertLookbookWriteOk(error: { message?: string } | null): void {
+  if (!error) return;
+  const message = error.message ?? "";
+  if (message.includes("frame_style") || message.includes("piece_aspect")) {
+    throw new StoreUnavailableError(LOOKBOOK_DISPLAY_COLUMNS_MIGRATION_HINT);
+  }
+  throw new Error(message);
+}
 
 export type LookbookSlideRow = {
   id: string;
@@ -76,7 +89,7 @@ export async function insertSupabaseLookbookSlide(
 ): Promise<AdminLookbookSlide> {
   const row = { ...adminSlideToRow(slide, options), created_at: slide.createdAt || new Date().toISOString() };
   const { data, error } = await supabaseAdmin().from("lookbook_slides").insert(row).select("*").single();
-  if (error) throw new Error(error.message);
+  assertLookbookWriteOk(error);
   return rowToAdminLookbookSlide(data as LookbookSlideRow);
 }
 
@@ -102,7 +115,7 @@ export async function updateSupabaseLookbookSlide(
     .eq("id", slide.id)
     .select("*")
     .single();
-  if (error) throw new Error(error.message);
+  assertLookbookWriteOk(error);
   return rowToAdminLookbookSlide(data as LookbookSlideRow);
 }
 

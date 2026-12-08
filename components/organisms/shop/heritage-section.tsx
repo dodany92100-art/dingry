@@ -32,6 +32,45 @@ import {
 } from "@/lib/admin-tune-snap";
 import styles from "./heritage-section.module.css";
 
+function founderBandTeaser(body: string): string {
+  const trimmed = body.trim();
+  if (!trimmed) return "";
+  const paragraphEnd = trimmed.indexOf("\n\n");
+  if (paragraphEnd > 48) return trimmed.slice(0, paragraphEnd).trim();
+  const sentenceEnd = trimmed.indexOf(". ");
+  if (sentenceEnd > 48 && sentenceEnd < 420) return trimmed.slice(0, sentenceEnd + 1).trim();
+  if (trimmed.length <= 320) return trimmed;
+  return `${trimmed.slice(0, 317).trimEnd()}…`;
+}
+
+function OriginesReadMoreButton({
+  open,
+  label,
+  onClick,
+  closeLabel,
+}: {
+  open: boolean;
+  label: string;
+  onClick: () => void;
+  closeLabel: string;
+}) {
+  return (
+    <div className={styles.ctaRow}>
+      <button
+        type="button"
+        className={`${styles.ctaBtn} dingry-interactive-luxe`}
+        aria-expanded={open}
+        onClick={onClick}
+      >
+        <span className="gold-text">
+          {open ? closeLabel : label}
+          <span aria-hidden>{open ? " ↑" : " →"}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
 type HeritageSectionProps = {
   /** Conservé pour compatibilité vitrine (navigation Ancres) — expand inline sans scroll forcé. */
   scrollToBlock?: (targetId: string) => void;
@@ -45,7 +84,10 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const { copy } = useShopStorefrontCopy();
   const band = copy.heritagePreview;
   const details = copy.heritageDetails;
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [philosophyOpen, setPhilosophyOpen] = useState(false);
+  const [founderOpen, setFounderOpen] = useState(false);
+  const founderPreview = founderBandTeaser(details.founder.body);
+  const founderPortraitSrc = details.founder.imageUrl || DINGRY_HERITAGE_FOUNDER_SRC;
   const [focusY, setFocusY] = useState(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
   const [opacity, setOpacity] = useState(DEFAULT_ORIGINES_PREVIEW_OPACITY);
   const [focusStatus, setFocusStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -150,9 +192,15 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
     [focusY, opacity],
   );
 
-  function toggleDetails() {
-    setDetailsOpen((open) => !open);
+  function togglePhilosophy() {
+    setPhilosophyOpen((open) => !open);
   }
+
+  function toggleFounder() {
+    setFounderOpen((open) => !open);
+  }
+
+  const closeDetailsLabel = t("heritageTeaser.closeDetails");
 
   return (
     <section className="dingry-heritage-band dingry-below-hero-surface dingry-gold-rule-top -mx-4 bg-[#050505] px-4 py-10 sm:-mx-6 sm:px-6 md:py-14 lg:-mx-8 lg:px-8">
@@ -175,6 +223,7 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
         ) : null}
       </div>
 
+      <div className={styles.previewCardStack}>
       <div
         className={cn(
           styles.previewCard,
@@ -241,54 +290,60 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
         <div className={styles.previewStory}>
           <h2 className={styles.previewStoryTitle}>{band.bandTitle}</h2>
           <p className={styles.previewStoryBody}>{band.bandTeaser}</p>
-          {detailsOpen ? (
-            <div className={styles.detailStream}>
-              <article id="origines-philosophie" className={styles.detailChunk}>
-                {details.philosophy.imageUrl ? (
-                  <figure className={styles.detailInlineFigure}>
-                    <img
-                      src={details.philosophy.imageUrl}
-                      alt=""
-                      className={styles.detailInlineMedia}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </figure>
-                ) : null}
-                <h3 className={styles.detailHeadline}>{details.philosophy.title}</h3>
-                <p className={styles.detailBody}>{details.philosophy.body}</p>
-              </article>
-              <article id="origines-fondateur" className={styles.detailChunk}>
-                {details.founder.imageUrl || DINGRY_HERITAGE_FOUNDER_SRC ? (
-                  <figure className={styles.detailInlineFigure}>
-                    <img
-                      src={details.founder.imageUrl || DINGRY_HERITAGE_FOUNDER_SRC}
-                      alt=""
-                      className={styles.detailInlineMedia}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </figure>
-                ) : null}
-                <h3 className={styles.detailHeadline}>{details.founder.title}</h3>
-                <p className={styles.detailBody}>{details.founder.body}</p>
-              </article>
-            </div>
+          {philosophyOpen ? (
+            <article id="origines-philosophie" className={styles.detailChunk}>
+              {details.philosophy.imageUrl ? (
+                <figure className={styles.detailInlineFigure}>
+                  <img
+                    src={details.philosophy.imageUrl}
+                    alt=""
+                    className={styles.detailInlineMedia}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              ) : null}
+              <h3 className={styles.detailHeadline}>{details.philosophy.title}</h3>
+              <p className={styles.detailBody}>{details.philosophy.body}</p>
+            </article>
           ) : null}
-          <div className={styles.ctaRow}>
-            <button
-              type="button"
-              className={`${styles.ctaBtn} dingry-interactive-luxe`}
-              aria-expanded={detailsOpen}
-              onClick={toggleDetails}
-            >
-              <span className="gold-text">
-                {detailsOpen ? t("heritageTeaser.closeDetails") : band.bandCta}
-                <span aria-hidden>{detailsOpen ? " ↑" : " →"}</span>
-              </span>
-            </button>
-          </div>
+          <OriginesReadMoreButton
+            open={philosophyOpen}
+            label={band.bandCta}
+            closeLabel={closeDetailsLabel}
+            onClick={togglePhilosophy}
+          />
         </div>
+      </div>
+
+      <div className={cn(styles.previewCard, styles.previewCardMediaRight)}>
+        <div className={styles.previewStory}>
+          <h2 className={styles.previewStoryTitle}>{details.founder.title}</h2>
+          <p className={styles.previewStoryBody}>{founderPreview}</p>
+          {founderOpen ? (
+            <article id="origines-fondateur" className={styles.detailChunk}>
+              <p className={styles.detailBody}>{details.founder.body}</p>
+            </article>
+          ) : null}
+          <OriginesReadMoreButton
+            open={founderOpen}
+            label={band.bandCta}
+            closeLabel={closeDetailsLabel}
+            onClick={toggleFounder}
+          />
+        </div>
+        <figure className={styles.previewFigure}>
+          <img
+            src={founderPortraitSrc}
+            alt=""
+            className={styles.previewFigureMedia}
+            width={640}
+            height={640}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </div>
       </div>
     </section>
   );

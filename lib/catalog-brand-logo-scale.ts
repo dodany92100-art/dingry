@@ -10,6 +10,12 @@ export function catalogBrandLogoScaleLabel(brand: Brand): string {
 /** Taille max d’un logo dans son carré (% largeur / hauteur). */
 export const CATALOG_BRAND_LOGO_SCALE_MIN = 42;
 export const CATALOG_BRAND_LOGO_SCALE_MAX = 96;
+/** Rock The Street (X + mot-symbole) — curseur taille élargi côté catalogue. */
+export const CATALOG_BRAND_LOGO_SCALE_MAX_RTS = 118;
+
+export const CATALOG_BRAND_LOGO_SCALE_BOUNDS: Partial<Record<Brand, { min: number; max: number }>> = {
+  "ROCK THE STREET": { min: CATALOG_BRAND_LOGO_SCALE_MIN, max: CATALOG_BRAND_LOGO_SCALE_MAX_RTS },
+};
 
 export const CATALOG_BRAND_LOGO_SCALE_BRANDS: readonly Brand[] = CATALOG_BRAND_LOGO_BAND.map((item) => item.brand);
 
@@ -31,12 +37,15 @@ export const DEFAULT_CATALOG_BRAND_LOGO_SCALE_MAP: CatalogBrandLogoScaleMap = {
 /** @deprecated ancien format global — migration à la volée. */
 export const DEFAULT_CATALOG_BRAND_LOGO_SCALE = 82;
 
-export function clampCatalogBrandLogoScale(value: number): number {
+export function clampCatalogBrandLogoScale(value: number, brand?: Brand): number {
   if (!Number.isFinite(value)) return DEFAULT_CATALOG_BRAND_LOGO_SCALE;
-  return Math.min(
-    CATALOG_BRAND_LOGO_SCALE_MAX,
-    Math.max(CATALOG_BRAND_LOGO_SCALE_MIN, Math.round(value)),
-  );
+  const max = brand
+    ? (CATALOG_BRAND_LOGO_SCALE_BOUNDS[brand]?.max ?? CATALOG_BRAND_LOGO_SCALE_MAX)
+    : CATALOG_BRAND_LOGO_SCALE_MAX;
+  const min = brand
+    ? (CATALOG_BRAND_LOGO_SCALE_BOUNDS[brand]?.min ?? CATALOG_BRAND_LOGO_SCALE_MIN)
+    : CATALOG_BRAND_LOGO_SCALE_MIN;
+  return Math.min(max, Math.max(min, Math.round(value)));
 }
 
 function isBrandKey(value: string): value is Brand {
@@ -60,7 +69,7 @@ export function normalizeCatalogBrandLogoScaleMap(input: unknown): CatalogBrandL
 
   for (const brand of CATALOG_BRAND_LOGO_SCALE_BRANDS) {
     const raw = record[brand];
-    if (typeof raw === "number") base[brand] = clampCatalogBrandLogoScale(raw);
+    if (typeof raw === "number") base[brand] = clampCatalogBrandLogoScale(raw, brand);
   }
 
   return base;

@@ -31,6 +31,12 @@ import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune
 import { useLookbookHeaderShiftAdmin } from "@/components/organisms/shop/hooks/use-lookbook-header-shift-admin";
 import type { LookbookHeaderTargetId } from "@/lib/lookbook-header-shift";
 import { DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS } from "@/lib/admin-tune-responsive-shift";
+import { LookbookCollageAdminSlotBadge } from "@/components/molecules/shop/lookbook-collage-admin-slot-badge";
+import {
+  formatLookbookCollageSlotId,
+  LOOKBOOK_PHONE_COLLAGE_SLOT_ID,
+  lookbookAdminCollageSlotHref,
+} from "@/lib/lookbook-collage-slot";
 import { cn } from "@/lib/utils";
 import styles from "./lookbook-catalog-strip.module.css";
 
@@ -81,6 +87,149 @@ function pieceHoverLabel(
   const caption = slide.caption.trim();
   if (caption && !/^(product:\s*)?\d+$/i.test(caption)) return caption;
   return slide.title;
+}
+
+type LookbookCollageMatrixSlotsProps = {
+  collageSlides: readonly LookbookSlide[];
+  adminAdjust: boolean;
+  onLightbox: (slide: LookbookSlide) => void;
+  resolveProduct: (slide: LookbookSlide) => ShopProduct | null;
+  shopTheLookLabel: string;
+};
+
+function lookbookCollageSlotStyle(slotIndex: number, slot: ReturnType<typeof collageSlotForIndex>) {
+  return {
+    top: slot.top,
+    left: slot.left,
+    width: slot.width,
+    zIndex: slot.zIndex,
+    ["--lookbook-parallax" as string]: `${slot.parallax}px`,
+    ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
+    ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
+    ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
+  };
+}
+
+function LookbookCollageMatrixSlots({
+  collageSlides,
+  adminAdjust,
+  onLightbox,
+  resolveProduct,
+  shopTheLookLabel,
+}: LookbookCollageMatrixSlotsProps) {
+  return (
+    <>
+      {buildLookbookMatrix(collageSlides).map(({ slotIndex, slide }, renderIndex) => {
+        const slotId = formatLookbookCollageSlotId(slotIndex);
+        const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
+        const piece = resolveLookbookPieceStyle(slot, {
+          frameStyle: slide?.frameStyle ?? null,
+          pieceAspect: slide?.pieceAspect ?? null,
+        });
+        const isPlaceholder = slide === null;
+        const slotStyle = lookbookCollageSlotStyle(slotIndex, slot);
+        const slotDataAttrs = {
+          "data-slot-id": slotId,
+          ...(slide ? { "data-lookbook-slide-id": slide.id } : {}),
+        };
+
+        if (isPlaceholder) {
+          if (adminAdjust) {
+            return (
+              <button
+                key={`lookbook-slot-${slotIndex}`}
+                type="button"
+                className={styles.collagePiece}
+                data-placeholder="true"
+                data-admin-slot="true"
+                data-aspect={piece.aspect}
+                data-frame={piece.frame}
+                data-video-encart={piece.videoEncart ? "true" : undefined}
+                style={slotStyle}
+                aria-label={`Cadre lookbook #${slotId} · emplacement vide`}
+                onClick={() => {
+                  window.location.assign(lookbookAdminCollageSlotHref(slotId));
+                }}
+                {...slotDataAttrs}
+              >
+                <span className={styles.collageInner}>
+                  <LookbookCollageAdminSlotBadge slotId={slotId} />
+                  <span className={styles.collagePlaceholderSurface} />
+                </span>
+              </button>
+            );
+          }
+
+          return (
+            <div
+              key={`lookbook-slot-${slotIndex}`}
+              className={styles.collagePiece}
+              data-placeholder="true"
+              data-aspect={piece.aspect}
+              data-frame={piece.frame}
+              data-video-encart={piece.videoEncart ? "true" : undefined}
+              style={slotStyle}
+              aria-hidden
+              {...slotDataAttrs}
+            >
+              <span className={styles.collageInner}>
+                <span className={styles.collagePlaceholderSurface} />
+              </span>
+            </div>
+          );
+        }
+
+        const isVideo = isLookbookVideoUrl(slide.image);
+        const linkedProduct = resolveProduct(slide);
+        const hoverLabel = pieceHoverLabel(slide, linkedProduct, shopTheLookLabel);
+        return (
+          <button
+            key={slide.id}
+            type="button"
+            className={styles.collagePiece}
+            data-aspect={piece.aspect}
+            data-frame={piece.frame}
+            data-video-encart={piece.videoEncart ? "true" : undefined}
+            style={slotStyle}
+            onClick={() => onLightbox(slide)}
+            aria-label={slide.title}
+            {...slotDataAttrs}
+          >
+            <span className={styles.collageInner}>
+              {adminAdjust ? <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} /> : null}
+              {isVideo ? (
+                <LookbookMoodboardVideo
+                  className={styles.collageMedia ?? ""}
+                  src={slide.image}
+                  title={slide.title}
+                />
+              ) : (
+                <img
+                  className={styles.collageMedia}
+                  src={slide.image}
+                  alt=""
+                  loading={renderIndex < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              )}
+              <span className={styles.pieceTag}>{hoverLabel}</span>
+            </span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function LookbookPhoneAdminSlotBadge({
+  adminAdjust,
+  slideId,
+}: {
+  adminAdjust: boolean;
+  slideId?: string | null;
+}) {
+  if (!adminAdjust) return null;
+  return <LookbookCollageAdminSlotBadge slotId={LOOKBOOK_PHONE_COLLAGE_SLOT_ID} slideId={slideId} />;
 }
 
 /** Vidéo collage : lecture au survol ou quand la tuile est au centre du viewport. */
@@ -395,7 +544,12 @@ export function LookbookCatalogStrip({
               className={styles.phoneAnchor}
               style={{ ["--lookbook-phone-tilt" as string]: `${LOOKBOOK_PHONE_TILT_DEG}deg` }}
             >
-              <div className={styles.phoneFrame}>
+              <div
+                className={styles.phoneFrame}
+                data-slot-id={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
+                {...(phoneSlide ? { "data-lookbook-slide-id": phoneSlide.id } : {})}
+              >
+                <LookbookPhoneAdminSlotBadge adminAdjust={adminAdjust} slideId={phoneSlide?.id} />
                 <div className={styles.phoneInner}>
                   {phoneSlide ? (
                     phoneIsVideo ? (
@@ -450,87 +604,13 @@ export function LookbookCatalogStrip({
               </div>
             </div>
 
-            {buildLookbookMatrix(collageSlides).map(({ slotIndex, slide }, renderIndex) => {
-              const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
-              const piece = resolveLookbookPieceStyle(slot, {
-                frameStyle: slide?.frameStyle ?? null,
-                pieceAspect: slide?.pieceAspect ?? null,
-              });
-              const isPlaceholder = slide === null;
-
-              if (isPlaceholder) {
-                return (
-                  <div
-                    key={`lookbook-slot-${slotIndex}`}
-                    className={styles.collagePiece}
-                    data-placeholder="true"
-                    data-aspect={piece.aspect}
-                    data-frame={piece.frame}
-                    data-video-encart={piece.videoEncart ? "true" : undefined}
-                    style={{
-                      top: slot.top,
-                      left: slot.left,
-                      width: slot.width,
-                      zIndex: slot.zIndex,
-                      ["--lookbook-parallax" as string]: `${slot.parallax}px`,
-                      ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
-                      ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
-                      ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
-                    }}
-                    aria-hidden
-                  >
-                    <span className={styles.collageInner}>
-                      <span className={styles.collagePlaceholderSurface} />
-                    </span>
-                  </div>
-                );
-              }
-
-              const isVideo = isLookbookVideoUrl(slide.image);
-              const linkedProduct = resolveProduct(slide);
-              const hoverLabel = pieceHoverLabel(slide, linkedProduct, t("lookbookTeaser.shopTheLook"));
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  className={styles.collagePiece}
-                  data-aspect={piece.aspect}
-                  data-frame={piece.frame}
-                  data-video-encart={piece.videoEncart ? "true" : undefined}
-                  style={{
-                    top: slot.top,
-                    left: slot.left,
-                    width: slot.width,
-                    zIndex: slot.zIndex,
-                    ["--lookbook-parallax" as string]: `${slot.parallax}px`,
-                    ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
-                    ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
-                    ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
-                  }}
-                  onClick={() => setLightboxSlide(slide)}
-                  aria-label={slide.title}
-                >
-                  <span className={styles.collageInner}>
-                    {isVideo ? (
-                      <LookbookMoodboardVideo
-                        className={styles.collageMedia ?? ""}
-                        src={slide.image}
-                        title={slide.title}
-                      />
-                    ) : (
-                      <img
-                        className={styles.collageMedia}
-                        src={slide.image}
-                        alt=""
-                        loading={renderIndex < 4 ? "eager" : "lazy"}
-                        decoding="async"
-                      />
-                    )}
-                    <span className={styles.pieceTag}>{hoverLabel}</span>
-                  </span>
-                </button>
-              );
-            })}
+            <LookbookCollageMatrixSlots
+              collageSlides={collageSlides}
+              adminAdjust={adminAdjust}
+              onLightbox={setLightboxSlide}
+              resolveProduct={resolveProduct}
+              shopTheLookLabel={t("lookbookTeaser.shopTheLook")}
+            />
           </div>
         ) : null}
       </div>
@@ -576,7 +656,12 @@ export function LookbookCatalogStrip({
               style={{ ["--lookbook-phone-tilt" as string]: `${LOOKBOOK_PHONE_TILT_DEG}deg` }}
               aria-hidden={false}
             >
-              <div className={styles.phoneFrame}>
+              <div
+                className={styles.phoneFrame}
+                data-slot-id={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
+                {...(phoneSlide ? { "data-lookbook-slide-id": phoneSlide.id } : {})}
+              >
+                <LookbookPhoneAdminSlotBadge adminAdjust={adminAdjust} slideId={phoneSlide?.id} />
                 <div className={styles.phoneInner}>
                   {phoneSlide ? (
                     phoneIsVideo ? (
@@ -631,87 +716,13 @@ export function LookbookCatalogStrip({
               </div>
             </div>
 
-            {buildLookbookMatrix(collageSlides).map(({ slotIndex, slide }, renderIndex) => {
-              const slot = collageSlotForIndex(slotIndex, LOOKBOOK_MATRIX_SLOT_COUNT);
-              const piece = resolveLookbookPieceStyle(slot, {
-                frameStyle: slide?.frameStyle ?? null,
-                pieceAspect: slide?.pieceAspect ?? null,
-              });
-              const isPlaceholder = slide === null;
-
-              if (isPlaceholder) {
-                return (
-                  <div
-                    key={`lookbook-slot-${slotIndex}`}
-                    className={styles.collagePiece}
-                    data-placeholder="true"
-                    data-aspect={piece.aspect}
-                    data-frame={piece.frame}
-                    data-video-encart={piece.videoEncart ? "true" : undefined}
-                    style={{
-                      top: slot.top,
-                      left: slot.left,
-                      width: slot.width,
-                      zIndex: slot.zIndex,
-                      ["--lookbook-parallax" as string]: `${slot.parallax}px`,
-                      ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
-                      ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
-                      ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
-                    }}
-                    aria-hidden
-                  >
-                    <span className={styles.collageInner}>
-                      <span className={styles.collagePlaceholderSurface} />
-                    </span>
-                  </div>
-                );
-              }
-
-              const isVideo = isLookbookVideoUrl(slide.image);
-              const linkedProduct = resolveProduct(slide);
-              const hoverLabel = pieceHoverLabel(slide, linkedProduct, t("lookbookTeaser.shopTheLook"));
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  className={styles.collagePiece}
-                  data-aspect={piece.aspect}
-                  data-frame={piece.frame}
-                  data-video-encart={piece.videoEncart ? "true" : undefined}
-                  style={{
-                    top: slot.top,
-                    left: slot.left,
-                    width: slot.width,
-                    zIndex: slot.zIndex,
-                    ["--lookbook-parallax" as string]: `${slot.parallax}px`,
-                    ["--lookbook-parallax-mul" as string]: `${lookbookSlotParallaxMul(slot.zIndex)}`,
-                    ["--lookbook-tilt" as string]: `${lookbookSlotTiltDeg(slotIndex)}deg`,
-                    ["--lookbook-depth-scale" as string]: `${lookbookSlotDepthScale(slot.zIndex)}`,
-                  }}
-                  onClick={() => setLightboxSlide(slide)}
-                  aria-label={slide.title}
-                >
-                  <span className={styles.collageInner}>
-                    {isVideo ? (
-                      <LookbookMoodboardVideo
-                        className={styles.collageMedia ?? ""}
-                        src={slide.image}
-                        title={slide.title}
-                      />
-                    ) : (
-                      <img
-                        className={styles.collageMedia}
-                        src={slide.image}
-                        alt=""
-                        loading={renderIndex < 4 ? "eager" : "lazy"}
-                        decoding="async"
-                      />
-                    )}
-                    <span className={styles.pieceTag}>{hoverLabel}</span>
-                  </span>
-                </button>
-              );
-            })}
+            <LookbookCollageMatrixSlots
+              collageSlides={collageSlides}
+              adminAdjust={adminAdjust}
+              onLightbox={setLightboxSlide}
+              resolveProduct={resolveProduct}
+              shopTheLookLabel={t("lookbookTeaser.shopTheLook")}
+            />
           </div>
         </div>
       ) : null}

@@ -196,6 +196,22 @@ function AdminDashboard() {
   }, [searchParams]);
 
   const vitrinePanel = vitrinePanelFromSearch(searchParams.get("section"), searchParams.get("tab"));
+  const lookbookFocusSlotId = searchParams.get("lookbookSlot");
+  const lookbookHighlightSlideId = searchParams.get("lookbookSlide");
+
+  useEffect(() => {
+    if (!loaded || !authenticated || tab !== "vitrine" || vitrinePanel !== "lookbook") return;
+    if (!lookbookHighlightSlideId) return;
+    const slide = lookbookApi.slides.find((item) => item.id === lookbookHighlightSlideId);
+    if (slide) setLookbookEditor({ slide });
+  }, [
+    authenticated,
+    loaded,
+    lookbookHighlightSlideId,
+    lookbookApi.slides,
+    tab,
+    vitrinePanel,
+  ]);
 
   const replaceAdminQuery = useCallback(
     (patch: {
@@ -700,6 +716,8 @@ function AdminDashboard() {
               onLookbookDelete={(slide) => {
                 void handleDeleteLookbookSlide(slide);
               }}
+              lookbookFocusSlotId={lookbookFocusSlotId}
+              lookbookHighlightSlideId={lookbookHighlightSlideId}
               atelierConfig={atelierApi.config}
               atelierCustomized={atelierApi.customized}
               atelierSaving={atelierApi.saving}

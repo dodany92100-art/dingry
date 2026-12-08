@@ -10,6 +10,7 @@ describe("catalog-brand-logo-scale", () => {
   it("clamp les valeurs hors bornes", () => {
     expect(clampCatalogBrandLogoScale(10)).toBe(42);
     expect(clampCatalogBrandLogoScale(120)).toBe(96);
+    expect(clampCatalogBrandLogoScale(120, "ROCK THE STREET")).toBe(118);
     expect(clampCatalogBrandLogoScale(70.4)).toBe(70);
   });
 

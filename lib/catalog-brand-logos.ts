@@ -30,7 +30,7 @@ export const CATALOG_BRAND_LOGO_BAND: readonly CatalogBrandLogoBandItem[] = [
     brand: "ROCK THE STREET",
     src: CATALOG_BRAND_BAND_LOGO_ASSETS.rockTheStreet,
     label: "Rock The Street",
-    logoClassName: "max-h-[64%] max-w-[56%]",
+    logoClassName: "max-h-[64%] max-w-[76%]",
     cutout: true,
   },
   {
