@@ -21,7 +21,7 @@ import {
   DINGRY_SHIPPING_AMOUNT_HINT,
   DINGRY_SHIPPING_LABEL,
 } from "@/lib/dingry-checkout-copy";
-import { DINGRY_MANIFESTO_FR, DINGRY_STREET_LINE } from "@/lib/dingry-brand-voice";
+import { DINGRY_MANIFESTO_FR } from "@/lib/dingry-brand-voice";
 import { clientRateLimitMessage } from "@/lib/client/rate-limit-ui";
 import { normalizeCustomerPhone } from "@/lib/checkout-phone";
 import { formatClientCheckoutError } from "@/lib/checkout-diagnostic";
@@ -292,7 +292,6 @@ export default function CheckoutPage() {
               <DingryLogo animate={false} tone="on-light" className="h-8 md:h-10" />
             </Link>
             <p className="dingry-typo-manifesto mt-3 text-[10px]">{DINGRY_MANIFESTO_FR}</p>
-            <p className="dingry-typo-street dingry-typo-street--sm mt-2">{DINGRY_STREET_LINE}</p>
           </div>
           <Link href="/" className="dingry-interactive-luxe text-[10px] tracking-[0.22em] text-[#6b7280] uppercase hover:text-[#4b5563]">
             Retour à la boutique
