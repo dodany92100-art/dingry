@@ -18,7 +18,7 @@ import {
 } from "@/lib/shop-hero-framing";
 import {
   ADMIN_CRM_GLASS_PANEL,
-  ADMIN_CRM_VITRINE_PUBLISH_BTN,
+  ADMIN_CRM_SUBMIT_BTN,
   ADMIN_CRM_VITRINE_RESET_BTN,
 } from "@/components/organisms/admin/admin-crm-field-styles";
 
@@ -448,9 +448,9 @@ export function ShopHeroFramingField({
           type="button"
           disabled={busy || !dirty || status === "saving"}
           onClick={() => void save()}
-          className={ADMIN_CRM_VITRINE_PUBLISH_BTN}
+          className={ADMIN_CRM_SUBMIT_BTN}
         >
-          <span className="gold-text">{status === "saving" ? "Publication…" : "Mettre en ligne"}</span>
+          {status === "saving" ? "Publication…" : "Mettre en ligne"}
         </button>
         {status === "saved" ? (
           <span className="text-[10px] uppercase tracking-[0.14em] text-emerald-400/90">Vitrine à jour</span>

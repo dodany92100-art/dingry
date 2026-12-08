@@ -245,6 +245,132 @@
   outline-offset: 3px;
 }
 
+.sectionChronology {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: none;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.sectionChronology > :first-child {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .sectionChronology {
+    margin-top: 1.75rem;
+  }
+}
+
+.detailChronologyTrack {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(179 135 40 / 0.45) transparent;
+  padding: 0 0 0.35rem;
+  mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
+}
+
+.detailChronologyRail {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  padding: 0 0.35rem 0.15rem;
+}
+
+.detailChronologyLine {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: 0.3125rem;
+  height: 2px;
+  background: var(--dingry-gold-rule-gradient);
+  box-shadow:
+    0 0 10px rgb(191 149 63 / 0.45),
+    0 0 18px rgb(252 246 186 / 0.12);
+  pointer-events: none;
+}
+
+.detailChronologyList {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: clamp(0.65rem, 2.2vw, 1.15rem);
+}
+
+.detailChronologyItem {
+  display: flex;
+  flex: 0 0 auto;
+  width: clamp(6.75rem, 16vw, 8.75rem);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+
+.detailChronologyMarker {
+  position: relative;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dingry-gold-foil-metal, linear-gradient(135deg, #bf953f 0%, #fcf6ba 40%, #b38728 100%));
+  box-shadow:
+    0 0 0 3px #050505,
+    0 0 10px rgb(191 149 63 / 0.55);
+}
+
+.detailChronologyYear {
+  margin: 0;
+  font-size: clamp(0.6875rem, 2.4vw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 28%, #fbf5b7 48%, #b38728 68%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.detailChronologyLabel {
+  margin: 0;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.625rem, 1.65vw, 0.6875rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  text-wrap: balance;
+  hyphens: auto;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.detailChronologyLabelLead {
+  font-weight: 650;
+  color: rgb(255 255 255 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detailChronologyYear {
+    background: none;
+    color: #d8b96a;
+    -webkit-text-fill-color: #d8b96a;
+  }
+}
+
 @media (max-width: 767px) {
   .previewFigure {
     position: relative;

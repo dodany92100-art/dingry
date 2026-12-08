@@ -45,10 +45,18 @@ export type HeritageChronologyMilestone = {
 
 /** Frise chronologique (lecteur Héritage + vitrine). */
 export const DINGRY_HERITAGE_CHRONOLOGY: readonly HeritageChronologyMilestone[] = [
-  { year: "1998", label: "Royal Wear" },
-  { year: "2001", label: "J'voulais" },
-  { year: "2020s", label: "Le retour" },
-  { year: "Aujourd'hui", label: "DINGRY" },
+  { year: "1992", label: "TKS (The Kriminal Starz)\nDANSEUR ET RAPPEUR" },
+  { year: "1995", label: "Koalition" },
+  { year: "1996", label: "Label Royal Produkshun" },
+  { year: "1997", label: "Royal Wear" },
+  { year: "1998", label: "Beatmaker\nSupreme NTM · « IV My People » · Busta flex" },
+  { year: "1999", label: "Lady Laistee · « Et si »" },
+  { year: "1999", label: "Allah / Sully Sefil (à confirmer)" },
+  { year: "2001", label: "« J'voulais » · album Sullysefilistic" },
+  { year: "2010", label: "Direction artistique DUMPY FRESH · Bicol / At… (à confirmer)" },
+  { year: "2013", label: "Rock The Street" },
+  { year: "2024", label: "DINGRY" },
+  { year: "2026", label: "Boutique en ligne DINGRY" },
 ];
 
 export type HeritagePhilosophyPillar = {

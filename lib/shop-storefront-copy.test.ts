@@ -34,7 +34,21 @@ describe("shop-storefront-copy", () => {
     expect(next.heritagePreview.bandTeaser).toContain("chaque pièce");
     expect(next.heritageDetails.philosophy.title.length).toBeGreaterThan(3);
     expect(next.heritageDetails.founder.imageUrl.length).toBeGreaterThan(1);
+    expect(next.heritageChronology.length).toBeGreaterThan(10);
+    expect(next.heritageChronology[0]?.year).toBe("1992");
     expect(next.footer.manifesto).toContain("ATTITUDE");
     expect(CATALOG_FILTER_LABEL.all).toBe("Collections");
+  });
+
+  it("normalise la chronologie Origines CRM", () => {
+    const next = normalizeShopStorefrontCopy({
+      heritageChronology: [
+        { year: " 2024 ", label: "DINGRY test" },
+        { year: "", label: "ignoré" },
+      ],
+    });
+    expect(next.heritageChronology).toHaveLength(1);
+    expect(next.heritageChronology[0]?.year).toBe("2024");
+    expect(next.heritageChronology[0]?.label).toBe("DINGRY test");
   });
 });

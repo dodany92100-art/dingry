@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdminImageDropField } from "@/components/molecules/admin/admin-image-drop-field";
 import { ImageFocusControl } from "@/components/molecules/admin/image-focus-control";
+import { AdminCrmBlockSubmit } from "@/components/atoms/admin/admin-crm-block-submit";
 import {
   ADMIN_CRM_EYEBROW,
   ADMIN_CRM_GLASS_PANEL,
@@ -11,10 +12,16 @@ import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_ATELIER_SECTION_HERO_FOLDER } from "@/lib/client/admin-upload-image";
 import type { AtelierSectionHero } from "@/lib/atelier-custom-config";
 import { DINGRY_ATELIER_HERO_SRC } from "@/lib/dingry-brand";
+import { ATELIER_HERO_VITRINE_EXPORT } from "@/lib/atelier-hero-vitrine-overlay-spec";
+import {
+  AtelierHeroOverlayGuide,
+  AtelierHeroOverlayPreviewMarks,
+} from "@/components/molecules/admin/atelier-hero-overlay-guide";
 
 type AtelierSectionHeroFieldProps = {
   value: AtelierSectionHero;
   disabled?: boolean;
+  formBusy?: boolean;
   onChange: (next: AtelierSectionHero) => void;
   onBusyChange?: (busy: boolean) => void;
 };
@@ -22,6 +29,7 @@ type AtelierSectionHeroFieldProps = {
 export function AtelierSectionHeroField({
   value,
   disabled = false,
+  formBusy = false,
   onChange,
   onBusyChange,
 }: AtelierSectionHeroFieldProps) {
@@ -74,9 +82,11 @@ export function AtelierSectionHeroField({
     <section className={ADMIN_CRM_GLASS_PANEL}>
       <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">Section vitrine (bas de page)</p>
       <p className="mt-1 text-[10px] leading-relaxed tracking-[0.08em] text-white/30">
-        Même bloc que l&apos;accueil <code className="text-white/45">#atelier-custom-hero</code> — textes via i18n
-        boutique (sur-titre, titre, chapô, CTA).
+        Même bloc que l&apos;accueil <code className="text-white/45">#atelier-custom-hero</code>. Export{" "}
+        {ATELIER_HERO_VITRINE_EXPORT.widthPx}×{ATELIER_HERO_VITRINE_EXPORT.heightPx} px conseillé — repères motto /
+        logo ci-dessous.
       </p>
+      <AtelierHeroOverlayGuide />
       {formError ? <p className="mt-3 text-sm text-red-400">{formError}</p> : null}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <span className={ADMIN_CRM_EYEBROW}>Visuel plein écran (WebP · 1 Mo max)</span>
@@ -98,6 +108,8 @@ export function AtelierSectionHeroField({
             focusX={value.imageFocusX}
             focusY={value.imageFocusY}
             disabled={busy}
+            aspectClassName="aspect-[1440/776]"
+            focalOverlay={<AtelierHeroOverlayPreviewMarks />}
             onDropFile={(file) => void handleFile(file)}
             onChange={({ focusX, focusY }) => onChange({ ...value, imageFocusX: focusX, imageFocusY: focusY })}
           />
@@ -112,6 +124,7 @@ export function AtelierSectionHeroField({
         ) : null}
         <AdminImageDropField variant="compact" disabled={busy} converting={converting} onFile={(file) => void handleFile(file)} />
       </label>
+      <AdminCrmBlockSubmit busy={formBusy} disabled={busy} label="Enregistrer l'atelier" />
     </section>
   );
 }

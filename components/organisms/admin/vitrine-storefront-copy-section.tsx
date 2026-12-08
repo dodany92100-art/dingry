@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CATALOG_FILTERS } from "@/lib/catalog-category";
+import { HeritageChronologyCopyEditor } from "@/components/molecules/shop/heritage-chronology-copy-editor";
 import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_VITRINE_HERITAGE_DETAIL_FOLDER } from "@/lib/client/admin-upload-image";
@@ -13,9 +14,10 @@ import {
 } from "@/lib/shop-storefront-copy";
 import { EDITORIAL_BANNER_IDS } from "@/lib/editorial-banner-storefront-defaults";
 import { EditorialBannerCopyFields } from "@/components/molecules/shop/editorial-banner-copy-fields";
+import { AdminCrmBlockSubmit } from "@/components/atoms/admin/admin-crm-block-submit";
 import {
   ADMIN_CRM_GLASS_PANEL,
-  ADMIN_CRM_VITRINE_PUBLISH_BTN,
+  ADMIN_CRM_SUBMIT_BTN,
   ADMIN_CRM_VITRINE_RESET_BTN,
 } from "@/components/organisms/admin/admin-crm-field-styles";
 import { useAdminUploadGuard } from "@/components/organisms/admin/hooks/use-admin-upload-guard";
@@ -40,6 +42,7 @@ function copySnapshot(config: ShopStorefrontCopyConfig): ShopStorefrontCopyConfi
   return {
     catalog: { ...config.catalog },
     heritagePreview: { ...config.heritagePreview },
+    heritageChronology: config.heritageChronology.map((milestone) => ({ ...milestone })),
     heritageDetails: {
       philosophy: { ...config.heritageDetails.philosophy },
       founder: { ...config.heritageDetails.founder },
@@ -212,6 +215,22 @@ export function VitrineStorefrontCopySection({
     }
   }
 
+  const publishDisabled = !dirty || status === "saving";
+  const publishBusy = status === "saving";
+
+  function blockPublishCta() {
+    return (
+      <AdminCrmBlockSubmit
+        type="button"
+        disabled={publishDisabled}
+        busy={publishBusy}
+        label="Mettre en ligne"
+        busyLabel="Publication…"
+        onClick={() => void publish()}
+      />
+    );
+  }
+
   if (!loaded) {
     return <p className="text-sm text-white/40">Chargement des textes…</p>;
   }
@@ -250,6 +269,7 @@ export function VitrineStorefrontCopySection({
             </label>
           ))}
         </div>
+        {blockPublishCta()}
       </div>
 
       <div className="space-y-4">
@@ -300,6 +320,7 @@ export function VitrineStorefrontCopySection({
             </label>
           ))}
         </CopyFieldsGrid>
+        {blockPublishCta()}
       </div>
 
       <div className="space-y-6">
@@ -326,6 +347,23 @@ export function VitrineStorefrontCopySection({
             />
           ))}
         </div>
+        {blockPublishCta()}
+      </div>
+
+      <div className="space-y-4">
+        <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">
+          Origines · frise « Parcours en quelques dates »
+        </h4>
+        <p className="max-w-2xl text-xs leading-relaxed text-white/45">
+          Années et libellés sous les bandeaux (scroll horizontal sur mobile). Retours à la ligne autorisés dans les
+          libellés.
+        </p>
+        <HeritageChronologyCopyEditor
+          milestones={draft.heritageChronology}
+          fieldClassName="w-full rounded border border-white/12 bg-black/40 px-3 py-2 text-sm text-white"
+          onChange={(heritageChronology) => setDraft((prev) => ({ ...prev, heritageChronology }))}
+        />
+        {blockPublishCta()}
       </div>
 
       <div className="space-y-4">
@@ -353,6 +391,7 @@ export function VitrineStorefrontCopySection({
             onFile={(file) => void uploadHeritageDetailImage("founder", file)}
           />
         </div>
+        {blockPublishCta()}
       </div>
 
       <div className="space-y-4">
@@ -386,6 +425,7 @@ export function VitrineStorefrontCopySection({
             </label>
           ))}
         </div>
+        {blockPublishCta()}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -407,11 +447,11 @@ export function VitrineStorefrontCopySection({
         </button>
         <button
           type="button"
-          disabled={!dirty || status === "saving"}
+          disabled={publishDisabled}
           onClick={() => void publish()}
-          className={ADMIN_CRM_VITRINE_PUBLISH_BTN}
+          className={ADMIN_CRM_SUBMIT_BTN}
         >
-          <span className="gold-text">{status === "saving" ? "Publication…" : "Mettre en ligne"}</span>
+          {publishBusy ? "Publication…" : "Mettre en ligne"}
         </button>
         {status === "saved" ? (
           <span className="text-[10px] uppercase tracking-[0.14em] text-emerald-400/90">Vitrine à jour</span>

@@ -11,6 +11,7 @@ import {
   DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC,
 } from "@/lib/dingry-brand";
 import {
+  DINGRY_HERITAGE_CHRONOLOGY,
   DINGRY_ORIGINES_BAND_CTA,
   DINGRY_ORIGINES_BAND_TEASER,
   DINGRY_ORIGINES_BAND_TITLE,
@@ -18,6 +19,7 @@ import {
   DINGRY_ORIGINES_FOUNDER_TITLE,
   DINGRY_ORIGINES_PHILOSOPHY_BODY,
   DINGRY_ORIGINES_PHILOSOPHY_TITLE,
+  type HeritageChronologyMilestone,
 } from "@/lib/dingry-heritage-content";
 
 export const STOREFRONT_COPY_LIMITS = {
@@ -34,6 +36,9 @@ export const STOREFRONT_COPY_LIMITS = {
   heritageDetailTitle: 140,
   heritageDetailBody: 1400,
   heritageDetailImageUrl: 2048,
+  heritageChronologyMaxItems: 24,
+  heritageChronologyYear: 32,
+  heritageChronologyLabel: 220,
   editorialTitle: 160,
   editorialLead: 96,
   editorialKicker: 64,
@@ -62,6 +67,8 @@ export type ShopStorefrontHeritageDetailsCopy = {
   founder: ShopStorefrontHeritageDetailBlock;
 };
 
+export type ShopStorefrontHeritageChronologyMilestone = HeritageChronologyMilestone;
+
 export type ShopStorefrontFooterCopy = {
   manifesto: string;
   brandColumn: string;
@@ -74,6 +81,8 @@ export type ShopStorefrontCopyConfig = {
   heritagePreview: ShopStorefrontHeritagePreviewCopy;
   /** Cartes repliables (philosophie + fondateur) après « Découvrir son histoire ». */
   heritageDetails: ShopStorefrontHeritageDetailsCopy;
+  /** Frise « Parcours en quelques dates » sous le bandeau Origines. */
+  heritageChronology: ShopStorefrontHeritageChronologyMilestone[];
   editorialBanners: ShopStorefrontEditorialBannersCopy;
   footer: ShopStorefrontFooterCopy;
 };
@@ -97,6 +106,9 @@ export const DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW: ShopStorefrontHeritagePre
   bandCta: DINGRY_ORIGINES_BAND_CTA,
 };
 
+export const DEFAULT_SHOP_STOREFRONT_HERITAGE_CHRONOLOGY: ShopStorefrontHeritageChronologyMilestone[] =
+  DINGRY_HERITAGE_CHRONOLOGY.map((milestone) => ({ ...milestone }));
+
 export const DEFAULT_SHOP_STOREFRONT_FOOTER: ShopStorefrontFooterCopy = {
   manifesto: "LE LUXE EST DANS L'ATTITUDE",
   brandColumn: "La marque",
@@ -108,6 +120,7 @@ export const DEFAULT_SHOP_STOREFRONT_COPY: ShopStorefrontCopyConfig = {
   catalog: {},
   heritagePreview: DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW,
   heritageDetails: DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS,
+  heritageChronology: DEFAULT_SHOP_STOREFRONT_HERITAGE_CHRONOLOGY.map((milestone) => ({ ...milestone })),
   editorialBanners: {
     dingry: { ...DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS.dingry },
     rockTheStreet: { ...DEFAULT_SHOP_STOREFRONT_EDITORIAL_BANNERS.rockTheStreet },
@@ -173,6 +186,23 @@ function normalizeHeritageDetailBlock(
   };
 }
 
+function normalizeHeritageChronology(input: unknown): ShopStorefrontHeritageChronologyMilestone[] {
+  const defaults = DEFAULT_SHOP_STOREFRONT_HERITAGE_CHRONOLOGY;
+  if (!Array.isArray(input) || input.length === 0) {
+    return defaults.map((milestone) => ({ ...milestone }));
+  }
+  const out: ShopStorefrontHeritageChronologyMilestone[] = [];
+  for (const raw of input.slice(0, STOREFRONT_COPY_LIMITS.heritageChronologyMaxItems)) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as Record<string, unknown>;
+    const year = clampText(record.year, STOREFRONT_COPY_LIMITS.heritageChronologyYear, "");
+    const label = clampMultilineBody(record.label, STOREFRONT_COPY_LIMITS.heritageChronologyLabel, "");
+    if (!year || !label) continue;
+    out.push({ year, label });
+  }
+  return out.length > 0 ? out : defaults.map((milestone) => ({ ...milestone }));
+}
+
 function normalizeHeritageDetails(input: unknown): ShopStorefrontHeritageDetailsCopy {
   const defaults = DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS;
   const record = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
@@ -234,6 +264,7 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
       catalog: {},
       heritagePreview: { ...base.heritagePreview },
       heritageDetails: { ...base.heritageDetails, philosophy: { ...base.heritageDetails.philosophy }, founder: { ...base.heritageDetails.founder } },
+      heritageChronology: base.heritageChronology.map((milestone) => ({ ...milestone })),
       editorialBanners: {
         dingry: { ...base.editorialBanners.dingry },
         rockTheStreet: { ...base.editorialBanners.rockTheStreet },
@@ -267,6 +298,7 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
       ),
     },
     heritageDetails: normalizeHeritageDetails(record.heritageDetails),
+    heritageChronology: normalizeHeritageChronology(record.heritageChronology),
     editorialBanners: normalizeEditorialBanners(record.editorialBanners),
     footer: {
       manifesto: clampText(
@@ -332,6 +364,10 @@ export function mergeShopStorefrontCopyPatch(
     }
   }
 
+  const heritageChronologyPatch = Array.isArray(record.heritageChronology)
+    ? record.heritageChronology
+    : current.heritageChronology;
+
   return normalizeShopStorefrontCopy({
     catalog: nextCatalog,
     heritagePreview: {
@@ -356,6 +392,7 @@ export function mergeShopStorefrontCopyPatch(
           },
         }
         : current.heritageDetails,
+    heritageChronology: heritageChronologyPatch,
     editorialBanners: editorialPatch ? nextEditorialBanners : current.editorialBanners,
     footer: {
       ...current.footer,

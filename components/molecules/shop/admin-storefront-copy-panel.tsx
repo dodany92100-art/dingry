@@ -17,6 +17,7 @@ import { Pencil, X } from "lucide-react";
 import { CATALOG_FILTERS, type CatalogFilter } from "@/lib/catalog-category";
 import type { EditorialBannerId } from "@/lib/editorial-sections";
 import { EditorialBannerCopyFields } from "@/components/molecules/shop/editorial-banner-copy-fields";
+import { HeritageChronologyCopyEditor } from "@/components/molecules/shop/heritage-chronology-copy-editor";
 import { HeritageDetailBlockEditor } from "@/components/molecules/shop/heritage-detail-block-editor";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_VITRINE_HERITAGE_DETAIL_FOLDER } from "@/lib/client/admin-upload-image";
@@ -221,7 +222,11 @@ function AdminStorefrontCopyPanel({
       mode === "catalog"
         ? { catalog: draft.catalog }
         : mode === "heritage"
-          ? { heritagePreview: draft.heritagePreview, heritageDetails: draft.heritageDetails }
+          ? {
+              heritagePreview: draft.heritagePreview,
+              heritageDetails: draft.heritageDetails,
+              heritageChronology: draft.heritageChronology,
+            }
           : mode === "editorial" && editorialBannerId
             ? ({
                 editorialBanners: {
@@ -384,6 +389,14 @@ function AdminStorefrontCopyPanel({
                 );
               })()}
             </BannerAdminSmartModuleShell>
+            <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-white/40">
+              Frise « Parcours en quelques dates »
+            </p>
+            <HeritageChronologyCopyEditor
+              milestones={draft.heritageChronology}
+              fieldClassName={VITRINE_HERITAGE_FIELD_CLASS}
+              onChange={(heritageChronology) => setDraft((prev) => ({ ...prev, heritageChronology }))}
+            />
             <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-white/40">Cartes détaillées</p>
             <HeritageDetailBlockEditor
               label="Philosophie"
@@ -492,7 +505,7 @@ function AdminStorefrontCopyPanel({
             type="button"
             disabled={saving}
             onClick={() => void publish()}
-            className="h-10 min-w-28 border border-[#c9a227]/70 px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c9a227] disabled:opacity-40"
+            className="h-10 w-full bg-[#FF3D00] text-[11px] font-medium uppercase tracking-[0.2em] text-white transition hover:bg-[#ff5720] disabled:opacity-40 sm:w-auto sm:min-w-[14rem] sm:px-8"
           >
             {saving ? "Publication…" : "Mettre en ligne"}
           </button>

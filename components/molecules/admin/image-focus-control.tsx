@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type DragEvent, type PointerEvent } from "react";
+import { useState, type DragEvent, type PointerEvent, type ReactNode } from "react";
 import { bannerObjectPosition, clampBannerFocusPercent } from "@/lib/catalog-perso-banner-focus";
 
 type ImageFocusControlProps = {
@@ -19,6 +19,8 @@ type ImageFocusControlProps = {
    * `cart-drawer-ambience` — même proportions que le bandeau latéral panier / favoris (desktop).
    */
   frameVariant?: "default" | "cart-drawer-ambience";
+  /** Repères calés sur le cadre image (ex. zones motto hero atelier). */
+  focalOverlay?: ReactNode;
 };
 
 export function ImageFocusControl({
@@ -32,6 +34,7 @@ export function ImageFocusControl({
   dropHint = "Glisser votre image",
   uploading = false,
   frameVariant = "default",
+  focalOverlay = null,
 }: ImageFocusControlProps) {
   const [dragOver, setDragOver] = useState(false);
   const cartDrawerFrame = frameVariant === "cart-drawer-ambience";
@@ -114,6 +117,7 @@ export function ImageFocusControl({
           className="pointer-events-none absolute inset-0 z-[1] border border-dashed border-white/25"
           aria-hidden
         />
+        {focalOverlay}
         {dragOver ? (
           <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/55 text-[10px] font-medium uppercase tracking-[0.22em] text-white">
             Déposer pour remplacer

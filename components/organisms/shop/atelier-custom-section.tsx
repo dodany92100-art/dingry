@@ -51,6 +51,7 @@ import {
   type AtelierEditorialBlockId,
   type AtelierEditorialBlockShiftKey,
 } from "@/lib/atelier-editorial-block-shift";
+import { AtelierHeroVitrineAdminSpecLayer } from "@/components/molecules/shop/atelier-hero-vitrine-admin-spec-layer";
 
 const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER;
 
@@ -72,6 +73,8 @@ export function AtelierCustomSection({
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
   const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("logoX");
+  const [heroSpecOpen, setHeroSpecOpen] = useState(true);
+  const heroStageRef = useRef<HTMLDivElement>(null);
   const shiftRef = useRef<AtelierHeroHarborShift>(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
   const shiftTouchedRef = useRef(false);
   const editorialShift = useAtelierEditorialBlockShiftAdmin(adminAdjust);
@@ -356,6 +359,7 @@ export function AtelierCustomSection({
         style={harborStyle}
       >
         <div
+          ref={heroStageRef}
           className={adminTuneHostClass(
             adminAdjust && shiftEditorOpen,
             cn(
@@ -366,6 +370,14 @@ export function AtelierCustomSection({
             { floatingPanel: Boolean(adminAdjust && shiftEditorOpen) },
           )}
         >
+          {adminAdjust ? (
+            <AtelierHeroVitrineAdminSpecLayer
+              stageRef={heroStageRef}
+              harborShift={harborShift}
+              specOpen={heroSpecOpen}
+              onToggleSpec={() => setHeroSpecOpen((open) => !open)}
+            />
+          ) : null}
           <AtelierHeroImage
             imageUrl={sectionHero.imageUrl}
             focusX={sectionHero.imageFocusX}

@@ -11,11 +11,11 @@ import type { AdminAtelierCustomConfig, AtelierCustomModel } from "@/lib/atelier
 import { AtelierModelPreviewTune } from "@/components/molecules/shop/atelier-model-preview-tune";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { R2_ATELIER_MODEL_PREVIEW_FOLDER } from "@/lib/client/admin-upload-image";
+import { AdminCrmBlockSubmit } from "@/components/atoms/admin/admin-crm-block-submit";
 import {
   ADMIN_CRM_EYEBROW,
   ADMIN_CRM_FIELD,
   ADMIN_CRM_GLASS_PANEL,
-  ADMIN_CRM_SUBMIT_BTN,
 } from "@/components/organisms/admin/admin-crm-field-styles";
 import type { SaveAtelierCustomResult } from "./hooks/use-admin-atelier-custom";
 import { useAdminUploadGuard } from "./hooks/use-admin-upload-guard";
@@ -117,6 +117,7 @@ export function AtelierCustomTab({ config, customized, saving, error, onSave }: 
         <AtelierSectionHeroField
           value={draft.sectionHero}
           disabled={busy}
+          formBusy={busy}
           onBusyChange={setHeroUploading}
           onChange={(sectionHero) => setDraft((prev) => ({ ...prev, sectionHero }))}
         />
@@ -144,6 +145,7 @@ export function AtelierCustomTab({ config, customized, saving, error, onSave }: 
               placeholder="PARIS, LYON, MARSEILLE"
             />
           </label>
+          <AdminCrmBlockSubmit busy={busy} label="Enregistrer l'atelier" />
         </section>
 
         <div className="space-y-5">
@@ -274,13 +276,10 @@ export function AtelierCustomTab({ config, customized, saving, error, onSave }: 
                 />
                 </div>
               </div>
+              <AdminCrmBlockSubmit busy={busy} label="Enregistrer l'atelier" />
             </article>
           ))}
         </div>
-
-        <button type="submit" disabled={busy} className={ADMIN_CRM_SUBMIT_BTN}>
-          {busy ? "Enregistrement…" : "Enregistrer l'atelier"}
-        </button>
       </form>
     </div>
   );

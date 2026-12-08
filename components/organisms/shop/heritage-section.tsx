@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { DINGRY_HERITAGE_FOUNDER_SRC, DINGRY_ORIGINES_BAND_PORTRAIT_SRC } from "@/lib/dingry-brand";
+import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
@@ -31,6 +32,24 @@ import {
   snapAdminTuneAxisNearest,
 } from "@/lib/admin-tune-snap";
 import styles from "./heritage-section.module.css";
+
+function HeritageChronologyLabel({ text }: { text: string }) {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (lines.length === 0) return null;
+  return (
+    <p className={styles.detailChronologyLabel}>
+      {lines.map((line, lineIndex) => (
+        <span key={`${lineIndex}-${line}`}>
+          {lineIndex > 0 ? <br /> : null}
+          <span className={lineIndex === 0 ? styles.detailChronologyLabelLead : undefined}>{line}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
 
 function founderBandTeaser(body: string): string {
   const trimmed = body.trim();
@@ -80,8 +99,14 @@ type HeritageSectionProps = {
 
 export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToBlock }: HeritageSectionProps) {
   void _scrollToBlock;
-  const { t } = useTranslation();
+  const { t, dict } = useTranslation();
   const { copy } = useShopStorefrontCopy();
+  const chronology =
+    copy.heritageChronology.length > 0
+      ? copy.heritageChronology
+      : dict.heritage.chronology.length > 0
+        ? dict.heritage.chronology
+        : DINGRY_HERITAGE_CHRONOLOGY;
   const band = copy.heritagePreview;
   const details = copy.heritageDetails;
   const [philosophyOpen, setPhilosophyOpen] = useState(false);
@@ -303,7 +328,6 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
                   />
                 </figure>
               ) : null}
-              <h3 className={styles.detailHeadline}>{details.philosophy.title}</h3>
               <p className={styles.detailBody}>{details.philosophy.body}</p>
             </article>
           ) : null}
@@ -345,6 +369,26 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
         </figure>
       </div>
       </div>
+
+      <section className={styles.sectionChronology} aria-labelledby="origines-chronology-title">
+        <h2 id="origines-chronology-title" className="dingry-section-eyebrow m-0 min-w-0">
+          {t("heritageReader.chronologyEyebrow")}
+        </h2>
+        <div className={styles.detailChronologyTrack}>
+          <div className={styles.detailChronologyRail}>
+            <div className={styles.detailChronologyLine} aria-hidden />
+            <ol className={styles.detailChronologyList}>
+              {chronology.map((milestone, index) => (
+                <li key={`${milestone.year}-${index}`} className={styles.detailChronologyItem}>
+                  <span className={styles.detailChronologyMarker} aria-hidden />
+                  <p className={styles.detailChronologyYear}>{milestone.year}</p>
+                  <HeritageChronologyLabel text={milestone.label} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }
