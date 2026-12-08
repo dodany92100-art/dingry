@@ -1868,6 +1868,34 @@ body {
   line-height: 1.2;
 }
 
+
+/* Hero atelier — titre « À chaque ville… » blanc (pas gradient .dingry-section-eyebrow). */
+.dingry-atelier-hero .dingry-section-eyebrow.dingry-atelier-hero__eyebrow {
+  background: none !important;
+  background-clip: unset !important;
+  -webkit-background-clip: unset !important;
+  color: rgb(255 255 255 / 0.96) !important;
+  -webkit-text-fill-color: rgb(255 255 255 / 0.96) !important;
+}
+
+.dingry-atelier-hero__copy-static p,
+.dingry-atelier-hero__lead {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-synthesis: none;
+}
+
+
+.dingry-atelier-hero__cta-dock--under-title {
+  position: relative !important;
+  inset: auto !important;
+  margin: 0.35rem 0 0;
+  transform-origin: center center;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
 .dingry-atelier-hero__copy-static,
 .dingry-atelier-hero__copy-static * {
   pointer-events: none;
@@ -1960,22 +1988,28 @@ body {
   }
 
   .dingry-atelier-hero__copy-static {
-    top: 1.15rem;
-    gap: 0.35rem;
-    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px));
-    padding-right: max(0.65rem, env(safe-area-inset-right, 0px));
+    top: clamp(2rem, 12vw, 3.25rem);
+    gap: 0.4rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px));
+    align-items: center;
+    text-align: center;
   }
 
   .dingry-atelier-hero__copy-static .dingry-atelier-hero__eyebrow {
     font-size: clamp(0.95rem, 4.2vw, 1.15rem);
     letter-spacing: 0.16em;
     line-height: 1.15;
+    max-width: min(100%, 22rem);
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .dingry-atelier-hero__copy-static p {
     font-size: 0.8125rem;
     line-height: 1.4;
-    max-width: 16rem;
+    max-width: min(17rem, 90vw);
+    margin-inline: auto;
+    text-wrap: balance;
   }
 
   .dingry-atelier-hero__cta-dock.dingry-atelier-hero__cta-dock--harbor {
@@ -5258,5 +5292,43 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .dingry-marquee-track {
     animation: none;
+  }
+}
+
+/* RTS éditorial — accroche rail + corps triptyque (priorité module / autre dépôt). */
+.dingry-shop #editorial-banners .dingry-rts-rail-lead {
+  color: rgb(255 255 255 / 0.94) !important;
+  -webkit-text-fill-color: rgb(255 255 255 / 0.94) !important;
+  background: none !important;
+  background-clip: unset !important;
+  -webkit-background-clip: unset !important;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(0.96rem, 1.55vw, 1.18rem) !important;
+  font-weight: 400 !important;
+  font-style: italic !important;
+  font-synthesis: style !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
+
+.dingry-shop #editorial-banners .dingry-rts-triptych-copy {
+  width: 75% !important;
+  max-width: 75% !important;
+  align-self: center !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
+}
+.dingry-shop #editorial-banners .dingry-rts-triptych-copy [class*="triptychBody"] {
+  text-align: justify !important;
+  text-align-last: left;
+  text-wrap: pretty;
+  hyphens: auto;
+}
+
+
+@media (max-width: 767px) {
+  .dingry-shop #editorial-banners .dingry-rts-rail-lead {
+    font-size: 0.78rem !important;
+    letter-spacing: 0.1em !important;
   }
 }

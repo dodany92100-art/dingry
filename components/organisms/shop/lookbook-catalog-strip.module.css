@@ -357,6 +357,11 @@
   pointer-events: none;
 }
 
+.collagePiece[data-placeholder="true"][data-admin-slot="true"] {
+  pointer-events: auto;
+  cursor: default;
+}
+
 .collagePlaceholderSurface,
 .phonePlaceholderSurface {
   display: block;

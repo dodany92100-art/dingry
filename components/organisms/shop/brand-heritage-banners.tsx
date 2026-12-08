@@ -973,7 +973,7 @@ function HeritageBannerCard({
                 {def.headerLeadRail ? (
                   <div className={cn(styles.bannerHeadRail, styles.rtsStageTopRail)}>
                     <span className={styles.bannerHeadRule} aria-hidden />
-                    <p className={`${styles.bannerHeadLead} gold-text`}>{editorial.lead}</p>
+                    <p className={cn(styles.bannerHeadLead, "dingry-rts-rail-lead")}>{editorial.lead}</p>
                     <span className={styles.bannerHeadRule} aria-hidden />
                   </div>
                 ) : null}
@@ -1052,7 +1052,11 @@ function HeritageBannerCard({
                 id={`${def.id}-banner-title`}
                 className={triptychPickSurface(
                   "title",
-                  cn(styles.triptychTitle, isRtsTriptych ? styles.triptychTitleRts : undefined, "gold-text"),
+                  cn(
+                    styles.triptychTitle,
+                    isRtsTriptych ? styles.triptychTitleRts : undefined,
+                    "gold-text dingry-typo-street",
+                  ),
                 )}
                 onClick={() => pickTriptychBlock("title")}
                 onPointerDown={onTriptychBlockPointerDown("title")}
@@ -1071,7 +1075,10 @@ function HeritageBannerCard({
                 ) : null}
               </h2>
               <div
-                className={triptychPickSurface("copy", styles.triptychCopy ?? "")}
+                className={triptychPickSurface(
+                  "copy",
+                  cn(styles.triptychCopy, isRtsTriptych ? "dingry-rts-triptych-copy" : undefined) ?? "",
+                )}
                 onClick={() => pickTriptychBlock("copy")}
                 onPointerDown={onTriptychBlockPointerDown("copy")}
                 onKeyDown={(event) => {

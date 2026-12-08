@@ -195,6 +195,11 @@
     white-space: normal;
     text-align: center;
   }
+
+  .rtsStageTopRail .bannerHeadLead {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+  }
 }
 
 @media (min-width: 768px) {
@@ -403,6 +408,28 @@
 .previewCardRts .triptychBody {
   font-size: clamp(0.7rem, 0.82vw, 0.84rem);
   line-height: 1.4;
+  max-width: 100%;
+}
+
+/** RTS · corps triptyque : −25 % de largeur (75 % de la colonne centrale). */
+.previewCardRts .triptychCenter .triptychCopy {
+  box-sizing: border-box;
+  width: 75% !important;
+  max-width: 75% !important;
+  align-self: center !important;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+.previewCardRts .triptychCopy .triptychBodyClampHost,
+.previewCardRts .triptychCopy .triptychBody {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: justify;
+  text-align-last: left;
+  text-wrap: pretty;
+  hyphens: auto;
 }
 
 .previewCardFymaFull {
@@ -588,6 +615,21 @@
   flex: 1 1 4.25rem;
   min-width: 1.5rem;
   max-width: 8.5rem;
+}
+
+/** RTS — accroche rail (ex. CROSSROAD…) : blanc, +2 crans, regular (pas de faux-gras Anton). */
+.rtsStageTopRail .bannerHeadLead {
+  color: rgb(255 255 255 / 0.94);
+  -webkit-text-fill-color: rgb(255 255 255 / 0.94);
+  background: none;
+  background-clip: unset;
+  -webkit-background-clip: unset;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.96rem, 1.55vw, 1.18rem);
+  font-weight: 400 !important;
+  font-style: italic;
+  font-synthesis: style;
+  letter-spacing: 0.12em;
 }
 
 .rtsStageTopActions {
@@ -806,12 +848,13 @@
 }
 
 .triptychTitleRts {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 600;
+  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-weight: 400;
   font-size: clamp(1rem, 1.65vw, 1.35rem);
-  line-height: 1.22;
-  letter-spacing: 0.01em;
-  text-transform: none;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-synthesis: none;
 }
 
 .triptychTitleLine {

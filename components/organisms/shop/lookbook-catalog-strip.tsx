@@ -136,9 +136,8 @@ function LookbookCollageMatrixSlots({
         if (isPlaceholder) {
           if (adminAdjust) {
             return (
-              <button
+              <div
                 key={`lookbook-slot-${slotIndex}`}
-                type="button"
                 className={styles.collagePiece}
                 data-placeholder="true"
                 data-admin-slot="true"
@@ -147,16 +146,13 @@ function LookbookCollageMatrixSlots({
                 data-video-encart={piece.videoEncart ? "true" : undefined}
                 style={slotStyle}
                 aria-label={`Cadre lookbook #${slotId} · emplacement vide`}
-                onClick={() => {
-                  window.location.assign(lookbookAdminCollageSlotHref(slotId));
-                }}
                 {...slotDataAttrs}
               >
                 <span className={styles.collageInner}>
                   <LookbookCollageAdminSlotBadge slotId={slotId} />
                   <span className={styles.collagePlaceholderSurface} />
                 </span>
-              </button>
+              </div>
             );
           }
 
@@ -182,6 +178,46 @@ function LookbookCollageMatrixSlots({
         const isVideo = isLookbookVideoUrl(slide.image);
         const linkedProduct = resolveProduct(slide);
         const hoverLabel = pieceHoverLabel(slide, linkedProduct, shopTheLookLabel);
+        const collageInner = (
+          <span className={styles.collageInner}>
+            {adminAdjust ? <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} /> : null}
+            {isVideo ? (
+              <LookbookMoodboardVideo
+                className={styles.collageMedia ?? ""}
+                src={slide.image}
+                title={slide.title}
+              />
+            ) : (
+              <img
+                className={styles.collageMedia}
+                src={slide.image}
+                alt=""
+                loading={renderIndex < 4 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            )}
+            <span className={styles.pieceTag}>{hoverLabel}</span>
+          </span>
+        );
+
+        if (adminAdjust) {
+          return (
+            <div
+              key={slide.id}
+              className={styles.collagePiece}
+              data-aspect={piece.aspect}
+              data-frame={piece.frame}
+              data-video-encart={piece.videoEncart ? "true" : undefined}
+              style={slotStyle}
+              onClick={() => onLightbox(slide)}
+              aria-label={slide.title}
+              {...slotDataAttrs}
+            >
+              {collageInner}
+            </div>
+          );
+        }
+
         return (
           <button
             key={slide.id}
@@ -195,25 +231,7 @@ function LookbookCollageMatrixSlots({
             aria-label={slide.title}
             {...slotDataAttrs}
           >
-            <span className={styles.collageInner}>
-              {adminAdjust ? <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} /> : null}
-              {isVideo ? (
-                <LookbookMoodboardVideo
-                  className={styles.collageMedia ?? ""}
-                  src={slide.image}
-                  title={slide.title}
-                />
-              ) : (
-                <img
-                  className={styles.collageMedia}
-                  src={slide.image}
-                  alt=""
-                  loading={renderIndex < 4 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              )}
-              <span className={styles.pieceTag}>{hoverLabel}</span>
-            </span>
+            {collageInner}
           </button>
         );
       })}

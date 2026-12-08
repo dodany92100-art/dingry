@@ -51,8 +51,6 @@ import {
   type AtelierEditorialBlockId,
   type AtelierEditorialBlockShiftKey,
 } from "@/lib/atelier-editorial-block-shift";
-import { AtelierHeroVitrineAdminSpecLayer } from "@/components/molecules/shop/atelier-hero-vitrine-admin-spec-layer";
-
 const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER;
 
 type AtelierCustomSectionProps = {
@@ -73,7 +71,6 @@ export function AtelierCustomSection({
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
   const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("logoX");
-  const [heroSpecOpen, setHeroSpecOpen] = useState(true);
   const heroStageRef = useRef<HTMLDivElement>(null);
   const shiftRef = useRef<AtelierHeroHarborShift>(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
   const shiftTouchedRef = useRef(false);
@@ -202,7 +199,6 @@ export function AtelierCustomSection({
   const headline = t("atelier.sectionHeadline");
   const body = t("atelier.sectionBody");
   const tagline = t("atelier.sectionTagline");
-  const surchargeNote = t("atelier.sectionSurcharge");
   const cta = t("atelier.banner.cta");
   const sectionHero = resolveAtelierSectionHero(config?.sectionHero);
 
@@ -227,7 +223,7 @@ export function AtelierCustomSection({
         <div
           className={adminTuneHostClass(
             adminAdjust && editorialShift.shiftEditorOpen,
-            cn(`${ATELIER_VITRINE_COPY_SHELL_CLASS} relative flex flex-col gap-5 md:gap-6`),
+            cn(`${ATELIER_VITRINE_COPY_SHELL_CLASS} relative flex flex-col gap-2 md:gap-3`),
             editorialPickMode ? "dingry-admin-tune-host--editorial-block-pick" : undefined,
             { floatingPanel: Boolean(adminAdjust && editorialShift.shiftEditorOpen) },
           )}
@@ -279,7 +275,7 @@ export function AtelierCustomSection({
                 "headline",
                 cn(
                   DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
-                  `dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 pb-3 text-white md:pb-4`,
+                  `dingry-typo-street dingry-typo-street--md ${CATALOG_SCROLL_OFFSET_CLASS} m-0 text-white`,
                 ),
               )}
               {...(editorialPickMode
@@ -322,31 +318,6 @@ export function AtelierCustomSection({
             <p className="dingry-atelier-editorial__body m-0">{body}</p>
             <p className="dingry-atelier-editorial__tagline m-0">{tagline}</p>
           </div>
-          <p
-            style={editorialShift.blockStyle("surcharge")}
-            className={editorialPickSurface(
-              "surcharge",
-              cn(
-                DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
-                "dingry-atelier-editorial__surcharge m-0 text-sm font-medium tracking-wide text-[#a88420] md:text-base",
-              ),
-            )}
-            {...(editorialPickMode
-              ? {
-                  role: "button" as const,
-                  tabIndex: 0,
-                  onClick: () => editorialShift.selectBlock("surcharge"),
-                  onKeyDown: (event: React.KeyboardEvent) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      editorialShift.selectBlock("surcharge");
-                    }
-                  },
-                }
-              : {})}
-          >
-            {surchargeNote}
-          </p>
         </div>
       </section>
       <section
@@ -370,14 +341,6 @@ export function AtelierCustomSection({
             { floatingPanel: Boolean(adminAdjust && shiftEditorOpen) },
           )}
         >
-          {adminAdjust ? (
-            <AtelierHeroVitrineAdminSpecLayer
-              stageRef={heroStageRef}
-              harborShift={harborShift}
-              specOpen={heroSpecOpen}
-              onToggleSpec={() => setHeroSpecOpen((open) => !open)}
-            />
-          ) : null}
           <AtelierHeroImage
             imageUrl={sectionHero.imageUrl}
             focusX={sectionHero.imageFocusX}
@@ -418,15 +381,27 @@ export function AtelierCustomSection({
             )
           ) : null}
           <div
-            className={`dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-2 z-[2] flex flex-col gap-2 sm:top-14 md:top-16 md:gap-3 ${ATELIER_VITRINE_COPY_SHELL_CLASS}`}
+            className="dingry-atelier-hero__copy-static pointer-events-none absolute inset-x-0 top-2 z-[2] flex flex-col items-center gap-2 text-center sm:top-14 md:top-16 md:gap-3"
           >
             <h2
               id="dingry-atelier-hero-title"
-              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow m-0 max-w-none whitespace-nowrap"
+              className="dingry-section-eyebrow dingry-atelier-hero__eyebrow m-0 max-w-none text-balance whitespace-normal md:whitespace-nowrap"
             >
               {title}
             </h2>
-            <p className="max-w-xl text-base text-white/90 md:text-lg">{lead}</p>
+            <p className="dingry-atelier-hero__lead max-w-xl text-base font-normal text-white/90 md:text-lg">{lead}</p>
+            <button
+              type="button"
+              onClick={() => onOpenCustom()}
+              style={{
+                translate: `calc(var(--atelier-hero-cta-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px) calc(var(--atelier-hero-cta-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)`,
+                scale: "calc(var(--atelier-hero-cta-scale, 100) / 100)",
+              }}
+              className="dingry-atelier-hero__cta-dock dingry-atelier-hero__cta-dock--under-title dingry-gold-pill-btn !pointer-events-auto relative z-[4] mx-auto mt-1 w-fit shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d8b96a]"
+              aria-label={cta}
+            >
+              <span className="gold-text">{cta}</span>
+            </button>
           </div>
           <div
             id="dingry-atelier-hero-logo"
@@ -446,14 +421,6 @@ export function AtelierCustomSection({
               />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenCustom()}
-            className="dingry-atelier-hero__cta-dock dingry-atelier-hero__cta-dock--harbor dingry-gold-pill-btn pointer-events-auto absolute z-[4] w-fit rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d8b96a]"
-            aria-label={cta}
-          >
-            <span className="gold-text">{cta}</span>
-          </button>
         </div>
       </section>
     </>
