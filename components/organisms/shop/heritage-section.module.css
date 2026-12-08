@@ -144,6 +144,11 @@
     align-self: start;
     padding: 0.5rem 0 0.35rem;
   }
+
+  /* Carte portrait + texte (Vision & philosophie) : léger décalage à droite */
+  .previewCard:not(.previewCardMediaRight) .previewStory {
+    padding-inline-start: clamp(0.625rem, 1.75vw, 1.375rem);
+  }
 }
 
 .previewStoryTitle {

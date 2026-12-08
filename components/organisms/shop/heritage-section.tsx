@@ -106,17 +106,28 @@ function HeritageArticleProse({ text, className }: { text: string; className?: s
   );
 }
 
-function founderBandTeaser(body: string): string {
-  const trimmed = body.replace(/\s+/g, " ").trim();
-  if (!trimmed) return "";
-  const headingMatch = trimmed.match(/^(UN ESPRIT CRÉATIF\. UNE VISION INDÉPENDANTE\.?)\s*/i);
-  const rest = headingMatch ? trimmed.slice(headingMatch[0].length).trim() : trimmed;
-  const sentences =
-    rest.match(/[^.!?]+[.!?]+(?:\s|$)/g)?.map((part) => part.trim()) ?? (rest ? [rest] : []);
-  const excerpt = sentences.slice(0, 3).join("\n\n");
-  if (headingMatch?.[1]) {
-    return excerpt ? `${headingMatch[1]}\n\n${excerpt}` : headingMatch[1];
+/** Retire l’intro fondateur dupliquée (teaser + corps CRM). */
+function stripFounderIntroDuplicate(text: string): string {
+  let out = text.replace(/\r\n/g, "\n");
+  const remove = [
+    /UN ESPRIT CRÉATIF\. UNE VISION INDÉPENDANTE\.?\s*/gi,
+    /Une vision libre\. Une même obsession\s*:\s*créer sans suivre\.?\s*/gi,
+    /Artiste, producteur, entrepreneur et créateur de mode, Sully Sefil a construit son parcours à la croisée de plusieurs univers\s*:\s*la musique, la culture hip-hop, le streetwear et l['']entrepreneuriat\.?\s*/gi,
+    /Issu de la culture urbaine, il développe très tôt une sensibilité créative nourrie par les différentes expressions du mouvement hip-hop\s*:\s*la musique, la danse, le graffiti et la mode\.?\s*/gi,
+  ];
+  for (const re of remove) {
+    out = out.replace(re, "");
   }
+  return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function founderBandTeaser(body: string): string {
+  const stripped = stripFounderIntroDuplicate(body);
+  const trimmed = stripped.replace(/\s+/g, " ").trim();
+  if (!trimmed) return "";
+  const sentences =
+    trimmed.match(/[^.!?]+[.!?]+(?:\s|$)/g)?.map((part) => part.trim()) ?? (trimmed ? [trimmed] : []);
+  const excerpt = sentences.slice(0, 2).join("\n\n");
   if (excerpt) return excerpt;
   return trimmed;
 }
@@ -177,7 +188,8 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const details = copy.heritageDetails;
   const [philosophyOpen, setPhilosophyOpen] = useState(false);
   const [founderOpen, setFounderOpen] = useState(false);
-  const founderPreview = founderBandTeaser(details.founder.body);
+  const founderBodyDisplay = stripFounderIntroDuplicate(details.founder.body ?? "");
+  const founderPreview = founderBandTeaser(founderBodyDisplay);
 
   useEffect(() => {
     if (!philosophyOpen && !founderOpen) return;
@@ -426,7 +438,7 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           <HeritageArticleProse text={founderPreview ?? ""} className={styles.previewStoryBody} />
           {founderOpen ? (
             <article id="origines-fondateur" className={styles.detailChunk}>
-              <HeritageArticleProse text={details.founder.body ?? ""} className={styles.detailBody} />
+              <HeritageArticleProse text={founderBodyDisplay} className={styles.detailBody} />
             </article>
           ) : null}
           <OriginesReadMoreButton

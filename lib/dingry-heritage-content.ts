@@ -108,11 +108,8 @@ export const DINGRY_HERITAGE_MANIFESTE_OUTRO: readonly string[] = [
 
 export const DINGRY_HERITAGE_STORY_CHAPTERS: readonly HeritageStoryChapter[] = [
   {
-    title: "LE FONDATEUR — UN ESPRIT CRÉATIF. UNE VISION INDÉPENDANTE.",
+    title: "LE FONDATEUR",
     paragraphs: [
-      "Une vision libre. Une même obsession : créer sans suivre.",
-      "Artiste, producteur, entrepreneur et créateur de mode, Sully Sefil a construit son parcours à la croisée de plusieurs univers : la musique, la culture hip-hop, le streetwear et l'entrepreneuriat.",
-      "Issu de la culture urbaine, il développe très tôt une sensibilité créative nourrie par les différentes expressions du mouvement hip-hop : la musique, la danse, le graffiti et la mode.",
       "Un environnement qui lui transmet bien plus qu'une esthétique : un état d'esprit fondé sur la liberté, l'indépendance et l'affirmation de soi.",
     ],
   },
