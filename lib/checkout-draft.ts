@@ -1,6 +1,8 @@
 import type { ShopProduct } from "@/lib/catalog";
 
 export const PERSONALIZATION_SURCHARGE_EUR = 5;
+/** Aligné sur `PERSONALIZATION_CART_MAX` (lib/shop-view) et checkout API. */
+export const STORED_CART_PERSONALIZATION_MAX = 80;
 const CART_KEY = "dingry-cart";
 const CONFIRMATION_KEY = "dingry-checkout-confirmation";
 const PENDING_ORDER_KEY = "dingry-checkout-pending-order";
@@ -68,7 +70,9 @@ function isStoredCartItem(value: unknown): value is StoredCartItem {
   const item = value as Record<string, unknown>;
   const personalizationOk =
     item.personalization === undefined ||
-    (typeof item.personalization === "string" && item.personalization.length <= 28);
+    (typeof item.personalization === "string" &&
+      item.personalization.length > 0 &&
+      item.personalization.length <= STORED_CART_PERSONALIZATION_MAX);
   const selectedOptionOk =
     item.selectedOption === undefined ||
     (typeof item.selectedOption === "string" && item.selectedOption.trim().length > 0 && item.selectedOption.length <= 32);

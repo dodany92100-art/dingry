@@ -66,7 +66,11 @@ export function useShopCart() {
 
   const addPersonalizedLine = useCallback(
     (product: ShopProduct, size: string, qty: number, personalization: string) => {
-      setItems((prev) => addPersonalizedCartLine(prev, product, size, qty, personalization));
+      setItems((prev) => {
+        const next = addPersonalizedCartLine(prev, product, size, qty, personalization);
+        writeStoredCart(next);
+        return next;
+      });
       setOpen(true);
     },
     [],
