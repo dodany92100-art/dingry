@@ -17,9 +17,16 @@ export type ShopHeroSlide = {
 export const SHOP_HERO_ROCK_THE_STREET_SYMBOL_SRC =
   "/dingry/editorial/rock-the-street-symbol-cutout.png";
 
+/** Vrai symbole X (contain). Toute autre URL CRM sur `lookbook-hero` = photo plein écran. */
+export function isShopHeroSymbolAssetSrc(src: string): boolean {
+  const normalized = src.trim().toLowerCase();
+  if (!normalized) return false;
+  return normalized.includes("symbol-cutout");
+}
+
 export const DEFAULT_SHOP_HERO_FRAMING_DEFAULTS: ShopHeroFramingMap = {
-  collection: { focalX: 50, focalY: 38, scale: 1 },
-  "lookbook-hero": { focalX: 50, focalY: 50, scale: 1 },
+  collection: { focalX: 50, focalY: 46, scale: 1 },
+  "lookbook-hero": { focalX: 50, focalY: 48, scale: 1.1 },
   "atelier-marseille": { focalX: 50, focalY: 40, scale: 1 },
   "dingry-attitude": { focalX: 50, focalY: 42, scale: 1 },
 };

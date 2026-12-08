@@ -34,7 +34,7 @@ export const STOREFRONT_COPY_LIMITS = {
   footerColumn: 22,
   heritageCta: 56,
   heritageDetailTitle: 140,
-  heritageDetailBody: 1400,
+  heritageDetailBody: 4000,
   heritageDetailImageUrl: 2048,
   heritageChronologyMaxItems: 24,
   heritageChronologyYear: 32,
@@ -91,7 +91,7 @@ export const DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS: ShopStorefrontHeritageDet
   philosophy: {
     title: DINGRY_ORIGINES_PHILOSOPHY_TITLE,
     body: DINGRY_ORIGINES_PHILOSOPHY_BODY,
-    imageUrl: DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC,
+    imageUrl: "",
   },
   founder: {
     title: DINGRY_ORIGINES_FOUNDER_TITLE,
@@ -149,14 +149,23 @@ function clampMultilineBody(value: unknown, max: number, fallback: string): stri
 
 const LEGACY_HERITAGE_BAND_TEASER_MAX = 220;
 
+const LEGACY_ORIGINES_BAND_TEASER =
+  "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers chaque pièce.";
+
+const LEGACY_ORIGINES_PHILOSOPHY_BODIES = [
+  "DINGRY redéfinit le luxe : non pas ce que l'on possède ou affiche, mais ce que l'on est et la manière dont on se comporte. Guidée par une élégance libre, une identité non négociable et un refus des codes imposés, la marque revendique une distinction authentique (Attitude Before Status, Timeless by Nature).",
+  "Nous préférons le caractère à l'apparence, la personnalité à la conformité, l'expression de soi à la validation des autres.\n\nNous ne suivons pas les codes pour appartenir. Nous choisissons nos propres codes pour exister.\n\nDINGRY ne cherche pas à plaire à tous. Elle revendique une vision, une sensibilité et une certaine idée de l'indépendance.\n\nParce que le luxe est dans l'attitude.\nDINGRY.",
+] as const;
+
 function normalizeBandTeaser(value: unknown, fallback: string): string {
   if (typeof value !== "string" || !value.trim()) return fallback;
   const trimmed = value.trim();
-  const legacySlice = fallback.slice(0, LEGACY_HERITAGE_BAND_TEASER_MAX).trimEnd();
+  if (trimmed === LEGACY_ORIGINES_BAND_TEASER) return fallback;
+  const legacySlice = LEGACY_ORIGINES_BAND_TEASER.slice(0, LEGACY_HERITAGE_BAND_TEASER_MAX).trimEnd();
   if (
     trimmed.length >= LEGACY_HERITAGE_BAND_TEASER_MAX - 4 &&
     trimmed.length <= LEGACY_HERITAGE_BAND_TEASER_MAX &&
-    fallback.startsWith(trimmed)
+    (LEGACY_ORIGINES_BAND_TEASER.startsWith(trimmed) || fallback.startsWith(trimmed))
   ) {
     return fallback;
   }
@@ -174,15 +183,33 @@ function normalizeHeritageImageUrl(value: unknown, fallback: string): string {
   return fallback;
 }
 
+const LEGACY_ORIGINES_PHILOSOPHY_TITLE = "Le luxe est dans l'attitude";
+
 function normalizeHeritageDetailBlock(
   raw: unknown,
   defaults: ShopStorefrontHeritageDetailBlock,
+  options?: { philosophy?: boolean },
 ): ShopStorefrontHeritageDetailBlock {
   const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const rawTitle = typeof record.title === "string" ? record.title.trim() : "";
+  const title =
+    options?.philosophy && (rawTitle === LEGACY_ORIGINES_PHILOSOPHY_TITLE || !rawTitle)
+      ? defaults.title
+      : record.title;
+  const rawBody = typeof record.body === "string" ? record.body.trim() : "";
+  const body =
+    options?.philosophy && LEGACY_ORIGINES_PHILOSOPHY_BODIES.includes(rawBody as (typeof LEGACY_ORIGINES_PHILOSOPHY_BODIES)[number])
+      ? defaults.body
+      : record.body;
+  const rawImage = typeof record.imageUrl === "string" ? record.imageUrl.trim() : "";
+  const imageUrl =
+    options?.philosophy && (rawImage === DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC || !rawImage)
+      ? defaults.imageUrl
+      : record.imageUrl;
   return {
-    title: clampText(record.title, STOREFRONT_COPY_LIMITS.heritageDetailTitle, defaults.title),
-    body: clampMultilineBody(record.body, STOREFRONT_COPY_LIMITS.heritageDetailBody, defaults.body),
-    imageUrl: normalizeHeritageImageUrl(record.imageUrl, defaults.imageUrl),
+    title: clampText(title, STOREFRONT_COPY_LIMITS.heritageDetailTitle, defaults.title),
+    body: clampMultilineBody(body, STOREFRONT_COPY_LIMITS.heritageDetailBody, defaults.body),
+    imageUrl: normalizeHeritageImageUrl(imageUrl, defaults.imageUrl),
   };
 }
 
@@ -196,7 +223,10 @@ function normalizeHeritageChronology(input: unknown): ShopStorefrontHeritageChro
     if (!raw || typeof raw !== "object") continue;
     const record = raw as Record<string, unknown>;
     const year = clampText(record.year, STOREFRONT_COPY_LIMITS.heritageChronologyYear, "");
-    const label = clampMultilineBody(record.label, STOREFRONT_COPY_LIMITS.heritageChronologyLabel, "");
+    const label = clampMultilineBody(record.label, STOREFRONT_COPY_LIMITS.heritageChronologyLabel, "").replace(
+      /Direction artistique/g,
+      "Direction Artistique",
+    );
     if (!year || !label) continue;
     out.push({ year, label });
   }
@@ -207,7 +237,7 @@ function normalizeHeritageDetails(input: unknown): ShopStorefrontHeritageDetails
   const defaults = DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS;
   const record = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   return {
-    philosophy: normalizeHeritageDetailBlock(record.philosophy, defaults.philosophy),
+    philosophy: normalizeHeritageDetailBlock(record.philosophy, defaults.philosophy, { philosophy: true }),
     founder: normalizeHeritageDetailBlock(record.founder, defaults.founder),
   };
 }
@@ -286,7 +316,9 @@ export function normalizeShopStorefrontCopy(input: unknown): ShopStorefrontCopyC
     catalog: normalizeCatalogCopy(record.catalog),
     heritagePreview: {
       bandTitle: clampText(
-        heritageRecord.bandTitle,
+        heritageRecord.bandTitle === "L'histoire d'une attitude"
+          ? heritageDefaults.bandTitle
+          : heritageRecord.bandTitle,
         STOREFRONT_COPY_LIMITS.heritageBandTitle,
         heritageDefaults.bandTitle,
       ),

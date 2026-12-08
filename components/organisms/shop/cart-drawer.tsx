@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { cldOpt } from "@/components/molecules/product-card";
 import type { CheckoutConfirmation } from "@/lib/checkout-draft";
+import { storefrontPersonalizationLabel } from "@/lib/shop-view";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopVitrineAmbience } from "@/hooks/use-shop-vitrine-ambience";
 import { storefrontProductSubtitle, storefrontProductTitle } from "@/lib/dingry-product-display";
@@ -295,7 +296,9 @@ export function CartDrawer({
                         ) : null;
                       })()}
                       {item.personalization && (
-                        <p className="text-xs text-[#FF3D00] mt-1 tracking-wider uppercase">« {item.personalization} »</p>
+                        <p className="mt-1 text-[10px] tracking-[0.22em] text-white/55 uppercase">
+                          Ville · {storefrontPersonalizationLabel(item.personalization)}
+                        </p>
                       )}
                       <div className="mt-2">
                         <p className="text-[9px] tracking-[0.25em] text-white/35 uppercase mb-1.5">{t("cart.drawer.size")}</p>

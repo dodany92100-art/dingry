@@ -10,14 +10,25 @@
 }
 
 .catalogBrandLogoCard {
-  background-color: #050505 !important;
+  border: 1px solid transparent !important;
   border-radius: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1 / 1;
-  padding: 18px;
+  aspect-ratio: auto;
+  block-size: clamp(7.5rem, 18vw, 10.25rem);
+  padding: 0.85rem 1.2rem;
   isolation: isolate;
+  background:
+    linear-gradient(#050505, #050505) padding-box,
+    var(
+      --dingry-gold-foil-metal,
+      linear-gradient(135deg, #bf953f 0%, #fcf6ba 22%, #b38728 50%, #fcf6ba 78%, #aa771c 100%)
+    )
+      border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(252 246 186 / 0.22),
+    0 0 0 1px rgb(139 105 20 / 0.32);
 }
 
 .catalogBrandLogoMark {
@@ -50,9 +61,13 @@
   max-width: min(96%, calc(var(--catalog-brand-logo-max, 82%) * 1.18));
 }
 
-:global(.dingry-shop #catalogue) .catalogBrandLogoBand,
-:global(.dingry-shop #catalogue) .catalogBrandLogoCard {
+:global(.dingry-shop #catalogue) .catalogBrandLogoBand {
   background-color: #050505 !important;
+  color: #f5efe6 !important;
+  border-radius: 0 !important;
+}
+
+:global(.dingry-shop #catalogue) .catalogBrandLogoCard {
   color: #f5efe6 !important;
   border-radius: 0 !important;
 }

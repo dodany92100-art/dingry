@@ -404,6 +404,7 @@ function AdminStorefrontCopyPanel({
               uploading={uploadingDetail === "philosophy"}
               uploadError={uploadingDetail === null ? uploadError : null}
               fieldClassName={VITRINE_HERITAGE_FIELD_CLASS}
+              bodyRows={16}
               onChange={(patch) => patchHeritageDetail("philosophy", patch)}
               onFile={(file) => void uploadHeritageDetailImage("philosophy", file)}
             />

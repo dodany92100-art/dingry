@@ -16,6 +16,10 @@ export const CUSTOM_BANNER_CITIES: readonly CustomBannerCity[] = [
   { id: "paris", label: "Paris", background: null, suggestion: "PARIS" },
   { id: "marseille", label: "Marseille", background: null, suggestion: "MARSEILLE" },
   { id: "lyon", label: "Lyon", background: null, suggestion: "LYON" },
+  { id: "toulouse", label: "Toulouse", background: null, suggestion: "TOULOUSE" },
+  { id: "nice", label: "Nice", background: null, suggestion: "NICE" },
+  { id: "rennes", label: "Rennes", background: null, suggestion: "RENNES" },
+  { id: "lille", label: "Lille", background: null, suggestion: "LILLE" },
 ];
 
 /** Onglet texte libre dans le bandeau atelier (state local, sans API). */

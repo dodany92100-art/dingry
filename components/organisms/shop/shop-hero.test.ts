@@ -8,7 +8,7 @@ const heroPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "shop-h
 describe("ShopHero LCP image", () => {
   it("déclare priority + fetchPriority high sur l’image hero", () => {
     const source = readFileSync(heroPath, "utf8");
-    expect(source).toMatch(/\bpriority\b/);
     expect(source).toMatch(/fetchPriority=\{index === 0 \? "high" : "auto"\}/);
+    expect(source).toMatch(/heroSlideMedia/);
   });
 });

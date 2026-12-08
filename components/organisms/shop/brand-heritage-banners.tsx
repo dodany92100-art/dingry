@@ -618,7 +618,11 @@ function HeritageBannerCard({
         className={ADMIN_STOREFRONT_PENCIL_BTN_CLASS}
         aria-label={`Réglages smart du bandeau ${headLogo.label}`}
         aria-pressed={editorialSmartOpen}
-        onClick={onToggleEditorialSmart}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggleEditorialSmart();
+        }}
       >
         <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
@@ -893,7 +897,11 @@ function HeritageBannerCard({
   ]);
 
   return (
-    <div className={adminTuneHostClass(Boolean(tuneBridgeOpen), "relative", adminTuneHostModifier)}>
+    <div
+      className={adminTuneHostClass(Boolean(tuneBridgeOpen), "relative", adminTuneHostModifier, {
+        floatingPanel: true,
+      })}
+    >
       {editorialTuneGuides ? (
         <AdminTuneAlignmentGuides
           className="dingry-editorial-tune-guides"
@@ -973,7 +981,9 @@ function HeritageBannerCard({
                 {def.headerLeadRail ? (
                   <div className={cn(styles.bannerHeadRail, styles.rtsStageTopRail)}>
                     <span className={styles.bannerHeadRule} aria-hidden />
-                    <p className={cn(styles.bannerHeadLead, "dingry-rts-rail-lead")}>{editorial.lead}</p>
+                    <p className={cn(styles.bannerHeadLead, "dingry-rts-rail-lead", "gold-text")}>
+                      {editorial.lead}
+                    </p>
                     <span className={styles.bannerHeadRule} aria-hidden />
                   </div>
                 ) : null}
@@ -1027,7 +1037,30 @@ function HeritageBannerCard({
                   : undefined
               }
             >
-              {!isRtsTriptych && def.centerSymbolSrc ? (
+              {isRtsTriptych ? (
+                <div
+                  className={triptychPickSurface(
+                    "symbol",
+                    cn(styles.triptychBrandStack, styles.triptychBrandStackWordmarkOnly) ?? "",
+                  )}
+                  onClick={() => pickTriptychBlock("symbol")}
+                  onPointerDown={onTriptychBlockPointerDown("symbol")}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") pickTriptychBlock("symbol");
+                  }}
+                  role={triptychShiftPickMode ? "button" : undefined}
+                  tabIndex={triptychShiftPickMode ? 0 : undefined}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={headLogo.src}
+                    alt={headLogo.label}
+                    className={cn(styles.triptychWordmark, styles.triptychWordmarkSolo)}
+                    style={headLogoInlineStyle}
+                    decoding="async"
+                  />
+                </div>
+              ) : def.centerSymbolSrc ? (
                 <div
                   className={triptychPickSurface("symbol", styles.triptychBrandStack ?? "")}
                   onClick={() => pickTriptychBlock("symbol")}
@@ -1055,7 +1088,7 @@ function HeritageBannerCard({
                   cn(
                     styles.triptychTitle,
                     isRtsTriptych ? styles.triptychTitleRts : undefined,
-                    "gold-text dingry-typo-street",
+                    "gold-text",
                   ),
                 )}
                 onClick={() => pickTriptychBlock("title")}
@@ -1385,7 +1418,7 @@ function HeritageBannerCard({
                 <div
                   className={headPickSurface("previewCopy", styles.previewCol ?? "")}
                   style={
-                    def.id === "dingry"
+                    def.id === "dingry" && headTunePickMode
                       ? editorialHeadTuneShiftStyle(previewCopyShiftX, previewCopyShiftY)
                       : undefined
                   }
@@ -1426,7 +1459,7 @@ function HeritageBannerCard({
         )}
       </article>
       {adminAdjust && editorialSmartOpen ? (
-        <BannerAdminTunePanelBridge dragKey={`editorial-smart-${def.id}`}>
+        <BannerAdminTunePanelBridge dragKey={`editorial-smart-${def.id}`} placement="viewport">
           <BannerAdminSmartTunePanel
             hint={smartPanelHint}
             scopeTabs={smartScopeTabs}

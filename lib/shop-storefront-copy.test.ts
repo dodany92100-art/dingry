@@ -24,14 +24,14 @@ describe("shop-storefront-copy", () => {
     const truncated =
       "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers ch";
     const next = normalizeShopStorefrontCopy({ heritagePreview: { bandTeaser: truncated } });
-    expect(next.heritagePreview.bandTeaser).toContain("chaque pièce");
+    expect(next.heritagePreview.bandTeaser).toContain("redéfinir la définition du luxe");
   });
 
   it("conserve les défauts heritage", () => {
     const next = normalizeShopStorefrontCopy(null);
     expect(next.heritagePreview.bandTitle.length).toBeGreaterThan(3);
     expect(next.heritagePreview.bandTeaser.length).toBeGreaterThan(10);
-    expect(next.heritagePreview.bandTeaser).toContain("chaque pièce");
+    expect(next.heritagePreview.bandTeaser).toContain("redéfinir la définition du luxe");
     expect(next.heritageDetails.philosophy.title.length).toBeGreaterThan(3);
     expect(next.heritageDetails.founder.imageUrl.length).toBeGreaterThan(1);
     expect(next.heritageChronology.length).toBeGreaterThan(10);

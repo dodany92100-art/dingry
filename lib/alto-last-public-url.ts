@@ -2,6 +2,31 @@ import { DINGRY_TEASER_OPENING_AT } from "@/lib/dingry-teaser-opening";
 import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
 
 export const ALTO_LAST_PUBLIC_URL_KEY = "alto_last_public_url";
+export const DINGRY_AUTH_CALLBACK_NEXT_KEY = "dingry_auth_callback_next";
+
+/** Page à rouvrir après Google / magic link (prioritaire sur l’URL courante). */
+export function stashAuthCallbackNext(path: string): void {
+  if (typeof sessionStorage === "undefined") return;
+  const normalized = normalizeAltoPublicUrl(path);
+  if (!normalized.startsWith("/") || isAdminAppPath(pathnameOfRelativeUrl(normalized))) return;
+  try {
+    sessionStorage.setItem(DINGRY_AUTH_CALLBACK_NEXT_KEY, normalized);
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+export function consumeAuthCallbackNext(fallback: string): string {
+  if (typeof sessionStorage === "undefined") return normalizeAltoPublicUrl(fallback);
+  try {
+    const stored = sessionStorage.getItem(DINGRY_AUTH_CALLBACK_NEXT_KEY)?.trim();
+    sessionStorage.removeItem(DINGRY_AUTH_CALLBACK_NEXT_KEY);
+    if (stored && stored.startsWith("/")) return normalizeAltoPublicUrl(stored);
+  } catch {
+    /* ignore */
+  }
+  return normalizeAltoPublicUrl(fallback);
+}
 
 export const ALTO_PUBLIC_FALLBACK_PATH = SHOP_PREVIEW_PATH;
 

@@ -73,7 +73,13 @@ export function ShopHeroFramingField({
   const previewRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (imageUploading || previewHidden) return;
+    if (imageUploading) return;
+    if (!imageUrl.trim()) {
+      setPreviewSrc("");
+      setPreviewHidden(true);
+      return;
+    }
+    if (previewHidden) return;
     setPreviewSrc(imageUrl);
   }, [imageUrl, imageUploading, previewHidden]);
 

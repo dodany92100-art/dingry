@@ -360,7 +360,7 @@ export function PersonalizeModal({
   const mobileStepTitle = PERSONALIZE_STEPS.find((entry) => entry.id === step)?.title ?? "DINGRY CUSTOM";
   const addBtnClass = `dingry-pdp-add-btn dingry-pdp-add-btn--white w-full ${modalStyles.addBtnPdp}`;
   const addLabel =
-    saleProduct && !inStock ? "Épuisé" : canSubmit ? "VALIDER MA CUSTOM" : "VALIDER MA CUSTOM";
+    saleProduct && !inStock ? "Épuisé" : canSubmit ? "VALIDER MA CUSTOMISATION" : "VALIDER MA CUSTOMISATION";
 
   const productInfoAccordions =
     secondaryDescription || compositionText ? (
@@ -411,7 +411,7 @@ export function PersonalizeModal({
   const priceHeroBlock = (
     <div className={`${modalStyles.priceBlock} ${styles.desktopOnlyBlock} ${styles.customPriceHero}`}>
       <div className={modalStyles.qtyLead}>
-        <p className={`${modalStyles.priceValue} gold-text`} aria-live="polite">
+        <p className={`${modalStyles.priceValue} dingry-gold-foil-text`} aria-live="polite">
           {saleProduct ? `${lineTotal}€` : "—"}
         </p>
         <p className={`${modalStyles.description} ${styles.customSurchargeLine}`}>
@@ -430,11 +430,10 @@ export function PersonalizeModal({
               <span className="dingry-numeric dingry-gold-foil-text font-semibold">
                 {baseUnitPrice}€
               </span>
-              {" · personnalisation "}
+              {" / Personnalisation "}
               <span className="dingry-numeric dingry-gold-foil-text font-semibold">
                 +{PERSONALIZATION_SURCHARGE_EUR}€
-              </span>{" "}
-              si acceptée
+              </span>
             </>
           )}
         </p>
@@ -458,9 +457,9 @@ export function PersonalizeModal({
         onChange={(event) => setSurchargeAccepted(event.target.checked)}
         className="mt-1 h-4 w-4 shrink-0 accent-[#bf953f]"
       />
-      <span className={`${modalStyles.metaText} ${styles.customBodySans} text-sm leading-snug`}>
+      <span className={`${modalStyles.metaText} ${styles.customBodySans} ${styles.customSurchargeCheckboxCopy} dingry-gold-foil-text text-sm leading-snug`}>
         Personnalisation :{" "}
-        <strong className="dingry-numeric dingry-gold-foil-text">
+        <strong className="dingry-numeric">
           +{PERSONALIZATION_SURCHARGE_EUR}&nbsp;€
         </strong>{" "}
         / pièce · ajouté au total une fois cochée.
@@ -507,8 +506,7 @@ export function PersonalizeModal({
   );
 
   const cityPicker = (
-    <fieldset className={`${styles.fieldInputWrap} border-0 p-0`}>
-      <legend className={modalStyles.sectionLabel}>Inscris ta ville</legend>
+    <fieldset className={`${styles.fieldInputWrap} border-0 p-0`} aria-labelledby="personalize-step-text">
       <div
         className={`${styles.cityChipRow} ${modalStyles.chipRow} mt-2`}
         role="group"
@@ -538,7 +536,6 @@ export function PersonalizeModal({
 
   const labelField = (
     <label className={`block ${styles.fieldInputWrap}`}>
-      <span className={modalStyles.sectionLabel}>Inscris ta ville</span>
       <input
         type="text"
         value={label}
@@ -551,7 +548,7 @@ export function PersonalizeModal({
           textAutoAdvancedRef.current = true;
           advanceToNextStep("text");
         }}
-        placeholder="Ex. PARIS, MARSEILLE, LYON"
+        placeholder="Ex. PARIS, TOULOUSE, NICE"
         className={styles.fieldInput}
         aria-label="Inscris ta ville"
         maxLength={PERSONALIZATION_MAX_LABEL_LENGTH}
@@ -625,7 +622,6 @@ export function PersonalizeModal({
       <details className={styles.customRecapAccordion}>
         <summary className={styles.customRecapSummary}>
           <span className={styles.customRecapSummaryLead}>
-            <span className={modalStyles.metaLabel}>Récapitulatif</span>
             <span className={styles.customRecapSummaryHint}>{recapSummaryLine}</span>
           </span>
           <span className={styles.customRecapSummaryEnd}>

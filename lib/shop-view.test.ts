@@ -11,6 +11,7 @@ import {
   formatPersonalizationSansVille,
   personalizationLine,
   personalizationPreviewLabel,
+  storefrontPersonalizationLabel,
   removeCartLine,
   sizeGridColumns,
   updateCartLineQuantity,
@@ -103,6 +104,15 @@ describe("personnalisation", () => {
     expect(personalizationPreviewLabel("")).toBe("");
     expect(personalizationPreviewLabel("lyon")).toBe("LYON");
     expect(personalizationPreviewLabel("a".repeat(40))).toHaveLength(28);
+  });
+
+  it("libellé vitrine sans métadonnées CRM", () => {
+    expect(
+      storefrontPersonalizationLabel("lyon — T-shirt blanc #11 (recto) · #d4af37 · 0.50rem"),
+    ).toBe("LYON");
+    expect(storefrontPersonalizationLabel("Logo DINGRY — T-shirt (recto · sans ville)")).toBe(
+      "Sans ville",
+    );
   });
 });
 

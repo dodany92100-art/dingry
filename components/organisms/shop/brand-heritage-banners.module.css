@@ -380,6 +380,25 @@
   overflow: visible;
   min-height: 0;
   justify-content: flex-start;
+  padding-top: clamp(1.35rem, 2.35vw, 1.85rem);
+}
+
+.previewCardRts .triptychBrandStackWordmarkOnly {
+  max-width: min(100%, 32rem);
+  margin-bottom: 0.4rem;
+}
+
+.previewCardRts .triptychWordmarkSolo {
+  width: auto;
+  height: calc(var(--e-head-h, 2.05) * 1.9rem);
+  max-width: min(100%, calc(var(--e-head-max-w, 13.5) * 2.24rem));
+}
+
+@media (min-width: 768px) {
+  .previewCardRts .triptychWordmarkSolo {
+    height: calc(var(--e-head-h-sm, var(--e-head-h, 2.05)) * 2rem);
+    max-width: min(100%, calc(var(--e-head-max-w, 13.5) * 2.36rem));
+  }
 }
 
 .previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychTitle,
@@ -389,20 +408,20 @@
 }
 
 .previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychTitle {
-  margin-top: calc(
-    clamp(0.25rem, 0.65vw, 0.45rem) + var(--e-rts-title-y, 0) * var(--rts-shift-step)
-  );
+  margin-top: calc(-0.9rem + var(--e-rts-title-y, 0) * var(--rts-shift-step));
 }
 
 .previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCopy {
-  margin-top: calc(var(--e-rts-copy-y, 0) * var(--rts-shift-step));
+  margin-top: calc(-0.35rem + var(--e-rts-copy-y, 0) * var(--rts-shift-step));
   flex: 0 1 auto;
 }
 
 .previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCtaRow {
-  margin-top: calc(
-    clamp(0.65rem, 1.2vw, 0.95rem) + var(--e-rts-cta-y, 0) * var(--rts-shift-step)
-  );
+  margin-top: auto;
+}
+
+.previewCardRts .triptychCenter:not([data-admin-rts-shift-pick="true"]) .triptychCtaRow :is(button, a) {
+  margin-top: 1cm;
 }
 
 .previewCardRts .triptychBody {
@@ -438,9 +457,62 @@
   min-height: 0;
 }
 
+/** FYMA · bloc manifeste + CTA : même axe, centré dans la colonne copy (toutes largeurs). */
+.previewCardFymaFull .fymaStageCopy {
+  align-items: center;
+}
+
+.previewCardFymaFull .fymaCopyBlock {
+  width: auto;
+  align-self: center;
+  margin-inline: auto;
+}
+
+.previewCardFymaFull .previewSignOffFyma {
+  align-self: flex-start;
+  text-align: left;
+}
+
+.previewCardFymaFull .fymaStageCopy .ctaRow {
+  align-self: center;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
 @media (min-width: 768px) {
   .previewCard.previewCardFymaFull {
     min-height: 0;
+  }
+
+  .fymaStage {
+    align-items: center;
+  }
+
+  .fymaStageLogo {
+    align-self: end;
+  }
+
+  .fymaStageRail {
+    align-self: center;
+  }
+
+  .previewCardFymaFull .fymaStage {
+    padding-inline: clamp(1rem, 2.4vw, 1.85rem);
+  }
+
+  /** Centre le texte + signature + CTA dans la zone noire, sans déplacer la photo. */
+  .previewCardFymaFull .fymaStageCopy {
+    translate: clamp(2.75rem, 7.4vw, 6.75rem) 0;
+  }
+
+  .fymaStageCopy {
+    padding-inline: clamp(0.5rem, 1.6vw, 1rem);
+  }
+
+  .previewCardFymaFull .fymaStageCopy .ctaRow {
+    width: auto;
+    max-width: 100%;
   }
 }
 
@@ -475,38 +547,51 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0.75rem;
   padding-right: clamp(0.65rem, 2vw, 1.35rem);
 }
 
 .fymaStageRail .bannerHeadRail {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   max-width: min(100%, 32rem);
-  margin-inline: auto;
+  margin-inline: 0 0;
+  margin-left: auto;
 }
 
 .fymaStageRail .bannerHeadRule {
-  flex-basis: 4.25rem;
-  max-width: 8.5rem;
+  flex: 0 0 auto;
+  flex-basis: 2.125rem;
+  min-width: 1rem;
+  max-width: 2.75rem;
+  width: 2.125rem;
+}
+
+.fymaStageRail .bannerHeadLead {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-style: italic;
+  font-synthesis: weight style;
+  letter-spacing: 0.12em;
 }
 
 .fymaStageCopy {
   grid-area: copy;
   display: flex;
   min-width: 0;
-  align-self: start;
+  align-self: center;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: clamp(0.65rem, 1.4vw, 1rem);
-  padding-inline-start: clamp(0.65rem, 3.2vw, 1.35rem);
-  padding-bottom: clamp(0.35rem, 0.9vw, 0.65rem);
+  padding-inline: clamp(0.65rem, 3.2vw, 1.35rem);
+  padding-bottom: 0;
 }
 
 .fymaStageMedia {
   grid-area: photo;
   position: relative;
-  align-self: start;
+  align-self: center;
   justify-self: end;
   width: min(100%, clamp(16rem, 38vw, 30rem));
   max-width: 100%;
@@ -546,6 +631,14 @@
   max-width: 26rem;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.previewCardFymaFull .fymaCopyBlock .previewManifest {
+  text-align: justify;
+  text-align-last: left;
+  text-wrap: pretty;
+  hyphens: auto;
+  white-space: normal;
 }
 
 .previewSignOffFyma {
@@ -617,26 +710,23 @@
   max-width: 8.5rem;
 }
 
-/** RTS — accroche rail (ex. CROSSROAD…) : blanc, +2 crans, regular (pas de faux-gras Anton). */
+/** RTS — même police que FYMA « L’ÉLÉGANCE… ». */
 .rtsStageTopRail .bannerHeadLead {
-  color: rgb(255 255 255 / 0.94);
-  -webkit-text-fill-color: rgb(255 255 255 / 0.94);
-  background: none;
-  background-clip: unset;
-  -webkit-background-clip: unset;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(0.96rem, 1.55vw, 1.18rem);
-  font-weight: 400 !important;
+  font-weight: 400;
   font-style: italic;
-  font-synthesis: style;
+  font-synthesis: weight style;
   letter-spacing: 0.12em;
 }
 
 .rtsStageTopActions {
+  position: relative;
+  z-index: 6;
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
   align-self: start;
+  pointer-events: auto;
 }
 
 .rtsStageTriptych {
@@ -692,7 +782,24 @@
     padding-right: 1rem;
   }
 
+  .fymaStageCopy {
+    align-self: start;
+    justify-content: flex-start;
+    padding-bottom: clamp(0.35rem, 0.9vw, 0.65rem);
+  }
+
+  .previewCardFymaFull .fymaStageCopy {
+    align-self: center;
+    align-items: center;
+    padding-inline: clamp(0.65rem, 4vw, 1.25rem);
+  }
+
+  .previewCardFymaFull .fymaStage {
+    padding-inline: clamp(0.85rem, 4vw, 1.25rem);
+  }
+
   .fymaStageMedia {
+    align-self: start;
     justify-self: stretch;
     width: 100%;
     height: auto;
@@ -848,11 +955,12 @@
 }
 
 .triptychTitleRts {
-  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
-  font-size: clamp(1rem, 1.65vw, 1.35rem);
-  line-height: 1.08;
-  letter-spacing: 0.02em;
+  font-style: normal;
+  font-size: clamp(0.82rem, 1.3vw, 1.05rem);
+  line-height: 1.12;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-synthesis: none;
 }
@@ -982,7 +1090,7 @@
   }
 
   .previewCardRts .triptychTitleRts {
-    font-size: clamp(0.92rem, 4.2vw, 1.12rem);
+    font-size: clamp(0.82rem, 1.3vw, 1.05rem);
   }
 
   .previewCardRts .triptychBody {
@@ -1056,7 +1164,7 @@
   }
 
   .previewCardRts .triptychTitleRts {
-    font-size: clamp(0.95rem, 1.35vw, 1.22rem);
+    font-size: clamp(0.82rem, 1.3vw, 1.05rem);
   }
 
   .triptychGrid {
@@ -1139,7 +1247,15 @@
 }
 
 .previewGridSingleRight .previewCol {
-  padding-top: clamp(1.25rem, 5vw, 2.25rem);
+  padding-top: 0;
+}
+
+.previewGridSingleRight .previewHook {
+  max-width: 100%;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+  text-wrap: pretty;
 }
 
 .previewGridSingleRight .previewLead {
@@ -1167,14 +1283,24 @@
   }
 
   .previewGridSingleRight {
-    margin-left: 50%;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 50%;
+    margin-left: 0;
     width: 50%;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 2.85rem 2rem 2.5rem 2.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-template-columns: none;
+    padding: 0.85rem 1.75rem;
   }
 
   .previewGridSingleRight .previewCol {
-    padding-top: clamp(2.75rem, 13vh, 6.5rem);
+    padding-top: 0;
+    width: min(100%, 28rem);
+    justify-content: center;
   }
 
   .previewGridSingleRight .previewCol > .previewLead:first-child {
@@ -1355,6 +1481,7 @@
 
 .previewGridSingleRight .ctaRow {
   align-self: flex-start;
+  margin-top: 0;
   margin-left: 0;
   margin-right: auto;
   padding-top: 1rem;

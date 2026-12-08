@@ -163,6 +163,16 @@ export function formatPersonalizationForCart(
   return out.length <= PERSONALIZATION_CART_MAX ? out : out.slice(0, PERSONALIZATION_CART_MAX).trim();
 }
 
+/** Libellé vitrine panier / checkout (sans métadonnées CRM couleur · rem). */
+export function storefrontPersonalizationLabel(stored: string): string {
+  const trimmed = stored.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("Logo DINGRY")) return "Sans ville";
+  const dash = trimmed.indexOf(" — ");
+  if (dash > 0) return trimmed.slice(0, dash).trim().toUpperCase();
+  return trimmed;
+}
+
 /* ---------- Catalogue ---------- */
 
 export function visibleCatalogProducts(

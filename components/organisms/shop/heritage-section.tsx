@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { DINGRY_HERITAGE_FOUNDER_SRC, DINGRY_ORIGINES_BAND_PORTRAIT_SRC } from "@/lib/dingry-brand";
 import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
@@ -35,6 +35,7 @@ import styles from "./heritage-section.module.css";
 
 function HeritageChronologyLabel({ text }: { text: string }) {
   const lines = text
+    .replace(/Direction artistique/g, "Direction Artistique")
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
@@ -51,15 +52,73 @@ function HeritageChronologyLabel({ text }: { text: string }) {
   );
 }
 
+const ARTICLE_HEADING_RE =
+  /^(notre philosophie|attitude before status|timeless by nature|un esprit créatif\. une vision indépendante\.?|la musique\s*[-—]\s*les premières expressions|la mode\s*[-—]\s*l['’]esprit entrepreneurial|une vision qui évolue|dingry\s*[-—]\s*un nouveau chapitre|le fondateur\s*[-—].+)$/i;
+const ARTICLE_SIGNOFF_RE = /^(DINGRY\.?|LE LUXE EST DANS L['’]ATTITUDE\.?)$/i;
+const ARTICLE_TITLE_SPLIT_RE =
+  /(?=\s*(?:UN ESPRIT CRÉATIF\. UNE VISION INDÉPENDANTE\.?|LA MUSIQUE\s*[-—]\s*LES PREMIÈRES EXPRESSIONS|LA MODE\s*[-—]\s*L['’]ESPRIT ENTREPRENEURIAL|UNE VISION QUI ÉVOLUE|DINGRY\s*[-—]\s*UN NOUVEAU CHAPITRE|NOTRE PHILOSOPHIE|ATTITUDE BEFORE STATUS|TIMELESS BY NATURE))/gi;
+
+function isAllCapsHeading(line: string): boolean {
+  if (line.length < 10 || line.length > 110) return false;
+  const letters = [...line].filter((char) => /\p{L}/u.test(char));
+  if (letters.length < 8) return false;
+  const upper = letters.filter((char) => char === char.toUpperCase() && char !== char.toLowerCase());
+  return upper.length / letters.length >= 0.9;
+}
+
+function isHeadingLine(line: string): boolean {
+  return ARTICLE_HEADING_RE.test(line) || isAllCapsHeading(line);
+}
+
+function HeritageArticleLine({ line }: { line: string }) {
+  if (ARTICLE_SIGNOFF_RE.test(line)) {
+    return <p className={styles.articleSignOff}>{line}</p>;
+  }
+  if (isHeadingLine(line)) {
+    return <h3 className={styles.articleHeading}>{line}</h3>;
+  }
+  return <p className={styles.articleP}>{line}</p>;
+}
+
+function HeritageArticleProse({ text, className }: { text: string; className?: string }) {
+  const normalized = text.replace(/\r\n/g, "\n").replace(ARTICLE_TITLE_SPLIT_RE, "\n\n");
+  const blocks = normalized
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter((block) => block.length > 0);
+  return (
+    <div className={className ?? undefined}>
+      {blocks.map((block, index) => {
+        const lines = block
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+        if (lines.length === 0) return null;
+        return (
+          <section key={`${index}-${lines[0]?.slice(0, 24)}`} className={styles.articleSection}>
+            {lines.map((line) => (
+              <HeritageArticleLine key={line} line={line} />
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 function founderBandTeaser(body: string): string {
-  const trimmed = body.trim();
+  const trimmed = body.replace(/\s+/g, " ").trim();
   if (!trimmed) return "";
-  const paragraphEnd = trimmed.indexOf("\n\n");
-  if (paragraphEnd > 48) return trimmed.slice(0, paragraphEnd).trim();
-  const sentenceEnd = trimmed.indexOf(". ");
-  if (sentenceEnd > 48 && sentenceEnd < 420) return trimmed.slice(0, sentenceEnd + 1).trim();
-  if (trimmed.length <= 320) return trimmed;
-  return `${trimmed.slice(0, 317).trimEnd()}…`;
+  const headingMatch = trimmed.match(/^(UN ESPRIT CRÉATIF\. UNE VISION INDÉPENDANTE\.?)\s*/i);
+  const rest = headingMatch ? trimmed.slice(headingMatch[0].length).trim() : trimmed;
+  const sentences =
+    rest.match(/[^.!?]+[.!?]+(?:\s|$)/g)?.map((part) => part.trim()) ?? (rest ? [rest] : []);
+  const excerpt = sentences.slice(0, 3).join("\n\n");
+  if (headingMatch?.[1]) {
+    return excerpt ? `${headingMatch[1]}\n\n${excerpt}` : headingMatch[1];
+  }
+  if (excerpt) return excerpt;
+  return trimmed;
 }
 
 function OriginesReadMoreButton({
@@ -81,9 +140,16 @@ function OriginesReadMoreButton({
         aria-expanded={open}
         onClick={onClick}
       >
-        <span className="gold-text">
-          {open ? closeLabel : label}
-          <span aria-hidden>{open ? " ↑" : " →"}</span>
+        <span className={styles.ctaBtnLabel}>
+          <span className="gold-text">{open ? closeLabel : label}</span>
+          {open ? (
+            <X className={styles.ctaBtnCloseIcon} strokeWidth={2.25} aria-hidden />
+          ) : (
+            <span className="gold-text" aria-hidden>
+              {" "}
+              →
+            </span>
+          )}
         </span>
       </button>
     </div>
@@ -112,6 +178,27 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const [philosophyOpen, setPhilosophyOpen] = useState(false);
   const [founderOpen, setFounderOpen] = useState(false);
   const founderPreview = founderBandTeaser(details.founder.body);
+
+  useEffect(() => {
+    if (!philosophyOpen && !founderOpen) return;
+    const lookbook = document.getElementById("lookbook");
+    if (!lookbook) return;
+    const root = lookbook.closest(".dingry-page");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setPhilosophyOpen(false);
+        setFounderOpen(false);
+      },
+      {
+        root: root instanceof Element ? root : null,
+        threshold: 0.08,
+        rootMargin: "0px 0px -25% 0px",
+      },
+    );
+    observer.observe(lookbook);
+    return () => observer.disconnect();
+  }, [philosophyOpen, founderOpen]);
   const founderPortraitSrc = details.founder.imageUrl || DINGRY_HERITAGE_FOUNDER_SRC;
   const [focusY, setFocusY] = useState(DEFAULT_ORIGINES_PREVIEW_FOCUS_Y);
   const [opacity, setOpacity] = useState(DEFAULT_ORIGINES_PREVIEW_OPACITY);
@@ -230,7 +317,9 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   return (
     <section className="dingry-heritage-band dingry-below-hero-surface dingry-gold-rule-top -mx-4 bg-[#050505] px-4 py-10 sm:-mx-6 sm:px-6 md:py-14 lg:-mx-8 lg:px-8">
       <div className="mb-4 grid grid-cols-1 items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 md:mb-5">
-        <p className="dingry-section-eyebrow m-0 min-w-0">{t("heritageTeaser.eyebrow")}</p>
+        <p className={`dingry-section-eyebrow m-0 min-w-0 ${styles.bandEyebrow}`}>
+          {t("heritageTeaser.eyebrow")}
+        </p>
         {adminAdjust ? (
           <AdminStorefrontSectionTools className="sm:justify-self-end">
             <AdminStorefrontCopyTrigger mode="heritage" ariaLabel="Modifier les textes Origines" />
@@ -313,22 +402,13 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           </BannerAdminTunePanelBridge>
         ) : null}
         <div className={styles.previewStory}>
-          <h2 className={styles.previewStoryTitle}>{band.bandTitle}</h2>
-          <p className={styles.previewStoryBody}>{band.bandTeaser}</p>
+          <h2 className={styles.previewStoryTitle}>
+            {details.philosophy.title.trim() || band.bandTitle}
+          </h2>
+          <HeritageArticleProse text={band.bandTeaser ?? ""} className={styles.previewStoryBody} />
           {philosophyOpen ? (
             <article id="origines-philosophie" className={styles.detailChunk}>
-              {details.philosophy.imageUrl ? (
-                <figure className={styles.detailInlineFigure}>
-                  <img
-                    src={details.philosophy.imageUrl}
-                    alt=""
-                    className={styles.detailInlineMedia}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              ) : null}
-              <p className={styles.detailBody}>{details.philosophy.body}</p>
+              <HeritageArticleProse text={details.philosophy.body ?? ""} className={styles.detailBody} />
             </article>
           ) : null}
           <OriginesReadMoreButton
@@ -343,10 +423,10 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
       <div className={cn(styles.previewCard, styles.previewCardMediaRight)}>
         <div className={styles.previewStory}>
           <h2 className={styles.previewStoryTitle}>{details.founder.title}</h2>
-          <p className={styles.previewStoryBody}>{founderPreview}</p>
+          <HeritageArticleProse text={founderPreview ?? ""} className={styles.previewStoryBody} />
           {founderOpen ? (
             <article id="origines-fondateur" className={styles.detailChunk}>
-              <p className={styles.detailBody}>{details.founder.body}</p>
+              <HeritageArticleProse text={details.founder.body ?? ""} className={styles.detailBody} />
             </article>
           ) : null}
           <OriginesReadMoreButton

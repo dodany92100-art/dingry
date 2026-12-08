@@ -6,18 +6,18 @@ export const DINGRY_HERITAGE_HOMEPAGE_HOOK =
   "DINGRY s'affranchit des codes traditionnels pour imposer sa propre définition du luxe.";
 
 /** Bandeau Origines (vitrine) — carte portrait + accroche. */
-export const DINGRY_ORIGINES_BAND_TITLE = "L'histoire d'une attitude";
+export const DINGRY_ORIGINES_BAND_TITLE = "VISION & PHILOSOPHIE";
 
 export const DINGRY_ORIGINES_BAND_TEASER =
-  "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers chaque pièce.";
+  "DINGRY est une marque streetwear qui se permet de redéfinir la définition du luxe.\n\nLe véritable luxe ne se résume pas à ce que l'on possède ou à ce que l'on porte, mais à ce que l'on est et à la manière dont on se comporte.\n\nNous croyons en une élégance libre, en une esthétique qui traverse les tendances et en une identité qui ne se négocie pas.";
 
 export const DINGRY_ORIGINES_BAND_CTA = "Lire plus";
 
 /** Bandeau ORIGINES (home uniquement) — textes validés mot pour mot. */
-export const DINGRY_ORIGINES_PHILOSOPHY_TITLE = "Le luxe est dans l'attitude";
+export const DINGRY_ORIGINES_PHILOSOPHY_TITLE = "VISION & PHILOSOPHIE";
 
 export const DINGRY_ORIGINES_PHILOSOPHY_BODY =
-  "DINGRY redéfinit le luxe : non pas ce que l'on possède ou affiche, mais ce que l'on est et la manière dont on se comporte. Guidée par une élégance libre, une identité non négociable et un refus des codes imposés, la marque revendique une distinction authentique (Attitude Before Status, Timeless by Nature).";
+  "Nous préférons le caractère à l'apparence, la personnalité à la conformité, l'expression de soi à la validation des autres.\n\nNous ne suivons pas les codes pour appartenir. Nous choisissons nos propres codes pour exister.\n\nDINGRY ne cherche pas à plaire à tous. Elle revendique une vision, une sensibilité et une certaine idée de l'indépendance.\n\nParce que le luxe est dans l'attitude.\nDINGRY.\n\nNotre philosophie\n\nATTITUDE BEFORE STATUS\nLe statut s'affiche. L'attitude se ressent. Nous croyons en une forme de distinction qui n'a rien à prouver.\nRefuser les chemins tracés. Ne pas se laisser définir par les tendances. Faire de sa différence une signature.\n\nTIMELESS BY NATURE\nLe véritable style ne dépend pas d'une époque. Il se construit dans la durée, avec exigence, cohérence et caractère.\nNe pas chercher sa place. La prendre. Assumer pleinement qui l'on est, sans compromis et sans permission.\nUne signature. Un état d'esprit.\n\nDINGRY est plus qu'un nom, plus qu'une esthétique, plus qu'une marque.\nC'est une manière de penser, de choisir et de se présenter au monde. Une invitation à sortir du cadre, à affirmer son individualité et à redéfinir ses propres standards.\n\nNous ne croyons pas au luxe comme démonstration de pouvoir. Nous croyons au luxe comme expression de personnalité.\nLe luxe n'est pas une question de prix. C'est une question de présence.\n\nDINGRY\nLE LUXE EST DANS L'ATTITUDE.";
 
 export const DINGRY_ORIGINES_FOUNDER_TITLE = "Sully Sefil — Un esprit créatif, une vision indépendante";
 
@@ -53,7 +53,7 @@ export const DINGRY_HERITAGE_CHRONOLOGY: readonly HeritageChronologyMilestone[] 
   { year: "1999", label: "Lady Laistee · « Et si »" },
   { year: "1999", label: "Allah / Sully Sefil (à confirmer)" },
   { year: "2001", label: "« J'voulais » · album Sullysefilistic" },
-  { year: "2010", label: "Direction artistique DUMPY FRESH · Bicol / At… (à confirmer)" },
+  { year: "2010", label: "Direction Artistique DUMPY FRESH · Bicol / At… (à confirmer)" },
   { year: "2013", label: "Rock The Street" },
   { year: "2024", label: "DINGRY" },
   { year: "2026", label: "Boutique en ligne DINGRY" },

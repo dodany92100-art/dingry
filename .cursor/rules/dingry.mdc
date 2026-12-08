@@ -20,3 +20,7 @@ alwaysApply: true
 7. **Terminé** = `npx tsc --noEmit` + `npm run verify:anti-regression` OK, tests des fichiers touchés OK, build Vercel **Ready**, test manuel (mobile inclus). CI rouge = à signaler, jamais à contourner.
 8. **Économie** : `rg` ou commandes ciblées avant lecture massive. Ne pas relire un fichier déjà lu. Pas de `package-lock.json` ni `docs/DEPLOY.md` sans nécessité. Zéro `any`. Pas de dépendance ni de renommage de masse `DINGRY_*` sans accord.
 9. **Agent** : français, chirurgical, concis. En fin de mission : fichiers modifiés, résultats des vérifications, ce qu'il reste à faire de mon côté. Dev : `npm run dev` → http://localhost:3000/
+10. **Anti-régression (chaque action)** :
+    - **Périmètre** : uniquement le point nommé dans le message. Rien d’autre (layout, espacements, tailles, header, hero, lookbook, atelier, panier, checkout, auth, API, DB, emails, badges CRM `#01`, vestes, logos). Pas de nettoyage / refactor / « réalignement » voisin.
+    - **Public / admin** : aucun contrôle CRM/admin visible côté visiteur. Fichiers non suivis à la racine = intouchables.
+    - **Avant** : 2 lignes max (fichiers + pourquoi). **Après** : `git diff` hors périmètre → revert immédiat. Puis `npx tsc --noEmit` et `npm run verify:anti-regression` avant de rendre la main.

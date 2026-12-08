@@ -24,6 +24,7 @@ type HeritageDetailBlockEditorProps = {
   onFile: (file: File) => void;
   /** CRM : champs arrondis · crayon vitrine : bord carré sombre. */
   fieldClassName?: string;
+  bodyRows?: number;
 };
 
 export function HeritageDetailBlockEditor({
@@ -34,6 +35,7 @@ export function HeritageDetailBlockEditor({
   onChange,
   onFile,
   fieldClassName = "w-full rounded border border-white/12 bg-black/40 px-3 py-2 text-sm text-white",
+  bodyRows = 6,
 }: HeritageDetailBlockEditorProps) {
   return (
     <div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-3 sm:p-4">
@@ -57,7 +59,7 @@ export function HeritageDetailBlockEditor({
           <CharCount value={block.body} max={STOREFRONT_COPY_LIMITS.heritageDetailBody} />
         </span>
         <textarea
-          rows={6}
+          rows={bodyRows}
           maxLength={STOREFRONT_COPY_LIMITS.heritageDetailBody}
           value={block.body}
           className={`${fieldClassName} resize-y leading-relaxed`}

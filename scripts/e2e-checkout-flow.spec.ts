@@ -279,7 +279,7 @@ test.describe('Parcours utilisateur boutique', () => {
     await personalizeModal.locator('input[type="checkbox"]').check();
 
     await dismissCookieBanner(page);
-    const addCustomBtn = personalizeModal.getByRole('button', { name: /VALIDER MA CUSTOM/i }).first();
+    const addCustomBtn = personalizeModal.getByRole('button', { name: /VALIDER MA CUSTOMISATION/i }).first();
     await expect(addCustomBtn).toBeEnabled({ timeout: 15000 });
     await addCustomBtn.click();
     const cartDrawer = page.locator('.dingry-cart-drawer-panel');

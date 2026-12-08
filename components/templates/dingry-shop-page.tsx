@@ -48,7 +48,8 @@ import {
   resolvePersonalizationShopProduct,
 } from "@/lib/atelier-custom-config";
 import { PERSONALIZABLE_PRODUCT_ID, PRODUCTS } from "@/lib/shop-data";
-import { hasSupabaseOAuthQuery, searchWithoutOAuthQuery } from "@/lib/auth/scrub-public-oauth-query";
+import { OAUTH_URL_QUERY_KEYS, hasSupabaseOAuthQuery, searchWithoutOAuthQuery } from "@/lib/auth/scrub-public-oauth-query";
+import { buildRelativeUrl, stashAuthCallbackNext } from "@/lib/alto-last-public-url";
 import { shopBasePathFromPathname, shopHref } from "@/lib/shop-base-path";
 import { bannerConfiguratorInitialLabel } from "@/lib/custom-city-banner";
 import { toggleCatalogWishlistFavorite } from "@/lib/shop/catalog-wishlist-toggle";
@@ -198,6 +199,20 @@ function DingryShopPageInner() {
     const errorCode = searchParams.get("error_code");
     const cleanSearch = searchWithoutOAuthQuery(searchParams);
     const path = `${pathname ?? shopBasePath}${cleanSearch}`;
+
+    if (searchParams.get("code")?.trim()) {
+      const callback = new URL("/auth/callback", window.location.origin);
+      for (const key of OAUTH_URL_QUERY_KEYS) {
+        const value = searchParams.get(key);
+        if (value) callback.searchParams.set(key, value);
+      }
+      if (!callback.searchParams.has("next")) {
+        callback.searchParams.set("next", buildRelativeUrl(pathname ?? shopBasePath, cleanSearch));
+      }
+      router.replace(`${callback.pathname}${callback.search}`);
+      return;
+    }
+
     router.replace(path);
     if (errorCode === "flow_state_already_used") {
       openAuth("Lien de connexion déjà utilisé. Fermez les autres onglets Dingry, puis relancez Google une seule fois.");
@@ -406,6 +421,7 @@ function DingryShopPageInner() {
     cart.addPersonalizedLine(product, line.size, line.qty, line.personalization);
     setPersonalizeOpen(false);
     if (!shopAuth.user) {
+      stashAuthCallbackNext("/checkout");
       openAuth("Enregistrez votre personnalisation avec votre compte DINGRY.");
     }
   }

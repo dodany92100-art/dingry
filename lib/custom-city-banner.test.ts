@@ -23,7 +23,15 @@ describe("custom-city-banner", () => {
   });
 
   it("suggestions : Paris, Marseille, Lyon", () => {
-    expect(CUSTOM_BANNER_SUGGESTED_CITIES).toEqual(["PARIS", "MARSEILLE", "LYON"]);
+    expect(CUSTOM_BANNER_SUGGESTED_CITIES).toEqual([
+      "PARIS",
+      "MARSEILLE",
+      "LYON",
+      "TOULOUSE",
+      "NICE",
+      "RENNES",
+      "LILLE",
+    ]);
   });
 
   it("match ville par label ou préfixe", () => {

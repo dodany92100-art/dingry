@@ -478,7 +478,7 @@ export function groupAtelierModelsForPicker(models: readonly AtelierCustomModel[
     }));
 }
 
-const RETIRED_ATELIER_CITIES = new Set(["MADININA", "MILAN"]);
+const RETIRED_ATELIER_CITIES = new Set(["MADININA", "MILAN", "..."]);
 
 function mergeAtelierSuggestedCities(stored: readonly string[]): readonly string[] {
   const ordered = [...CUSTOM_BANNER_SUGGESTED_CITIES];

@@ -101,6 +101,8 @@ export function VitrinePublishTab({
   const [resetVersion, setResetVersion] = useState(0);
   const [heroMedia, setHeroMedia] = useState<ShopHeroMediaMap>({});
   const [heroMediaBaseline, setHeroMediaBaseline] = useState<ShopHeroMediaMap>({});
+  /** Slide vidé explicitement dans la session admin (ne pas réafficher le défaut usine). */
+  const [heroMediaClearedSlides, setHeroMediaClearedSlides] = useState<Set<string>>(new Set());
   const [factoryResetting, setFactoryResetting] = useState(false);
 
   useAdminUploadGuard(uploadingImage);
@@ -155,10 +157,12 @@ export function VitrinePublishTab({
     () =>
       SHOP_HERO_SLIDES.map((slide) => {
         const fallback = resolveHeroSlideSrc(slide);
-        const src = resolveShopHeroSlideImageUrl(slide.id, fallback, heroMedia);
+        const src = heroMediaClearedSlides.has(slide.id)
+          ? ""
+          : resolveShopHeroSlideImageUrl(slide.id, fallback, heroMedia);
         return { slide, src };
       }),
-    [heroMedia],
+    [heroMedia, heroMediaClearedSlides],
   );
 
   const patchAmbience = useCallback((patch: Partial<ShopVitrineAmbienceConfig>) => {
@@ -295,6 +299,7 @@ export function VitrinePublishTab({
       setFramingBaseline(defaults);
       setHeroMedia({});
       setHeroMediaBaseline({});
+      setHeroMediaClearedSlides(new Set());
       setHeroDirtyBySlide({});
       setResetVersion((value) => value + 1);
     } finally {
@@ -416,10 +421,17 @@ export function VitrinePublishTab({
                   setFramingBaseline(map);
                 }}
                 onImageSaved={(id, imageUrl) => {
+                  setHeroMediaClearedSlides((prev) => {
+                    if (!prev.has(id)) return prev;
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                  });
                   setHeroMedia((prev) => ({ ...prev, [id]: imageUrl }));
                   setHeroMediaBaseline((prev) => ({ ...prev, [id]: imageUrl }));
                 }}
                 onImageCleared={(id) => {
+                  setHeroMediaClearedSlides((prev) => new Set(prev).add(id));
                   setHeroMedia((prev) => {
                     const next = { ...prev };
                     delete next[id];

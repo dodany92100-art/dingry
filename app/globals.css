@@ -4031,7 +4031,8 @@ body {
 .dingry-sale-ui.dingry-cart-drawer-panel .dingry-gold-pill-btn,
 .dingry-sale-ui.dingry-wishlist-drawer-panel .dingry-gold-pill-btn,
 .dingry-sale-ui.dingry-cart-drawer-panel button.rounded-full,
-.dingry-sale-ui.dingry-wishlist-drawer-panel button.rounded-full {
+.dingry-sale-ui.dingry-wishlist-drawer-panel button.rounded-full,
+.dingry-sale-ui.dingry-pdp-dark .dingry-gold-pill-btn {
   border-radius: 9999px;
 }
 
@@ -5297,16 +5298,10 @@ body {
 
 /* RTS éditorial — accroche rail + corps triptyque (priorité module / autre dépôt). */
 .dingry-shop #editorial-banners .dingry-rts-rail-lead {
-  color: rgb(255 255 255 / 0.94) !important;
-  -webkit-text-fill-color: rgb(255 255 255 / 0.94) !important;
-  background: none !important;
-  background-clip: unset !important;
-  -webkit-background-clip: unset !important;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
-  font-size: clamp(0.96rem, 1.55vw, 1.18rem) !important;
   font-weight: 400 !important;
   font-style: italic !important;
-  font-synthesis: style !important;
+  font-synthesis: weight style !important;
   letter-spacing: 0.12em !important;
   text-transform: uppercase;
 }

@@ -36,6 +36,7 @@ import { shopHeroSlideIndexForBrand } from "@/lib/shop-hero-brand";
 import {
   DEFAULT_SHOP_HERO_FRAMING_DEFAULTS,
   SHOP_HERO_SLIDES,
+  isShopHeroSymbolAssetSrc,
   type ShopHeroSlide,
 } from "@/lib/shop-hero-slides";
 import { useTranslation } from "@/hooks/use-translation";
@@ -87,14 +88,13 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
   const dragRef = useRef(false);
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-
   const activeSlide = heroSlides[activeIndex];
 
   const applyHeroMedia = useCallback((media: ShopHeroMediaMap) => {
-    setHeroSlides((current) =>
-      current.map((slide) => {
-        const src = resolveShopHeroSlideImageUrl(slide.id, slide.src, media);
-        return src === slide.src ? slide : { ...slide, src };
+    setHeroSlides(
+      SHOP_HERO_SLIDES.map((base) => {
+        const src = resolveShopHeroSlideImageUrl(base.id, base.src, media);
+        return { ...base, src };
       }),
     );
   }, []);
@@ -356,7 +356,8 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
           const shouldMountMedia = isActive || index === nextIndex;
           const framing = effectiveFraming(slide);
           const imageStyle = shopHeroFramingStyle(framing);
-          const isSymbolHeroSlide = Boolean(slide.symbolHero);
+          const isSymbolHeroSlide =
+            Boolean(slide.symbolHero) && isShopHeroSymbolAssetSrc(slide.src);
           const ambientSrc = isSymbolHeroSlide ? undefined : slide.ambientSrc;
           return (
             <div
@@ -397,14 +398,13 @@ export function ShopHero({ onDiscoverCollection, adminAdjust = false, brandFocus
                       <div className={styles.ambientScrim} aria-hidden />
                     </>
                   ) : null}
-                  <Image
+                  {/* eslint-disable-next-line @next/next/no-img-element -- plein écran, cadrage object-position + scale admin */}
+                  <img
                     src={slide.src}
                     alt={slide.alt}
-                    priority={index === 0}
                     fetchPriority={index === 0 ? "high" : "auto"}
-                    fill
-                    sizes="100vw"
                     decoding={index === 0 ? "sync" : "async"}
+                    draggable={false}
                     className={`${styles.heroSlideMedia} ${ambientSrc ? styles.foregroundMedia : ""} ${slide.imageClassName}`}
                     style={imageStyle}
                   />

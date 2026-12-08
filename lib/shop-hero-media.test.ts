@@ -9,12 +9,14 @@ describe("shop-hero-media", () => {
     expect(url).toBe("https://cdn.test/hero.webp");
   });
 
-  it("lookbook-hero garde le symbole (ignore override CRM)", () => {
+  it("lookbook-hero accepte l’override CRM puis retombe sur le symbole", () => {
     const symbolSrc = "/dingry/editorial/rock-the-street-symbol-cutout.png";
-    const url = resolveShopHeroSlideImageUrl("lookbook-99", symbolSrc, {
+    const override = resolveShopHeroSlideImageUrl("lookbook-99", symbolSrc, {
       "lookbook-hero": "https://cdn.test/lb.webp",
     });
-    expect(url).toBe(symbolSrc);
+    expect(override).toBe("https://cdn.test/lb.webp");
+    const fallback = resolveShopHeroSlideImageUrl("lookbook-hero", symbolSrc, {});
+    expect(fallback).toBe(symbolSrc);
   });
 
 });

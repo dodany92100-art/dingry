@@ -20,15 +20,15 @@ export const PERSONALIZE_STEPS: readonly {
   title: string;
   heading: string;
 }[] = [
-  { id: "model", label: "Pièce", title: "1 — Choisis ta pièce", heading: "1 — CHOISIS TA PIÈCE" },
-  { id: "text", label: "Texte", title: "2 — Choisis ton texte", heading: "2 — CHOISIS TON TEXTE" },
+  { id: "model", label: "Pièce", title: "Choisis ta pièce", heading: "CHOISIS TA PIÈCE" },
+  { id: "text", label: "Texte", title: "Sélectionne ou inscris ta ville", heading: "SÉLECTIONNE OU INSCRIS TA VILLE" },
   {
     id: "size",
     label: "Taille",
-    title: "3 — Choisis ta taille et ta quantité",
-    heading: "3 — CHOISIS TA TAILLE ET TA QUANTITÉ",
+    title: "Taille",
+    heading: "TAILLE",
   },
-  { id: "validate", label: "Valider", title: "4 — Valide ta personnalisation", heading: "4 — VALIDE TA PERSONNALISATION" },
+  { id: "validate", label: "Valider", title: "Récapitulatif", heading: "RÉCAPITULATIF" },
 ];
 
 export function personalizeStepHeading(step: PersonalizeStep): string {
