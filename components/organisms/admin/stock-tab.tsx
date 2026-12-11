@@ -377,12 +377,21 @@ export function StockTab({
     return map;
   }, [visibleProducts]);
 
+  const draftIdsInCategoryScope = useMemo(
+    () => baseFiltered.map((product) => product.id),
+    [baseFiltered],
+  );
+
   useEffect(() => {
     if (!onVisibleDraftIdsChange) return;
     onVisibleDraftIdsChange(
-      visibleProducts.filter((product) => product.publishStatus === "draft").map((product) => product.id),
+      publishFilter === "draft"
+        ? draftIdsInCategoryScope
+        : baseFiltered
+            .filter((product) => product.publishStatus === "draft")
+            .map((product) => product.id),
     );
-  }, [onVisibleDraftIdsChange, visibleProducts]);
+  }, [onVisibleDraftIdsChange, baseFiltered, draftIdsInCategoryScope, publishFilter]);
 
   const reorderBlocked = gridLocked || storefrontPreview || colorSortMode !== "default";
 

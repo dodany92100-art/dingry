@@ -681,7 +681,11 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         const result = await publishDropBatchAction(buildDropBatchItems(products, productIds));
         if (!result.ok) {
           if (result.error === "Non autorisé.") onUnauthorized();
-          setStockError(result.error || "Mise en ligne impossible.");
+          const blocked =
+            result.skipped && result.skipped.length > 0
+              ? ` — ${result.skipped.map((item) => `${item.id} (${item.reason})`).join(" · ")}`
+              : "";
+          setStockError((result.error || "Mise en ligne impossible.") + blocked);
           return;
         }
         const sorted = sortAdminProductsForDisplay(result.products);
@@ -689,11 +693,20 @@ export function useAdminProducts({ onUnauthorized }: Options) {
         syncOrderBaseline(sorted);
         setGridValidated(false);
         if (result.skipped.length > 0) {
+          const skippedDetail = result.skipped
+            .map((item) => `${item.id} (${item.reason})`)
+            .join(" · ");
           setStockError(
-            `${result.publishedIds.length} publié(s). Non publié : ${result.skipped
-              .map((item) => item.id)
-              .join(", ")}.`,
+            `${result.publishedIds.length} publié(s). Bloqué : ${skippedDetail}`,
           );
+        } else if (result.publishedIds.length > 0) {
+          setStockError("");
+          setStockToast({
+            message: `${result.publishedIds.length} produit${
+              result.publishedIds.length > 1 ? "s" : ""
+            } en ligne sur la boutique.`,
+            variant: "success",
+          });
         }
       } catch {
         setStockError("Mise en ligne impossible.");
