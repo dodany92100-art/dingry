@@ -47,7 +47,7 @@ type ShopStorefrontCopyContextValue = {
   adminAdjust: boolean;
   catalogTabLabel: (tab: string, i18nLabel: (tab: string) => string) => string;
   categorySectionLabel: (category: CatalogCategory, i18nLabel: string) => string;
-  saveCopy: (patch: Partial<ShopStorefrontCopyConfig>) => Promise<boolean>;
+  saveCopy: (patch: Partial<ShopStorefrontCopyConfig>) => Promise<{ ok: true } | { ok: false; error: string }>;
   saving: boolean;
 };
 
@@ -98,25 +98,46 @@ export function ShopStorefrontCopyProvider({ children, adminAdjust = false }: Pr
   );
 
   const saveCopy = useCallback(
-    async (patch: Partial<ShopStorefrontCopyConfig>): Promise<boolean> => {
-      if (!adminAdjust || saving) return false;
+    async (
+      patch: Partial<ShopStorefrontCopyConfig>,
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
+      if (!adminAdjust || saving) {
+        return { ok: false, error: "Session admin requise sur la vitrine." };
+      }
       setSaving(true);
       try {
         const response = await fetch("/api/admin/shop/storefront-copy", {
           method: "PATCH",
           headers: { "content-type": "application/json" },
-          credentials: "same-origin",
+          credentials: "include",
           body: JSON.stringify(patch),
         });
-        if (!response.ok) return false;
+        if (!response.ok) {
+          let error = "Enregistrement impossible.";
+          if (response.status === 401) {
+            error = "Session expirée — reconnecte-toi sur le CRM (code TOTP).";
+          } else if (response.status === 404) {
+            error =
+              "Enregistrement bloqué par l’hôte boutique — passe par le CRM (Vitrine → Textes) ou reconnecte-toi.";
+          } else if (response.status === 503) {
+            error = "Stockage indisponible (Supabase non configuré).";
+          }
+          try {
+            const data = (await response.json()) as { error?: string };
+            if (typeof data.error === "string" && data.error.trim()) error = data.error.trim();
+          } catch {
+            /* corps vide */
+          }
+          return { ok: false, error };
+        }
         const payload = (await response.json()) as { copy?: ShopStorefrontCopyConfig };
-        if (!payload.copy) return false;
+        if (!payload.copy) return { ok: false, error: "Réponse serveur incomplète." };
         const next = normalizeShopStorefrontCopy(payload.copy);
         cachedCopy = next;
         setCopy(next);
-        return true;
+        return { ok: true };
       } catch {
-        return false;
+        return { ok: false, error: "Réseau ou navigateur a bloqué la requête." };
       } finally {
         setSaving(false);
       }
@@ -149,7 +170,7 @@ export function useShopStorefrontCopy(): ShopStorefrontCopyContextValue {
       adminAdjust: false,
       catalogTabLabel: (_tab, i18nLabel) => i18nLabel(_tab),
       categorySectionLabel: (_category, i18nLabel) => i18nLabel,
-      saveCopy: async () => false,
+      saveCopy: async () => ({ ok: false, error: "Hors contexte vitrine admin." }),
       saving: false,
     };
   }

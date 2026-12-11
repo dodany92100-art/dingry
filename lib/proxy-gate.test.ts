@@ -110,6 +110,29 @@ describe("handleProxyRequest host split", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
   });
 
+  it("boutique + session admin + PATCH vitrine copy → pas 404 host split", async () => {
+    const { token } = await signAdminSession(SESSION_SECRET);
+    const response = await handleProxyRequest(
+      requestFor("/api/admin/shop/storefront-copy", token, {
+        host: "www.dingry.com",
+        method: "PATCH",
+        body: "{}",
+      }),
+    );
+    expect(response.status).not.toBe(404);
+  });
+
+  it("boutique sans session + PATCH vitrine copy → 404 host split", async () => {
+    const response = await handleProxyRequest(
+      requestFor("/api/admin/shop/storefront-copy", undefined, {
+        host: "www.dingry.com",
+        method: "PATCH",
+        body: "{}",
+      }),
+    );
+    expect(response.status).toBe(404);
+  });
+
   it("host inconnu + /admin → redirect CRM (308)", async () => {
     const response = await handleProxyRequest(
       requestFor("/admin", undefined, { host: "dingry-git-main.vercel.app" }),

@@ -72,7 +72,7 @@ export function VitrineStorefrontCopySection({
 
   useEffect(() => {
     let cancelled = false;
-    void fetch("/api/admin/shop/storefront-copy", { cache: "no-store" })
+    void fetch("/api/admin/shop/storefront-copy", { cache: "no-store", credentials: "include" })
       .then(async (response) => {
         if (response.status === 401) {
           onUnauthorized();
@@ -128,6 +128,7 @@ export function VitrineStorefrontCopySection({
       const response = await fetch("/api/admin/shop/storefront-copy", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(factory),
       });
       if (response.status === 401) {
@@ -193,6 +194,7 @@ export function VitrineStorefrontCopySection({
       const response = await fetch("/api/admin/shop/storefront-copy", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(draft),
       });
       if (response.status === 401) {

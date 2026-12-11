@@ -138,6 +138,7 @@ function AdminStorefrontCopyPanel({
     [],
   );
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [portalReady, setPortalReady] = useState(false);
   const [uploadingDetail, setUploadingDetail] = useState<"philosophy" | "founder" | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -218,6 +219,7 @@ function AdminStorefrontCopyPanel({
 
   async function publish() {
     setStatus("idle");
+    setSaveError(null);
     const patch: Partial<ShopStorefrontCopyConfig> =
       mode === "catalog"
         ? { catalog: draft.catalog }
@@ -234,9 +236,14 @@ function AdminStorefrontCopyPanel({
                 },
               } as Partial<ShopStorefrontCopyConfig>)
             : { footer: draft.footer };
-    const ok = await saveCopy(patch);
-    setStatus(ok ? "saved" : "error");
-    if (ok) onClose();
+    const result = await saveCopy(patch);
+    if (result.ok) {
+      setStatus("saved");
+      onClose();
+      return;
+    }
+    setSaveError(result.error);
+    setStatus("error");
   }
 
   const overlay = (
@@ -511,7 +518,9 @@ function AdminStorefrontCopyPanel({
             {saving ? "Publication…" : "Mettre en ligne"}
           </button>
           {status === "error" ? (
-            <span className="text-[10px] uppercase tracking-[0.12em] text-red-400">Échec</span>
+            <span className="max-w-md text-[10px] leading-snug tracking-[0.06em] text-red-400">
+              {saveError ?? "Échec — réessaie ou passe par le CRM."}
+            </span>
           ) : null}
         </div>
       </StorefrontCopyDialog>

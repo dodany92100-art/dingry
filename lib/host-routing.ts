@@ -75,6 +75,11 @@ export function isCrmOnlyPath(pathname: string): boolean {
   return isAdminSurfacePath(pathname) || pathname === "/api/upload";
 }
 
+/** Réglages vitrine (textes, cadrages) — autorisés sur www avec session admin (crayons). */
+export function isShopVitrineAdminApiPath(pathname: string): boolean {
+  return pathname.startsWith("/api/admin/shop/");
+}
+
 /** Hosts de dev autorisés hors production quand le split est actif. */
 export function isDevHost(host: string): boolean {
   if (process.env.NODE_ENV === "production") return false;

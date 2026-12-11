@@ -24,6 +24,7 @@ import {
   isDevHost,
   isHostSplitActive,
   isShopCriticalOpenPath,
+  isShopVitrineAdminApiPath,
   requestHostname,
 } from "@/lib/host-routing";
 import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
@@ -95,7 +96,7 @@ export function pathMatchesProxyMatcher(pathname: string): boolean {
   return true;
 }
 
-function applyHostSplitIsolation(request: NextRequest, pathname: string): NextResponse | null {
+async function applyHostSplitIsolation(request: NextRequest, pathname: string): Promise<NextResponse | null> {
   if (!isHostSplitActive()) return null;
 
   const hostname = requestHostname(request);
@@ -116,6 +117,9 @@ function applyHostSplitIsolation(request: NextRequest, pathname: string): NextRe
 
   if (!isDevHost(hostname)) {
     if (!isShopCriticalOpenPath(pathname) && isCrmOnlyPath(pathname)) {
+      if (isShopVitrineAdminApiPath(pathname) && (await hasValidAdminSession(request))) {
+        return null;
+      }
       if (isAdminSurfacePath(pathname) && !pathname.startsWith("/api/")) {
         const redirect = shopAdminPageRedirectToCrm(request, pathname);
         if (redirect) return redirect;
@@ -191,7 +195,7 @@ export async function handleProxyRequest(request: NextRequest): Promise<NextResp
     return NextResponse.next();
   }
 
-  const hostDenied = applyHostSplitIsolation(request, pathname);
+  const hostDenied = await applyHostSplitIsolation(request, pathname);
   if (hostDenied) return hostDenied;
 
   if (pathname === "/admin" || pathname === "/admin/") return NextResponse.next();
