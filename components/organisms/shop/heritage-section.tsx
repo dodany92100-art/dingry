@@ -110,23 +110,17 @@ function HeritageArticleProse({ text, className }: { text: string; className?: s
   );
 }
 
-/** Retire l’intro fondateur dupliquée (teaser + corps CRM). */
-function stripFounderIntroDuplicate(text: string): string {
-  let out = text.replace(/\r\n/g, "\n");
-  const remove = [
-    /UN ESPRIT CRÉATIF\. UNE VISION INDÉPENDANTE\.?\s*/gi,
-    /Une vision libre\. Une même obsession\s*:\s*créer sans suivre\.?\s*/gi,
-    /Artiste, producteur, entrepreneur et créateur de mode, Sully Sefil a construit son parcours à la croisée de plusieurs univers\s*:\s*la musique, la culture hip-hop, le streetwear et l['']entrepreneuriat\.?\s*/gi,
-    /Issu de la culture urbaine, il développe très tôt une sensibilité créative nourrie par les différentes expressions du mouvement hip-hop\s*:\s*la musique, la danse, le graffiti et la mode\.?\s*/gi,
-  ];
-  for (const re of remove) {
-    out = out.replace(re, "");
+/** Aperçu carte fondateur + suite « Lire plus » (repère éditorial Word). */
+function splitFounderBodyForCard(body: string): { preview: string; expand: string } {
+  const normalized = body.replace(/\r\n/g, "\n").trim();
+  if (!normalized) return { preview: "", expand: "" };
+  const suiteMatch = normalized.match(/\n\s*Issu de la culture urbaine\b/i);
+  if (!suiteMatch || suiteMatch.index === undefined) {
+    return { preview: normalized, expand: "" };
   }
-  return out.replace(/\n{3,}/g, "\n\n").trim();
-}
-
-function founderCardPreview(body: string): string {
-  return stripFounderIntroDuplicate(body);
+  const preview = normalized.slice(0, suiteMatch.index).trim();
+  const expand = normalized.slice(suiteMatch.index).trim();
+  return { preview: preview || normalized, expand };
 }
 
 function OriginesReadMoreButton({
@@ -185,14 +179,14 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const details = copy.heritageDetails;
   const [philosophyOpen, setPhilosophyOpen] = useState(false);
   const [founderOpen, setFounderOpen] = useState(false);
-  const founderBodyDisplay = stripFounderIntroDuplicate(details.founder.body ?? "");
+  const founderBodyRaw = (details.founder.body ?? "").trim();
+  const { preview: founderCardText, expand: founderExpandedBody } =
+    splitFounderBodyForCard(founderBodyRaw);
   const philosophyCardText = resolveOriginesPhilosophyCardText(copy.heritagePreview, details.philosophy);
   const philosophyExpandedBody = heritageDetailExpandedSuffix(
     philosophyCardText,
     details.philosophy.body ?? "",
   );
-  const founderCardText = founderCardPreview(founderBodyDisplay);
-  const founderExpandedBody = heritageDetailExpandedSuffix(founderCardText, founderBodyDisplay);
   const philosophyHasMore = philosophyExpandedBody.length > 0;
   const founderHasMore = founderExpandedBody.length > 0;
 
