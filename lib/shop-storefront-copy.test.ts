@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG_FILTER_LABEL } from "@/lib/catalog-category";
-import { mergeShopStorefrontCopyPatch, normalizeShopStorefrontCopy, STOREFRONT_COPY_LIMITS } from "@/lib/shop-storefront-copy";
+import {
+  DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS,
+  DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW,
+  heritageDetailExpandedSuffix,
+  mergeShopStorefrontCopyPatch,
+  normalizeShopStorefrontCopy,
+  resolveOriginesPhilosophyCardText,
+  STOREFRONT_COPY_LIMITS,
+} from "@/lib/shop-storefront-copy";
 
 describe("shop-storefront-copy", () => {
   it("tronque les libellés catalogue", () => {
@@ -20,11 +28,31 @@ describe("shop-storefront-copy", () => {
     expect(merged.catalog["t-shirts"]).toBeUndefined();
   });
 
-  it("rétablit l’accroche Origines tronquée à 220 car.", () => {
+  it("rétablit l’accroche Origines tronquée à 220 car. (ancien texte)", () => {
     const truncated =
       "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers ch";
     const next = normalizeShopStorefrontCopy({ heritagePreview: { bandTeaser: truncated } });
     expect(next.heritagePreview.bandTeaser).toContain("redéfinir la définition du luxe");
+  });
+
+  it("conserve une accroche Origines prolongée en fin de texte", () => {
+    const extended = `${DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW.bandTeaser}\n\nPhrase de fin ajoutée en CRM.`;
+    const next = normalizeShopStorefrontCopy({ heritagePreview: { bandTeaser: extended } });
+    expect(next.heritagePreview.bandTeaser).toContain("Phrase de fin ajoutée en CRM.");
+  });
+
+  it("affiche le corps philosophie sur la carte si seul le détail a été enrichi", () => {
+    const body = `${DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy.body}\n\nFin manquante rétablie.`;
+    const text = resolveOriginesPhilosophyCardText(DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW, {
+      ...DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy,
+      body,
+    });
+    expect(text).toContain("Fin manquante rétablie.");
+  });
+
+  it("suffixe détail sans dupliquer l’aperçu carte", () => {
+    const suffix = heritageDetailExpandedSuffix("Début.", "Début. Suite après.");
+    expect(suffix).toBe("Suite après.");
   });
 
   it("conserve les défauts heritage", () => {

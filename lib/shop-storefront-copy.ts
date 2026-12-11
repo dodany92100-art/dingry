@@ -152,25 +152,46 @@ const LEGACY_HERITAGE_BAND_TEASER_MAX = 220;
 const LEGACY_ORIGINES_BAND_TEASER =
   "Depuis nos premiers pas jusqu'à aujourd'hui, DINGRY incarne une vision singulière du streetwear de luxe. Une histoire de style, d'authenticité et d'indépendance. Plus qu'une marque, un état d'esprit transmis à travers chaque pièce.";
 
-const LEGACY_ORIGINES_PHILOSOPHY_BODIES = [
-  "DINGRY redéfinit le luxe : non pas ce que l'on possède ou affiche, mais ce que l'on est et la manière dont on se comporte. Guidée par une élégance libre, une identité non négociable et un refus des codes imposés, la marque revendique une distinction authentique (Attitude Before Status, Timeless by Nature).",
-  "Nous préférons le caractère à l'apparence, la personnalité à la conformité, l'expression de soi à la validation des autres.\n\nNous ne suivons pas les codes pour appartenir. Nous choisissons nos propres codes pour exister.\n\nDINGRY ne cherche pas à plaire à tous. Elle revendique une vision, une sensibilité et une certaine idée de l'indépendance.\n\nParce que le luxe est dans l'attitude.\nDINGRY.",
-] as const;
-
 function normalizeBandTeaser(value: unknown, fallback: string): string {
   if (typeof value !== "string" || !value.trim()) return fallback;
   const trimmed = value.trim();
   if (trimmed === LEGACY_ORIGINES_BAND_TEASER) return fallback;
   const legacySlice = LEGACY_ORIGINES_BAND_TEASER.slice(0, LEGACY_HERITAGE_BAND_TEASER_MAX).trimEnd();
-  if (
-    trimmed.length >= LEGACY_HERITAGE_BAND_TEASER_MAX - 4 &&
-    trimmed.length <= LEGACY_HERITAGE_BAND_TEASER_MAX &&
-    (LEGACY_ORIGINES_BAND_TEASER.startsWith(trimmed) || fallback.startsWith(trimmed))
-  ) {
-    return fallback;
-  }
   if (trimmed === legacySlice) return fallback;
   return clampMultilineBody(trimmed, STOREFRONT_COPY_LIMITS.heritageBandTeaser, fallback);
+}
+
+function normalizeWhitespace(s: string): string {
+  return s.replace(/\s+/g, " ").trim();
+}
+
+/** Texte visible sur la carte Origines « Vision & philosophie » (accroche + corps CRM). */
+export function resolveOriginesPhilosophyCardText(
+  preview: ShopStorefrontHeritagePreviewCopy,
+  philosophy: ShopStorefrontHeritageDetailBlock,
+): string {
+  const teaser = preview.bandTeaser.trim();
+  const body = philosophy.body.trim();
+  const factoryTeaser = DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW.bandTeaser.trim();
+  const factoryBody = DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy.body.trim();
+
+  if (body && body !== factoryBody && teaser === factoryTeaser) {
+    return body;
+  }
+  if (teaser) return teaser;
+  return body;
+}
+
+/** Suite du corps affichée après « Lire plus » (évite de dupliquer l’accroche). */
+export function heritageDetailExpandedSuffix(previewShown: string, fullBody: string): string {
+  const preview = previewShown.trim();
+  const full = fullBody.trim();
+  if (!full) return "";
+  if (normalizeWhitespace(full) === normalizeWhitespace(preview)) return "";
+  if (full.startsWith(preview)) {
+    return full.slice(preview.length).trim();
+  }
+  return full;
 }
 
 function normalizeHeritageImageUrl(value: unknown, fallback: string): string {
@@ -197,10 +218,7 @@ function normalizeHeritageDetailBlock(
       ? defaults.title
       : record.title;
   const rawBody = typeof record.body === "string" ? record.body.trim() : "";
-  const body =
-    options?.philosophy && LEGACY_ORIGINES_PHILOSOPHY_BODIES.includes(rawBody as (typeof LEGACY_ORIGINES_PHILOSOPHY_BODIES)[number])
-      ? defaults.body
-      : record.body;
+  const body = record.body;
   const rawImage = typeof record.imageUrl === "string" ? record.imageUrl.trim() : "";
   const imageUrl =
     options?.philosophy && (rawImage === DINGRY_HERITAGE_PHILOSOPHY_COVER_SRC || !rawImage)

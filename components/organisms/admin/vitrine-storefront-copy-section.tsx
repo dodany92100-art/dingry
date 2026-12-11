@@ -21,6 +21,7 @@ import {
   ADMIN_CRM_VITRINE_RESET_BTN,
 } from "@/components/organisms/admin/admin-crm-field-styles";
 import { useAdminUploadGuard } from "@/components/organisms/admin/hooks/use-admin-upload-guard";
+import { invalidateShopStorefrontCopyCache } from "@/hooks/shop-storefront-copy-context";
 
 type Props = {
   onUnauthorized: () => void;
@@ -145,6 +146,7 @@ export function VitrineStorefrontCopySection({
         setBaseline(snap);
         setDraft(snap);
       }
+      invalidateShopStorefrontCopyCache();
       setStatus("saved");
     } catch {
       setStatus("error");
@@ -211,6 +213,7 @@ export function VitrineStorefrontCopySection({
         setBaseline(snap);
         setDraft(snap);
       }
+      invalidateShopStorefrontCopyCache();
       setStatus("saved");
     } catch {
       setStatus("error");

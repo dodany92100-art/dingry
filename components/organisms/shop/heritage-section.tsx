@@ -7,6 +7,10 @@ import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
 import {
+  heritageDetailExpandedSuffix,
+  resolveOriginesPhilosophyCardText,
+} from "@/lib/shop-storefront-copy";
+import {
   ADMIN_STOREFRONT_PENCIL_BTN_CLASS,
   AdminStorefrontCopyTrigger,
   AdminStorefrontSectionTools,
@@ -121,15 +125,8 @@ function stripFounderIntroDuplicate(text: string): string {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
-function founderBandTeaser(body: string): string {
-  const stripped = stripFounderIntroDuplicate(body);
-  const trimmed = stripped.replace(/\s+/g, " ").trim();
-  if (!trimmed) return "";
-  const sentences =
-    trimmed.match(/[^.!?]+[.!?]+(?:\s|$)/g)?.map((part) => part.trim()) ?? (trimmed ? [trimmed] : []);
-  const excerpt = sentences.slice(0, 2).join("\n\n");
-  if (excerpt) return excerpt;
-  return trimmed;
+function founderCardPreview(body: string): string {
+  return stripFounderIntroDuplicate(body);
 }
 
 function OriginesReadMoreButton({
@@ -189,7 +186,15 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   const [philosophyOpen, setPhilosophyOpen] = useState(false);
   const [founderOpen, setFounderOpen] = useState(false);
   const founderBodyDisplay = stripFounderIntroDuplicate(details.founder.body ?? "");
-  const founderPreview = founderBandTeaser(founderBodyDisplay);
+  const philosophyCardText = resolveOriginesPhilosophyCardText(copy.heritagePreview, details.philosophy);
+  const philosophyExpandedBody = heritageDetailExpandedSuffix(
+    philosophyCardText,
+    details.philosophy.body ?? "",
+  );
+  const founderCardText = founderCardPreview(founderBodyDisplay);
+  const founderExpandedBody = heritageDetailExpandedSuffix(founderCardText, founderBodyDisplay);
+  const philosophyHasMore = philosophyExpandedBody.length > 0;
+  const founderHasMore = founderExpandedBody.length > 0;
 
   useEffect(() => {
     if (!philosophyOpen && !founderOpen) return;
@@ -417,36 +422,40 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           <h2 className={styles.previewStoryTitle}>
             {details.philosophy.title.trim() || band.bandTitle}
           </h2>
-          <HeritageArticleProse text={band.bandTeaser ?? ""} className={styles.previewStoryBody} />
-          {philosophyOpen ? (
+          <HeritageArticleProse text={philosophyCardText} className={styles.previewStoryBody} />
+          {philosophyOpen && philosophyHasMore ? (
             <article id="origines-philosophie" className={styles.detailChunk}>
-              <HeritageArticleProse text={details.philosophy.body ?? ""} className={styles.detailBody} />
+              <HeritageArticleProse text={philosophyExpandedBody} className={styles.detailBody} />
             </article>
           ) : null}
-          <OriginesReadMoreButton
-            open={philosophyOpen}
-            label={band.bandCta}
-            closeLabel={closeDetailsLabel}
-            onClick={togglePhilosophy}
-          />
+          {philosophyHasMore ? (
+            <OriginesReadMoreButton
+              open={philosophyOpen}
+              label={band.bandCta}
+              closeLabel={closeDetailsLabel}
+              onClick={togglePhilosophy}
+            />
+          ) : null}
         </div>
       </div>
 
       <div className={cn(styles.previewCard, styles.previewCardMediaRight)}>
         <div className={styles.previewStory}>
           <h2 className={styles.previewStoryTitle}>{details.founder.title}</h2>
-          <HeritageArticleProse text={founderPreview ?? ""} className={styles.previewStoryBody} />
-          {founderOpen ? (
+          <HeritageArticleProse text={founderCardText} className={styles.previewStoryBody} />
+          {founderOpen && founderHasMore ? (
             <article id="origines-fondateur" className={styles.detailChunk}>
-              <HeritageArticleProse text={founderBodyDisplay} className={styles.detailBody} />
+              <HeritageArticleProse text={founderExpandedBody} className={styles.detailBody} />
             </article>
           ) : null}
-          <OriginesReadMoreButton
-            open={founderOpen}
-            label={band.bandCta}
-            closeLabel={closeDetailsLabel}
-            onClick={toggleFounder}
-          />
+          {founderHasMore ? (
+            <OriginesReadMoreButton
+              open={founderOpen}
+              label={band.bandCta}
+              closeLabel={closeDetailsLabel}
+              onClick={toggleFounder}
+            />
+          ) : null}
         </div>
         <figure className={styles.previewFigure}>
           <img
