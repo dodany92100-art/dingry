@@ -173,7 +173,8 @@ function AdminDashboard() {
   const gridLocked = productsApi.gridValidated && !productsApi.orderDirty;
   const workflowPhase = productsApi.orderDirty
     ? ("ordering" as const)
-    : productsApi.gridValidated && visibleDraftIds.length > 0
+    : visibleDraftIds.length > 0 &&
+        (tab === "brouillons" || productsApi.gridValidated)
       ? ("publish" as const)
       : null;
   const showWorkflowBanner =

@@ -75,10 +75,15 @@ export function AdminGridWorkflowBanner({
             </>
           ) : (
             <>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-white/70">
-                Grille validée · {draftCount} brouillon{draftCount > 1 ? "s" : ""} prêt
-                {draftCount > 1 ? "s" : ""} à publier
-              </p>
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-white/70">
+                  {draftCount} brouillon{draftCount > 1 ? "s" : ""} prêt
+                  {draftCount > 1 ? "s" : ""} à publier
+                </p>
+                {orderError ? (
+                  <p className="mt-1 text-[10px] leading-snug text-red-400">{orderError}</p>
+                ) : null}
+              </div>
               <button
                 type="button"
                 disabled={publishSaving || draftCount === 0}
