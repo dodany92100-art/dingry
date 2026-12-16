@@ -332,7 +332,7 @@ export function AuthModal({
                     <Link
                       href="/fulfillment"
                       onClick={onClose}
-                      className="inline-flex rounded-full border border-white/20 px-4 py-2 text-[10px] tracking-[0.18em] text-white/80 uppercase transition-colors hover:bg-white/[0.06]"
+                      className="inline-flex rounded-full border border-[#161616]/15 px-4 py-2 text-xs font-normal text-[#161616]/80 transition-colors hover:bg-[#161616]/[0.04]"
                     >
                       Gérer les expéditions
                     </Link>
@@ -350,7 +350,7 @@ export function AuthModal({
                       type="button"
                       disabled={busy !== null}
                       onClick={() => void onSignOutClick()}
-                      className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 py-3.5 text-[11px] font-medium tracking-[0.22em] text-white uppercase transition-colors hover:bg-white/[0.06] disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-[#161616]/15 py-3.5 text-sm font-normal text-[#161616] transition-colors hover:bg-[#161616]/[0.04] disabled:opacity-50"
                     >
                       {busy === "signout" ? (
                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />

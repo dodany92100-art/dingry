@@ -165,17 +165,11 @@ function DingryHeritagePageInner() {
         wishlistIds={wishlist.ids}
         products={products}
         shopBasePath={shopBasePath}
-        purchaseDisabled={false}
         onOpenProduct={() => navigateToShopSection("catalogue")}
         onToggleWishlist={wishlist.toggleFavorite}
         onDiscoverCollection={() => {
           setWishlistOpen(false);
           navigateToShopSection("catalogue");
-        }}
-        onAddToCart={(product, size, from) => {
-          if (!isShopProductInStock(product)) return;
-          cart.addLine(product, size, 1);
-          launchFromElement(from, "cart", "cart");
         }}
       />
       <AuthModal

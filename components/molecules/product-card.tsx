@@ -30,6 +30,8 @@ type ProductCardProps = ProductCardData & {
   soldOut?: boolean;
   wishlistActive?: boolean;
   onWishlistToggle?: () => void;
+  showPrice?: boolean;
+  priceBesideTitle?: boolean;
 };
 
 function ProductCardInner({
@@ -47,6 +49,8 @@ function ProductCardInner({
   wishlistActive,
   onWishlistToggle,
   onPrefetch,
+  showPrice = true,
+  priceBesideTitle = false,
 }: ProductCardProps) {
   const openRecto = onClick
     ? () => {
@@ -71,7 +75,15 @@ function ProductCardInner({
       onWishlistToggle={openRecto ? undefined : onWishlistToggle}
     />
   );
-  const copy = <ProductCardCopy name={name} variant={variant} price={price} />;
+  const copy = (
+    <ProductCardCopy
+      name={name}
+      variant={variant}
+      price={price}
+      showPrice={showPrice}
+      priceBesideTitle={priceBesideTitle}
+    />
+  );
 
   return (
     <article

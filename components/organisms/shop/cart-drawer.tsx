@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { CartReassurance } from "@/components/cart/cart-reassurance";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { cldOpt } from "@/components/molecules/product-card";
 import type { CheckoutConfirmation } from "@/lib/checkout-draft";
@@ -335,21 +336,19 @@ export function CartDrawer({
                       <p className="dingry-product-price dingry-product-price--sm dingry-product-price--on-dark mt-2">
                         {lineUnitPrice(item) * item.qty} €
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => onRemove(idx)}
+                        aria-label={t("cart.drawer.removeItem", { name: item.product.name })}
+                        className="dingry-cart-line-remove mt-3 border border-white/15 px-3 py-1.5 text-[9px] tracking-[0.22em] uppercase transition-colors hover:border-white/35 hover:bg-white/5"
+                      >
+                        {t("cart.drawer.removeCta")}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemove(idx)}
-                      aria-label={t("cart.drawer.removeItem", { name: item.product.name })}
-                      className="mt-1 self-start text-white/20 transition-colors hover:text-white/60"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
                   </div>
                   );
                 })}
+                <CartReassurance tone="light" className="mt-2 border-[#161616]/10" />
               </div>
             )}
 

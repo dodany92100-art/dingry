@@ -609,18 +609,11 @@ function DingryShopPageInner() {
         wishlistIds={wishlist.ids}
         products={products}
         shopBasePath={shopBasePath}
-        purchaseDisabled={catalogState === "error"}
         onOpenProduct={modal.openProductModal}
         onToggleWishlist={onToggleCatalogWishlist}
         onDiscoverCollection={() => {
           setWishlistOpen(false);
           scrollToCatalogueWithNavMagnet();
-        }}
-        onAddToCart={(product, size, from) => {
-          if (catalogState === "error") return;
-          if (!isShopProductInStock(product)) return;
-          cart.addLine(product, size, 1);
-          launchFromElement(from, "cart", "cart");
         }}
       />
       <AuthModal

@@ -292,17 +292,11 @@ function DingryBrandPageInner({ slug }: DingryBrandPageProps) {
         wishlistIds={wishlist.ids}
         products={products}
         shopBasePath={shopBasePath}
-        purchaseDisabled={catalogState === "error"}
         onOpenProduct={(p: ShopProduct) => modal.openProductModal(p, "recto")}
         onToggleWishlist={wishlist.toggleFavorite}
         onDiscoverCollection={() => {
           setWishlistOpen(false);
           scrollOnPage("catalogue");
-        }}
-        onAddToCart={(product, size, from) => {
-          if (!isShopProductInStock(product)) return;
-          cart.addLine(product, size, 1);
-          launchFromElement(from, "cart", "cart");
         }}
       />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} reason={authReason} />

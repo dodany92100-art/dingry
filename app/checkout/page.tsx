@@ -27,6 +27,7 @@ import {
   type DingryShippingMethod,
 } from "@/lib/dingry-shipping-methods";
 import { DINGRY_MANIFESTO_FR } from "@/lib/dingry-brand-voice";
+import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
 import { clientRateLimitMessage } from "@/lib/client/rate-limit-ui";
 import { normalizeCustomerPhone } from "@/lib/checkout-phone";
 import { formatClientCheckoutError } from "@/lib/checkout-diagnostic";
@@ -300,7 +301,7 @@ export default function CheckoutPage() {
   }
 
   function backToShop() {
-    router.push("/");
+    router.push(SHOP_PREVIEW_PATH);
   }
 
   return (
@@ -308,13 +309,13 @@ export default function CheckoutPage() {
       <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-8 md:px-6 md:py-14">
         <header className="mb-10 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Link href="/" aria-label="Retour à la boutique DINGRY">
+            <Link href={SHOP_PREVIEW_PATH} aria-label="Retour à la boutique DINGRY">
               <DingryLogo animate={false} tone="on-dark" className="h-8 md:h-10" />
             </Link>
             <p className="dingry-typo-manifesto gold-text mt-3 text-[10px]">{DINGRY_MANIFESTO_FR}</p>
           </div>
           <Link
-            href="/"
+            href={SHOP_PREVIEW_PATH}
             className="dingry-checkout-header-link dingry-interactive-luxe uppercase hover:text-white"
           >
             Retour à la boutique
@@ -358,7 +359,7 @@ export default function CheckoutPage() {
               Ajoutez une pièce avant de passer au paiement.
             </p>
             <Link
-              href="/"
+              href={SHOP_PREVIEW_PATH}
               className="dingry-checkout-pay-primary mt-8 block text-center"
             >
               Continuer vos achats
@@ -370,7 +371,7 @@ export default function CheckoutPage() {
               <div className="flex items-center justify-between gap-3">
                 <h1 className="dingry-checkout-pay-eyebrow">Votre commande</h1>
                 <Link
-                  href="/?panier=1"
+                  href={`${SHOP_PREVIEW_PATH}?panier=1`}
                   className="dingry-checkout-pay-link text-[#6b7280] hover:text-[#4b5563]"
                 >
                   Modifier le panier
@@ -563,7 +564,7 @@ export default function CheckoutPage() {
                 </p>
               ) : null}
               <Link
-                href="/"
+                href={SHOP_PREVIEW_PATH}
                 className="dingry-checkout-pay-secondary mt-6 block w-full border py-3 text-center text-[10px] tracking-[0.22em] uppercase"
               >
                 Retour à la boutique

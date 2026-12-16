@@ -22,11 +22,9 @@ type WishlistDrawerProps = {
   wishlistIds: readonly number[];
   products: readonly ShopProduct[];
   shopBasePath?: ShopBasePath;
-  purchaseDisabled?: boolean;
   onOpenProduct: (product: ShopProduct, side?: ProductFlipSide) => void;
   onToggleWishlist: (rectoId: number) => void;
   onDiscoverCollection: () => void;
-  onAddToCart: (product: ShopProduct, size: string, from: HTMLElement) => void;
 };
 
 function boutiqueShareUrl(base: ShopBasePath): string {
@@ -40,11 +38,9 @@ export function WishlistDrawer({
   wishlistIds,
   products,
   shopBasePath = "/",
-  purchaseDisabled = false,
   onOpenProduct,
   onToggleWishlist,
   onDiscoverCollection,
-  onAddToCart,
 }: WishlistDrawerProps) {
   const { t } = useTranslation();
   const { ambience, objectPosition } = useShopVitrineAmbience();
@@ -92,12 +88,6 @@ export function WishlistDrawer({
     }
   }, [shopBasePath, t]);
 
-  const handleAddToCart = useCallback(
-    (product: ShopProduct, size: string, from: HTMLElement) => {
-      onAddToCart(product, size, from);
-    },
-    [onAddToCart],
-  );
 
   return (
     <>
@@ -215,11 +205,8 @@ export function WishlistDrawer({
                           key={rectoId}
                           product={product}
                           catalog={products}
-                          wishlistActive
-                          purchaseDisabled={purchaseDisabled}
                           onOpenProduct={openProductAndClose}
                           onToggleWishlist={onToggleWishlist}
-                          onAddToCart={handleAddToCart}
                         />
                       );
                     })}

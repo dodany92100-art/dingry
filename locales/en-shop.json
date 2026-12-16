@@ -24,6 +24,7 @@
       "decreaseQty": "Decrease quantity for {{name}}",
       "increaseQty": "Increase quantity for {{name}}",
       "removeItem": "Remove {{name}} from cart",
+      "removeCta": "Remove",
       "totalAria": "Total {{total}} euros incl. VAT"
     },
     "shippingLabel": "Shipping",
@@ -50,7 +51,9 @@
     "emptyHint": "Browse the collection and save your favorite pieces.",
     "emptyHint2": "Tap the heart on any item to save it here.",
     "continueShopping": "Continue shopping",
-    "shareSelectionCta": "Share my selection"
+    "shareSelectionCta": "Share my selection",
+    "removeCta": "Remove",
+    "removeItem": "Remove {{name}} from favorites"
   },
   "contact": {
     "back": "Shop",

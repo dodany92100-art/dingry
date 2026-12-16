@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { notifyPayPalCheckoutOpener, PAYPAL_CHECKOUT_MSG } from "@/lib/paypal-checkout-popup";
+import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
 
 export default function CheckoutCancelPage() {
   const [popupHandoff, setPopupHandoff] = useState(false);
@@ -27,7 +28,7 @@ export default function CheckoutCancelPage() {
   return (
     <main className="dingry-checkout-page min-h-screen bg-[#f6f6f4] text-[#4b5563]">
       <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-4 py-8 md:px-6 md:py-14">
-        <Link href="/" aria-label="Retour à la boutique DINGRY">
+        <Link href={SHOP_PREVIEW_PATH} aria-label="Retour à la boutique DINGRY">
           <DingryLogo animate={false} tone="on-light" className="h-8 md:h-10" />
         </Link>
 
@@ -41,7 +42,7 @@ export default function CheckoutCancelPage() {
             Reprendre le paiement
           </Link>
           <Link
-            href="/"
+            href={SHOP_PREVIEW_PATH}
             className="dingry-checkout-pay-secondary mt-4 block w-full border py-3 text-center text-[10px] tracking-[0.22em] uppercase"
           >
             Retour à la boutique

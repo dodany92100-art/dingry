@@ -24,6 +24,7 @@
       "decreaseQty": "Diminuer la quantité de {{name}}",
       "increaseQty": "Augmenter la quantité de {{name}}",
       "removeItem": "Retirer {{name}} du panier",
+      "removeCta": "Supprimer",
       "totalAria": "Total {{total}} euros TTC"
     },
     "shippingLabel": "Frais de livraison",
@@ -50,7 +51,9 @@
     "emptyHint": "Explorez la collection et enregistrez vos pièces préférées.",
     "emptyHint2": "Touchez le cœur sur un article pour l'enregistrer ici.",
     "continueShopping": "Continuer vos achats",
-    "shareSelectionCta": "Partager ma sélection"
+    "shareSelectionCta": "Partager ma sélection",
+    "removeCta": "Supprimer",
+    "removeItem": "Retirer {{name}} des favoris"
   },
   "contact": {
     "back": "Boutique",

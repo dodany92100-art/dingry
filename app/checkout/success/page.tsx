@@ -16,6 +16,7 @@ import { formatClientCheckoutError } from "@/lib/checkout-diagnostic";
 import { PAYPAL_ORDER_FINALIZING_MESSAGE } from "@/lib/paypal-messages";
 import { isPayPalOrderId } from "@/lib/paypal-order-id";
 import { notifyPayPalCheckoutOpener, PAYPAL_CHECKOUT_MSG } from "@/lib/paypal-checkout-popup";
+import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
 
 function eurosFromTotal(total: number): string {
   const cents = Math.round(total * 100);
@@ -163,7 +164,7 @@ function CheckoutSuccessInner() {
   return (
     <main className="dingry-checkout-page min-h-screen bg-[#f6f6f4] text-[#4b5563]">
       <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-4 py-8 md:px-6 md:py-14">
-        <Link href="/" aria-label="Retour à la boutique DINGRY">
+        <Link href={SHOP_PREVIEW_PATH} aria-label="Retour à la boutique DINGRY">
           <DingryLogo animate={false} tone="on-light" className="h-8 md:h-10" />
         </Link>
 
@@ -198,7 +199,7 @@ function CheckoutSuccessInner() {
               </p>
               <button
                 type="button"
-                onClick={() => router.push("/")}
+                onClick={() => router.push(SHOP_PREVIEW_PATH)}
                 className="dingry-checkout-pay-primary mt-8"
               >
                 Retour à la boutique
@@ -223,7 +224,7 @@ function CheckoutSuccessInner() {
                 </Link>
               ) : (
                 <Link
-                  href="/"
+                  href={SHOP_PREVIEW_PATH}
                   className="dingry-checkout-pay-secondary mt-8 block w-full border py-4 text-center text-[11px] font-medium tracking-[0.28em] uppercase"
                 >
                   Retour à la boutique

@@ -4111,6 +4111,17 @@ body {
 }
 
 /** Tiroir panier — cartouches lignes sur fond clair. */
+.dingry-cart-drawer-panel [data-cart-line] .dingry-cart-line-remove {
+  color: rgb(255 255 255 / 0.72) !important;
+  border-color: rgb(255 255 255 / 0.22) !important;
+}
+
+.dingry-cart-drawer-panel [data-cart-line] .dingry-cart-line-remove:hover {
+  color: #fff !important;
+  border-color: rgb(255 255 255 / 0.45) !important;
+  background-color: rgb(255 255 255 / 0.08) !important;
+}
+
 .dingry-cart-drawer-panel [data-cart-line] {
   border-color: rgb(22 22 22 / 0.12) !important;
   background-color: #f4f4f2 !important;
@@ -4128,6 +4139,12 @@ body {
 /** Tiroir favoris — fiches produit sur fond clair. */
 .dingry-wishlist-drawer-panel .dingry-product-ref {
   color: rgb(22 22 22 / 0.94);
+}
+
+.dingry-wishlist-drawer-panel .dingry-product-price {
+  color: #161616;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  font-weight: 600;
 }
 
 .dingry-wishlist-drawer-panel .dingry-product-ref--variant {
@@ -4352,39 +4369,58 @@ body {
 
 /** Tiroir compte client. */
 .dingry-auth-account {
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .dingry-auth-account .dingry-auth-account-title {
-  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
-  font-size: clamp(1.35rem, 4vw, 1.65rem);
-  line-height: 1;
-  letter-spacing: 0.06em;
+  font-size: clamp(1.05rem, 3.2vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: normal;
   color: #161616;
+  text-transform: none;
 }
 
 .dingry-auth-account .dingry-auth-account-eyebrow {
-  font-size: 0.625rem;
-  letter-spacing: 0.28em;
+  font-size: 0.75rem;
+  letter-spacing: normal;
   color: rgb(22 22 22 / 0.55);
 }
 
 .dingry-auth-account .dingry-auth-account-body {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   line-height: 1.55;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: rgb(22 22 22 / 0.68);
 }
 
 .dingry-auth-account .dingry-auth-account-email {
   font-size: 0.95rem;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  letter-spacing: normal;
   line-height: 1.25;
-  text-transform: lowercase;
+  text-transform: none;
   color: #161616;
+}
+
+.dingry-auth-account :is(button, a) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.dingry-wishlist-drawer-panel .dingry-wishlist-remove-btn {
+  color: #161616;
+  border-color: rgb(22 22 22 / 0.18);
+  font-weight: 400;
+}
+
+.dingry-wishlist-drawer-panel .dingry-wishlist-remove-btn:hover {
+  color: #050505;
+  border-color: rgb(22 22 22 / 0.35);
+  background-color: rgb(22 22 22 / 0.04);
 }
 
 .dingry-footer-classic {
