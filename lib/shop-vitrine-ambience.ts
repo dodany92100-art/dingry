@@ -1,4 +1,5 @@
 import { DINGRY_PRODUCT_MODAL_AMBIENCE_SRC } from "@/lib/dingry-brand";
+import { shopPublicAssetUrl } from "@/lib/shop-public-asset-url";
 import {
   bannerObjectPosition,
   clampBannerFocusPercent,
@@ -13,7 +14,7 @@ export type ShopVitrineAmbienceConfig = {
 };
 
 export const DEFAULT_SHOP_VITRINE_AMBIENCE: ShopVitrineAmbienceConfig = {
-  imageUrl: DINGRY_PRODUCT_MODAL_AMBIENCE_SRC,
+  imageUrl: shopPublicAssetUrl(DINGRY_PRODUCT_MODAL_AMBIENCE_SRC),
   focusX: DEFAULT_PERSO_BANNER_FOCUS_X,
   focusY: 35,
 };
@@ -35,7 +36,9 @@ export function normalizeShopVitrineAmbience(input: unknown): ShopVitrineAmbienc
   if (!input || typeof input !== "object") return { ...fallback };
   const record = input as Record<string, unknown>;
   const rawUrl = typeof record.imageUrl === "string" ? record.imageUrl.trim() : fallback.imageUrl;
-  const imageUrl = isSafePublicImageUrl(rawUrl) ? rawUrl : fallback.imageUrl;
+  const imageUrl = isSafePublicImageUrl(rawUrl)
+    ? shopPublicAssetUrl(rawUrl)
+    : shopPublicAssetUrl(DINGRY_PRODUCT_MODAL_AMBIENCE_SRC);
   return {
     imageUrl,
     focusX: clampBannerFocusPercent(

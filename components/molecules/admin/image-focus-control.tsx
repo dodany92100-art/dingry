@@ -2,6 +2,7 @@
 
 import { useState, type DragEvent, type PointerEvent, type ReactNode } from "react";
 import { bannerObjectPosition, clampBannerFocusPercent } from "@/lib/catalog-perso-banner-focus";
+import { shopPublicAssetUrl } from "@/lib/shop-public-asset-url";
 
 type ImageFocusControlProps = {
   imageUrl: string;
@@ -38,6 +39,7 @@ export function ImageFocusControl({
 }: ImageFocusControlProps) {
   const [dragOver, setDragOver] = useState(false);
   const cartDrawerFrame = frameVariant === "cart-drawer-ambience";
+  const resolvedImageUrl = shopPublicAssetUrl(imageUrl);
 
   function setFromPointer(event: PointerEvent<HTMLButtonElement>) {
     if (disabled) return;
@@ -81,9 +83,9 @@ export function ImageFocusControl({
         }`}
         aria-label="Choisir le point focal du visuel"
       >
-        {imageUrl.trim() ? (
+        {resolvedImageUrl.trim() ? (
           <img
-            src={imageUrl}
+            src={resolvedImageUrl}
             alt=""
             className="h-full w-full object-cover"
             style={{ objectPosition: bannerObjectPosition(focusX, focusY) }}
@@ -92,11 +94,11 @@ export function ImageFocusControl({
         ) : null}
         {cartDrawerFrame ? (
           <span
-            className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-black/45 via-black/15 to-transparent"
+            className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-black/55 via-black/25 to-transparent"
             aria-hidden
           />
         ) : null}
-        {onDropFile && imageUrl.trim() ? (
+        {onDropFile && resolvedImageUrl.trim() ? (
           <span
             className={`pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-black/30 text-center transition ${
               dragOver || uploading ? "opacity-95" : "opacity-[0.38]"
@@ -133,20 +135,18 @@ export function ImageFocusControl({
         Cadrage · clic pour focaliser · glisser-déposer pour remplacer l&apos;image
         {cartDrawerFrame ? (
           <span className="mt-1 block text-white/30">
-            Aperçu · bandeau panier / favoris desktop (≈31 % tiroir · plein écran)
+            Aperçu · même cadrage que le panier desktop (écran 16:9 · ~69 % visuel / 31 % tiroir)
           </span>
         ) : null}
       </p>
       <div {...dropHandlers} className={cartDrawerFrame ? undefined : "relative"}>
         {cartDrawerFrame ? (
           <div
-            className={`flex h-[min(58dvh,520px)] w-full max-w-3xl overflow-hidden rounded-md border ${activeBorder}`}
+            className={`grid aspect-video w-full max-w-4xl grid-cols-[minmax(0,69fr)_minmax(0,31fr)] overflow-hidden rounded-md border ${activeBorder}`}
           >
-            <div className="relative min-h-0 min-w-0 flex-1">
-              <FocalCanvas className="absolute inset-0 block border-0" />
-            </div>
+            <FocalCanvas className="relative block h-full min-h-0 w-full border-0" />
             <div
-              className="flex w-[31%] max-w-[14rem] min-w-[5.5rem] shrink-0 flex-col border-l border-white/[0.08] bg-[#0a0a0a] shadow-[-12px_0_40px_rgba(0,0,0,0.35)]"
+              className="flex min-h-0 min-w-0 flex-col border-l border-white/[0.08] bg-[#0a0a0a] shadow-[-12px_0_40px_rgba(0,0,0,0.35)]"
               aria-hidden
             >
               <div className="border-b border-white/[0.06] px-2 py-2.5">

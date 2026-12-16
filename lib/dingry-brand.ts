@@ -60,5 +60,5 @@ export const DINGRY_HERITAGE_MUSIC_VISUAL_SRC =
 export const DINGRY_HERITAGE_MODE_VISUAL_SRC =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDJWBXEKLrffQeviIL49RITZA34qP3UdntUOxC99P0_pln0M369I_OoTY8&s=10";
 
-/** Fond atmosphère · modale produit (local). */
+/** Fond atmosphère · modale produit (`public/` — résolu via `shopPublicAssetUrl` hors www). */
 export const DINGRY_PRODUCT_MODAL_AMBIENCE_SRC = "/dingry-modal-lifestyle.jpg";
