@@ -5,6 +5,7 @@ import {
   DINGRY_CONTACT_PHONE,
   DINGRY_LEGAL_SUBTITLE,
   DINGRY_SITE_DOMAIN,
+  dingryLegalDocSubtitleFr,
 } from "@/lib/dingry-legal";
 import type { Locale } from "@/lib/i18n/messages";
 import { EN_LEGAL_DOCUMENTS } from "./legal-documents-en";
@@ -49,7 +50,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   cgv: {
     title: "Conditions générales de vente (CGV)",
-    subtitle: "DINGRY — dingry.fr · Dernière mise à jour : 06/11/2026",
+    subtitle: dingryLegalDocSubtitleFr("06/11/2026"),
     sections: [
       {
         heading: "1. Objet",
@@ -92,7 +93,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   rgpd: {
     title: "Politique de confidentialité",
-    subtitle: "DINGRY — dingry.fr · Dernière mise à jour : 06/11/2026",
+    subtitle: dingryLegalDocSubtitleFr("06/11/2026"),
     sections: [
       {
         heading: "1. Introduction",
@@ -142,7 +143,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   retours: {
     title: "Politique de retours et remboursements",
-    subtitle: `DINGRY — ${DINGRY_SITE_DOMAIN} · Dernière mise à jour : 05/11/2026`,
+    subtitle: dingryLegalDocSubtitleFr("05/11/2026"),
     sections: [
       {
         heading: "1. Notre politique",
@@ -185,7 +186,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   expedition: {
     title: "Politique de livraison",
-    subtitle: `DINGRY — ${DINGRY_SITE_DOMAIN} · Dernière mise à jour : 12/11/2026`,
+    subtitle: dingryLegalDocSubtitleFr("12/11/2026"),
     sections: [
       {
         heading: "1. Champ d'application",
@@ -219,7 +220,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   livraison: {
     title: "Politique tarifaire — frais de livraison",
-    subtitle: "DINGRY Paris — dingry.fr · Dernière mise à jour : 10 novembre 2026",
+    subtitle: dingryLegalDocSubtitleFr("10/11/2026", `${DINGRY_BRAND_NAME} — ${DINGRY_SITE_DOMAIN}`),
     sections: [
       {
         heading: "1. Principes généraux",

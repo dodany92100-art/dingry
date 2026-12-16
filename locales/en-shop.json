@@ -59,6 +59,29 @@
     "continueShopping": "Continue shopping",
     "shareSelectionCta": "Share my selection"
   },
+  "contact": {
+    "back": "Shop",
+    "pageEyebrow": "Contact",
+    "pageIntro": "A question about an order or a piece?",
+    "pageTitle": "Write to us",
+    "topicAria": "Reason for your message",
+    "topics": {
+      "commande": "Order",
+      "livraison": "Delivery",
+      "retour": "Return",
+      "autre": "Other"
+    },
+    "name": "Name *",
+    "email": "Email *",
+    "orderNumber": "Order no. (optional)",
+    "message": "Message *",
+    "consentBefore": "I agree to be contacted by email — ",
+    "consentLink": "Privacy policy",
+    "consentAfter": "",
+    "submit": "Send",
+    "submitting": "Sending…",
+    "errorGeneric": "Unable to send right now. Please try again or email us directly."
+  },
   "footer": {
     "manifesto": "TRUE LUXURY IS ATTITUDE",
     "streetLine": "ROCKTHESTREET",

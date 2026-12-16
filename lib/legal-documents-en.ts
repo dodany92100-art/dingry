@@ -4,6 +4,7 @@ import {
   DINGRY_CONTACT_EMAIL,
   DINGRY_CONTACT_PHONE,
   DINGRY_SITE_DOMAIN,
+  dingryLegalDocSubtitleEn,
 } from "@/lib/dingry-legal";
 import type { LegalDocumentBundle } from "./legal-documents-types";
 
@@ -13,7 +14,7 @@ const vendorBlockEn = `${DINGRY_COMPANY.legalName}, ${DINGRY_COMPANY.legalForm},
 export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   mentions: {
     title: "Legal notice",
-    subtitle: "DINGRY — dingry.fr",
+    subtitle: `${dingryLegalDocSubtitleEn("05/11/2026")}. Publication director and definitive mediator to be confirmed by the brand.`,
     sections: [
       {
         heading: "1. Site publisher",
@@ -41,7 +42,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   cgv: {
     title: "Terms and conditions of sale",
-    subtitle: "DINGRY — dingry.fr · Last updated: 06/11/2026",
+    subtitle: dingryLegalDocSubtitleEn("06/11/2026"),
     sections: [
       {
         heading: "1. Purpose",
@@ -84,7 +85,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   rgpd: {
     title: "Privacy policy",
-    subtitle: "DINGRY — dingry.fr · Last updated: 06/11/2026",
+    subtitle: dingryLegalDocSubtitleEn("06/11/2026"),
     sections: [
       {
         heading: "1. Introduction",
@@ -134,7 +135,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   retours: {
     title: "Returns and refunds policy",
-    subtitle: `DINGRY — ${DINGRY_SITE_DOMAIN} · Last updated: 05/11/2026`,
+    subtitle: dingryLegalDocSubtitleEn("05/11/2026"),
     sections: [
       {
         heading: "1. Our policy",
@@ -177,7 +178,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   expedition: {
     title: "Delivery policy",
-    subtitle: `DINGRY — ${DINGRY_SITE_DOMAIN} · Last updated: 12 November 2026`,
+    subtitle: dingryLegalDocSubtitleEn("12/11/2026"),
     sections: [
       {
         heading: "1. Scope",
@@ -211,7 +212,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   livraison: {
     title: "Shipping fees policy",
-    subtitle: "DINGRY Paris — dingry.fr · Last updated: 10 November 2026",
+    subtitle: dingryLegalDocSubtitleEn("10/11/2026", `${DINGRY_BRAND_NAME} — ${DINGRY_SITE_DOMAIN}`),
     sections: [
       {
         heading: "1. General principles",

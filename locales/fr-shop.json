@@ -59,6 +59,29 @@
     "continueShopping": "Continuer vos achats",
     "shareSelectionCta": "Partager ma sélection"
   },
+  "contact": {
+    "back": "Boutique",
+    "pageEyebrow": "Contact",
+    "pageIntro": "Une question sur une commande ou une pièce ?",
+    "pageTitle": "Écris-nous",
+    "topicAria": "Motif de votre message",
+    "topics": {
+      "commande": "Commande",
+      "livraison": "Livraison",
+      "retour": "Retour",
+      "autre": "Autre"
+    },
+    "name": "Nom *",
+    "email": "E-mail *",
+    "orderNumber": "N° de commande (optionnel)",
+    "message": "Message *",
+    "consentBefore": "J'accepte d'être recontacté(e) par e-mail — ",
+    "consentLink": "Politique de confidentialité",
+    "consentAfter": "",
+    "submit": "Envoyer",
+    "submitting": "Envoi…",
+    "errorGeneric": "Envoi impossible pour le moment. Réessayez ou écrivez-nous par e-mail."
+  },
   "footer": {
     "manifesto": "LE LUXE EST DANS L'ATTITUDE",
     "streetLine": "ROCKTHESTREET",

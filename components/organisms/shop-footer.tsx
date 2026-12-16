@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
-import { DingryContactModal } from "@/components/molecules/dingry-contact-modal";
 import { DingryLegalDocModal } from "@/components/molecules/dingry-legal-doc-modal";
+import Link from "next/link";
 import { DingryNewsletterForm } from "@/components/molecules/dingry-newsletter-form";
 import { DINGRY_LEGAL_CLOSING } from "@/lib/dingry-legal";
 import { legalDocumentsForLocale, type LegalDocId } from "@/lib/legal-placeholders";
@@ -76,7 +76,7 @@ function FooterNavColumn({
 }) {
   return (
     <div id={id} className={`flex flex-col items-start text-left ${className}`} style={style}>
-      <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow mb-2">{title}</p>
+      <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow dingry-gold-foil-text mb-2">{title}</p>
       <ul className="space-y-1.5">{children}</ul>
     </div>
   );
@@ -194,7 +194,6 @@ export function ShopFooter({
   const { copy } = useShopStorefrontCopy();
   const footerCopy = copy.footer;
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
-  const [contactOpen, setContactOpen] = useState(false);
   const [columnShift, setColumnShift] = useState<FooterColumnShift>(DEFAULT_FOOTER_COLUMN_SHIFT);
   const [shiftStatus, setShiftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [shiftDirty, setShiftDirty] = useState(false);
@@ -409,7 +408,7 @@ export function ShopFooter({
                 style={columnShiftStyle(renderedColumnShift.logo, renderedColumnShift.logoY)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
-                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white/55">
+                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white">
                   {footerCopy.manifesto}
                 </p>
               </div>
@@ -460,9 +459,9 @@ export function ShopFooter({
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
+                <Link href="/contact" className={boutiqueLinkClass}>
                   {t("footer.navContact")}
-                </button>
+                </Link>
               </li>
             </FooterNavColumn>
 
@@ -550,7 +549,6 @@ export function ShopFooter({
         </div>
       </footer>
 
-      <DingryContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
 
       <DingryLegalDocModal
         open={Boolean(activeLegal && legalDoc)}
