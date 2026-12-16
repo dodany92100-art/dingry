@@ -81,6 +81,13 @@ export default function FulfillmentPage() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs leading-relaxed text-white/50">{order.shippingAddress || "—"}</p>
+                {order.shippingMethod ? (
+                  <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-white/40">
+                    {order.shippingMethod === "mondial_relay"
+                      ? "Mondial Relay — point relais"
+                      : "La Poste — livraison à domicile"}
+                  </p>
+                ) : null}
                 <div className="mt-4">
                   <OrderFulfillmentControls
                     order={order}

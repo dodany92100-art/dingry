@@ -41,13 +41,28 @@ describe("shop-storefront-copy", () => {
     expect(next.heritagePreview.bandTeaser).toContain("Phrase de fin ajoutée en CRM.");
   });
 
-  it("affiche le corps philosophie sur la carte si seul le détail a été enrichi", () => {
+  it("garde l’accroche sur la carte si seul le détail philosophie a été enrichi", () => {
     const body = `${DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy.body}\n\nFin manquante rétablie.`;
     const text = resolveOriginesPhilosophyCardText(DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW, {
       ...DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy,
       body,
     });
-    expect(text).toContain("Fin manquante rétablie.");
+    expect(text).toBe(DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW.bandTeaser);
+    const suffix = heritageDetailExpandedSuffix(text, body);
+    expect(suffix).toContain("Fin manquante rétablie.");
+  });
+
+  it("réaffiche « Lire plus » si le corps CRM inclut l’accroche usine", () => {
+    const teaser = DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW.bandTeaser;
+    const body = `${teaser}\n\n${DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy.body}`;
+    const text = resolveOriginesPhilosophyCardText(DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW, {
+      ...DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy,
+      body,
+    });
+    expect(text).toBe(teaser);
+    const suffix = heritageDetailExpandedSuffix(text, body);
+    expect(suffix.length).toBeGreaterThan(40);
+    expect(suffix).toContain("ATTITUDE BEFORE STATUS");
   });
 
   it("suffixe détail sans dupliquer l’aperçu carte", () => {

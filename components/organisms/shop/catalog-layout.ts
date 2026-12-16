@@ -38,5 +38,5 @@ export const CATALOG_SECTION_HEADING_CLASS = [
   "dingry-typo-street--md",
   "dingry-gold-rule-bottom",
   CATALOG_SCROLL_OFFSET_CLASS,
-  "pb-3 text-white md:pb-4",
+  "dingry-gold-foil-text pb-3 md:pb-4",
 ].join(" ");

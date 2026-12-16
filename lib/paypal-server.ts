@@ -136,6 +136,14 @@ export async function createPayPalOrder(
   options?: { returnOrigin?: string },
 ): Promise<{ orderId: string; approvalUrl: string } | null> {
   const value = formatCents(quote.totalCents);
+  const itemTotalCents = quote.merchandiseCents;
+  const shippingCents = quote.shippingCents;
+  const breakdown: Record<string, PaypalAmount> = {
+    item_total: { currency_code: quote.currency, value: formatCents(itemTotalCents) },
+  };
+  if (shippingCents > 0) {
+    breakdown.shipping = { currency_code: quote.currency, value: formatCents(shippingCents) };
+  }
   const origin = options?.returnOrigin?.trim() || siteOrigin();
   const result = await paypalFetch("/v2/checkout/orders", {
     method: "POST",
@@ -147,9 +155,7 @@ export async function createPayPalOrder(
           amount: {
             currency_code: quote.currency,
             value,
-            breakdown: {
-              item_total: { currency_code: quote.currency, value },
-            },
+            breakdown,
           },
           items: quote.paypalItems.map((item) => ({
             name: item.name,

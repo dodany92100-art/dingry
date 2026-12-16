@@ -18,9 +18,15 @@ import {
 } from "@/lib/checkout-draft";
 import {
   DINGRY_DELIVERY_ESTIMATE,
-  DINGRY_SHIPPING_AMOUNT_HINT,
   DINGRY_SHIPPING_LABEL,
 } from "@/lib/dingry-checkout-copy";
+import {
+  DINGRY_SHIPPING_FEE_CENTS,
+  readStoredShippingMethod,
+  shippingMethodCartLabel,
+  writeStoredShippingMethod,
+  type DingryShippingMethod,
+} from "@/lib/dingry-shipping-methods";
 import { DINGRY_MANIFESTO_FR } from "@/lib/dingry-brand-voice";
 import { clientRateLimitMessage } from "@/lib/client/rate-limit-ui";
 import { normalizeCustomerPhone } from "@/lib/checkout-phone";
@@ -44,6 +50,8 @@ const TurnstileWidget = dynamic(
 
 type ServerQuote = {
   totalCents: number;
+  shippingCents: number;
+  shippingLabel: string;
   lines: { label: string; size: string; qty: number; amountCents: number }[];
 };
 
@@ -103,6 +111,9 @@ export default function CheckoutPage() {
   const [quote, setQuote] = useState<ServerQuote | null>(null);
   const [quoteState, setQuoteState] = useState<"loading" | "ready" | "error">("loading");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [shippingMethod, setShippingMethod] = useState<DingryShippingMethod>(() =>
+    typeof window === "undefined" ? "la_poste" : readStoredShippingMethod(),
+  );
   const tokenRef = useRef<string | null>(null);
   tokenRef.current = token;
   const retryTimerRef = useRef<number | null>(null);
@@ -137,7 +148,7 @@ export default function CheckoutPage() {
         const response = await fetch("/api/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ intent: "quote", lines: orderLines(cart) }),
+          body: JSON.stringify({ intent: "quote", lines: orderLines(cart), shippingMethod }),
         });
         const payload = (await response.json().catch(() => null)) as (ServerQuote & { error?: string }) | null;
         const lines = payload?.lines;
@@ -163,7 +174,12 @@ export default function CheckoutPage() {
           return;
         }
         if (!cancelled) {
-          setQuote({ totalCents: payload.totalCents, lines });
+          setQuote({
+            totalCents: payload.totalCents,
+            shippingCents: payload.shippingCents ?? 0,
+            shippingLabel: payload.shippingLabel ?? shippingMethodCartLabel(shippingMethod),
+            lines,
+          });
           setQuoteState("ready");
         }
       } catch {
@@ -177,7 +193,12 @@ export default function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, cart]);
+  }, [ready, cart, shippingMethod]);
+
+  const selectShippingMethod = (method: DingryShippingMethod) => {
+    setShippingMethod(method);
+    writeStoredShippingMethod(method);
+  };
 
   const quoteReady = quoteState === "ready" && quote !== null;
   const phoneForPay = normalizeCustomerPhone(customerPhone);
@@ -394,11 +415,48 @@ export default function CheckoutPage() {
                   );
                 })}
               </ul>
+              <fieldset className="mt-4 space-y-2 border-0 p-0">
+                <legend className="mb-3 text-[10px] tracking-[0.28em] text-[#9ca3af] uppercase">
+                  Mode de livraison
+                </legend>
+                {(["la_poste", "mondial_relay"] as const).map((method) => {
+                  const active = shippingMethod === method;
+                  return (
+                    <label
+                      key={method}
+                      className={`dingry-interactive-luxe flex cursor-pointer items-start justify-between gap-3 border px-3 py-3 text-sm transition-colors ${
+                        active
+                          ? "border-[#161616] bg-[#fafaf9]"
+                          : "border-[#e5e7eb] bg-white hover:border-[#9ca3af]"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-start gap-3">
+                        <input
+                          type="radio"
+                          name="dingry-shipping-method"
+                          className="mt-1 accent-[#161616]"
+                          checked={active}
+                          onChange={() => selectShippingMethod(method)}
+                        />
+                        <span className="text-[#4b5563]">{shippingMethodCartLabel(method)}</span>
+                      </span>
+                      <span className="shrink-0 text-xs tracking-wide text-[#6b7280] uppercase tabular-nums">
+                        {euros(DINGRY_SHIPPING_FEE_CENTS[method])}
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
               <div className="mt-4 space-y-2 border-t border-[#e5e7eb] pt-5 text-sm text-[#6b7280]">
                 <div className="flex justify-between items-baseline gap-4">
                   <span>{DINGRY_SHIPPING_LABEL}</span>
-                  <span className="text-xs tracking-wide text-[#9ca3af] uppercase">{DINGRY_SHIPPING_AMOUNT_HINT}</span>
+                  <span className="text-xs tracking-wide text-[#4b5563] uppercase tabular-nums">
+                    {quoteState === "ready" && quote ? euros(quote.shippingCents) : "…"}
+                  </span>
                 </div>
+                {quoteState === "ready" && quote?.shippingLabel ? (
+                  <p className="text-[10px] leading-relaxed tracking-wide text-[#9ca3af]">{quote.shippingLabel}</p>
+                ) : null}
                 <p className="text-[10px] leading-relaxed tracking-wide text-[#9ca3af]">{DINGRY_DELIVERY_ESTIMATE}</p>
               </div>
               <div className="mt-4 flex items-baseline justify-between border-t border-[#e5e7eb] pt-5">
@@ -467,6 +525,7 @@ export default function CheckoutPage() {
                 ) : showPayPalButton ? (
                   <PayPalPaymentButton
                     lines={orderLines(cart)}
+                    shippingMethod={shippingMethod}
                     customerPhone={phoneForPay ?? ""}
                     tone="light"
                     getTurnstileToken={() => tokenRef.current}

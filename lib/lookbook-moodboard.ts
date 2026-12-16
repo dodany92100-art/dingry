@@ -26,7 +26,7 @@ export const LOOKBOOK_MAX_SURFACE_VIDEOS = 3;
 export const LOOKBOOK_VIDEO_ENCART_SLOT_INDEXES: readonly number[] = [5, 15];
 
 /** Nombre de cases fixes de la matrice vitrine (placeholders si visuel absent). */
-export const LOOKBOOK_MATRIX_SLOT_COUNT = 22;
+export const LOOKBOOK_MATRIX_SLOT_COUNT = 28;
 
 /** Inclinaison cadre téléphone (effet magazine). */
 export const LOOKBOOK_PHONE_TILT_DEG = -2.75;
@@ -34,7 +34,7 @@ export const LOOKBOOK_PHONE_TILT_DEG = -2.75;
 /** Inclinaisons collage par slot · alternées, max ±6.5°. */
 const LOOKBOOK_SLOT_TILT_DEG: readonly number[] = [
   -5.5, 4.5, -3.25, 3.75, -2.5, 5.25, -4.25, 3.5, -6, 2.75, -3.5, 4.75, -2.25, 3.25, -5, 2.15,
-  -4.75, 3.85, 4.25, -3.6, 5.1, -2.85,
+  -4.75, 3.85, 4.25, -3.6, 5.1, -2.85, -3.15, 4.35, -2.65, 3.55, -4.05, 2.95,
 ];
 
 export function lookbookSlotTiltDeg(slotIndex: number): number {
@@ -94,6 +94,12 @@ export const LOOKBOOK_MONTAGE_SLOTS: readonly LookbookCollageSlot[] = [
   { top: "20%", left: "86%", width: "10.5%", aspect: "square", zIndex: 5, frame: "archive", parallax: 14 },
   { top: "38%", left: "82%", width: "12.5%", aspect: "portrait", zIndex: 7, frame: "bare", parallax: 18 },
   { top: "57%", left: "85%", width: "11%", aspect: "portrait", zIndex: 6, frame: "polaroid", parallax: 16 },
+  { top: "62%", left: "4%", width: "13%", aspect: "portrait", zIndex: 5, frame: "archive", parallax: 14 },
+  { top: "66%", left: "18%", width: "12.5%", aspect: "square", zIndex: 6, frame: "polaroid", parallax: 16 },
+  { top: "63%", left: "32%", width: "13%", aspect: "portrait", zIndex: 7, frame: "bare", parallax: 18 },
+  { top: "69%", left: "46%", width: "16%", aspect: "landscape", zIndex: 5, frame: "archive", parallax: 20 },
+  { top: "65%", left: "62%", width: "12%", aspect: "portrait", zIndex: 6, frame: "polaroid", parallax: 16 },
+  { top: "71%", left: "74%", width: "11.5%", aspect: "square", zIndex: 4, frame: "bare", parallax: 12 },
 ] as const;
 
 const COLLAGE_MAX_RIGHT_PCT = 96;

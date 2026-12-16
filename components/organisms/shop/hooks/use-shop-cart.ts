@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ShopProduct } from "@/lib/catalog";
 import {
@@ -28,6 +28,8 @@ export function useShopCart() {
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<CheckoutConfirmation | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
+  const itemsRef = useRef<CartLine[]>(items);
+  itemsRef.current = items;
 
   // Retour de /checkout (confirmation) ou panier sauvegardé.
   useEffect(() => {
@@ -56,11 +58,22 @@ export function useShopCart() {
 
   useEffect(() => {
     if (!hydrated) return;
+    if (items.length === 0) {
+      const stored = readStoredCart();
+      if (stored.length > 0) {
+        setItems(stored);
+        return;
+      }
+    }
     writeStoredCart(items);
   }, [items, hydrated]);
 
   const addLine = useCallback((product: ShopProduct, size: string, qty: number, selectedOption?: string) => {
-    setItems((prev) => addCartLine(prev, product, size, qty, selectedOption));
+    setItems((prev) => {
+      const next = addCartLine(prev, product, size, qty, selectedOption);
+      writeStoredCart(next);
+      return next;
+    });
     setOpen(true);
   }, []);
 
@@ -88,8 +101,19 @@ export function useShopCart() {
     setItems((prev) => updateCartLineSize(prev, index, newSize));
   }, []);
 
-  /** Écriture explicite avant la navigation vers /checkout. */
-  const persist = useCallback(() => writeStoredCart(items), [items]);
+  /**
+   * Écriture explicite avant /checkout.
+   * Si React n’a pas encore rejoué après addLine, le sessionStorage peut être en avance :
+   * ne pas écraser avec un tableau vide.
+   */
+  const persist = useCallback(() => {
+    const fromState = itemsRef.current;
+    if (fromState.length > 0) {
+      writeStoredCart(fromState);
+      return;
+    }
+    writeStoredCart(readStoredCart());
+  }, []);
 
   const dismissConfirmation = useCallback(() => {
     setConfirmation(null);

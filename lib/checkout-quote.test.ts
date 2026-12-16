@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SEEDED_PRODUCTS } from "@/lib/admin/seed";
 import { parsePaypalCents, quoteCheckout, VITRINE_ONLY, type CheckoutLine } from "@/lib/checkout-quote";
+import { shippingFeeCents } from "@/lib/dingry-shipping-methods";
 import { PRODUCTS } from "@/lib/shop-data";
+
+const SHIP_LA_POSTE = shippingFeeCents("la_poste");
 
 vi.mock("@/lib/admin/store", () => ({
   loadStoreReadOnly: vi.fn(),
@@ -37,11 +40,25 @@ describe("quoteCheckout — prix CRM", () => {
     });
   });
 
+  it("applique des frais Mondial Relay inférieurs à La Poste", async () => {
+    const laPoste = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }], {
+      shippingMethod: "la_poste",
+    });
+    const relay = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }], {
+      shippingMethod: "mondial_relay",
+    });
+    expect(laPoste?.shippingCents).toBeGreaterThan(relay?.shippingCents ?? 0);
+    expect(laPoste!.totalCents - relay!.totalCents).toBe(
+      shippingFeeCents("la_poste") - shippingFeeCents("mondial_relay"),
+    );
+  });
+
   it("utilise le prix admin pour un id seed (39 crewneck)", async () => {
     const seed = SEEDED_PRODUCTS.find((p) => p.id === "39");
     expect(seed?.price).toBe(50);
     const quote = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(5000);
+    expect(quote?.totalCents).toBe(5000 + SHIP_LA_POSTE);
+    expect(quote?.merchandiseCents).toBe(5000);
   });
 
   it("masque une fiche CRM brouillon : pas de repli PRODUCTS au checkout", async () => {
@@ -67,7 +84,7 @@ describe("quoteCheckout — prix CRM", () => {
       lookbook: [],
     });
     const quote = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(100);
+    expect(quote?.totalCents).toBe(100 + SHIP_LA_POSTE);
   });
 
   it("prend en compte une modification CRM simulée", async () => {
@@ -80,7 +97,7 @@ describe("quoteCheckout — prix CRM", () => {
       lookbook: [],
     });
     const quote = await quoteCheckout([{ productId: 39, size: "L", qty: 2 }]);
-    expect(quote?.totalCents).toBe(35800);
+    expect(quote?.totalCents).toBe(35800 + SHIP_LA_POSTE);
   });
 
   it("retombe sur PRODUCTS (vitrine) si la fiche CRM est absente", async () => {
@@ -91,7 +108,8 @@ describe("quoteCheckout — prix CRM", () => {
       lookbook: [],
     });
     const quote = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(5000);
+    expect(quote?.totalCents).toBe(5000 + SHIP_LA_POSTE);
+    expect(quote?.merchandiseCents).toBe(5000);
   });
 
   it("refuse une référence retirée du catalogue (tombstone)", async () => {
@@ -115,7 +133,7 @@ describe("quoteCheckout — prix CRM", () => {
     });
     expect(VITRINE_ONLY[8]?.price).toBe(80);
     const quote = await quoteCheckout([{ productId: 8, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(8000);
+    expect(quote?.totalCents).toBe(8000 + SHIP_LA_POSTE);
   });
 
   it("accepte une taille vitrine si la fiche CRM a sizes: []", async () => {
@@ -126,7 +144,8 @@ describe("quoteCheckout — prix CRM", () => {
       lookbook: [],
     });
     const quote = await quoteCheckout([{ productId: 39, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(5000);
+    expect(quote?.totalCents).toBe(5000 + SHIP_LA_POSTE);
+    expect(quote?.merchandiseCents).toBe(5000);
   });
 
   it("avec DINGRY_CRM_SOURCE=1 : refuse un id vitrine sans fiche CRM", async () => {
@@ -155,7 +174,7 @@ describe("quoteCheckout — prix CRM", () => {
       lookbook: [],
     });
     const quote = await quoteCheckout([{ productId: 8, size: "M", qty: 1 }]);
-    expect(quote?.totalCents).toBe(20500);
+    expect(quote?.totalCents).toBe(20500 + SHIP_LA_POSTE);
   });
 });
 
@@ -178,7 +197,7 @@ describe("alignement CRM / vitrine fallback", () => {
       const quote = await quoteCheckout([{ productId: id, size: "M", qty: 1 }]);
       const shop = PRODUCTS.find((product) => product.id === id);
       const expectedEur = shop?.price ?? VITRINE_ONLY[id]?.price;
-      expect(quote?.totalCents).toBe(Math.round((expectedEur ?? 0) * 100));
+      expect(quote?.totalCents).toBe(Math.round((expectedEur ?? 0) * 100) + SHIP_LA_POSTE);
     }
   });
 });

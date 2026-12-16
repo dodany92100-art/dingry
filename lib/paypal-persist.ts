@@ -159,6 +159,7 @@ export async function persistPayPalPayment(
     ...(payment.shippingName ? { shippingName: payment.shippingName } : {}),
     ...(payment.shippingAddress ? { shippingAddress: payment.shippingAddress } : {}),
     ...(quote.customerPhone ? { customerPhone: quote.customerPhone } : {}),
+    shippingMethod: quote.shippingMethod,
   };
 
   try {

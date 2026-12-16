@@ -1399,7 +1399,7 @@ function HeritageBannerCard({
               ) : null}
               {!def.leadOnRightColumn && !isRightPane ? (
                 <div className={styles.previewCol}>
-                  <h2 id={`${def.id}-banner-title`} className={styles.previewTitle}>
+                  <h2 id={`${def.id}-banner-title`} className={cn(styles.previewTitle, "dingry-gold-foil-text")}>
                     {titleLines[0]}
                     {titleLines.length > 1 ? (
                       <>
@@ -1430,7 +1430,7 @@ function HeritageBannerCard({
                   tabIndex={headTunePickMode && def.id === "dingry" ? 0 : undefined}
                 >
                   {def.leadOnRightColumn && def.titleOnRightColumn ? (
-                    <h2 id={`${def.id}-banner-title`} className={styles.previewTitle}>
+                    <h2 id={`${def.id}-banner-title`} className={cn(styles.previewTitle, "dingry-gold-foil-text")}>
                       {titleLines[0]}
                       {titleLines.length > 1 ? (
                         <>

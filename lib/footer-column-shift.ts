@@ -42,6 +42,21 @@ export const DEFAULT_FOOTER_COLUMN_SHIFT: FooterColumnShift = {
   instagramY: 0,
 };
 
+/** CRM calé sur marque · boutique · légal — vitrine boutique · marque · légal (permutation involutive). */
+export function footerColumnShiftFromStoredNavOrder(shift: FooterColumnShift): FooterColumnShift {
+  return {
+    ...shift,
+    marque: shift.boutique,
+    boutique: shift.marque,
+    marqueY: shift.boutiqueY,
+    boutiqueY: shift.marqueY,
+  };
+}
+
+export function footerColumnShiftToStoredNavOrder(shift: FooterColumnShift): FooterColumnShift {
+  return footerColumnShiftFromStoredNavOrder(shift);
+}
+
 export function footerColumnShiftsEqual(a: FooterColumnShift, b: FooterColumnShift): boolean {
   for (const id of FOOTER_COLUMN_IDS) {
     if (a[id] !== b[id]) return false;

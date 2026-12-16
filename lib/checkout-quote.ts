@@ -3,6 +3,12 @@ import { isProductSize } from "@/lib/admin/types";
 import { loadPersonalizationProductIds } from "@/lib/atelier-custom-server";
 import { loadStoreReadOnly } from "@/lib/admin/store";
 import {
+  DEFAULT_DINGRY_SHIPPING_METHOD,
+  shippingFeeCents,
+  shippingMethodOrderLabel,
+  type DingryShippingMethod,
+} from "@/lib/dingry-shipping-methods";
+import {
   resolveCheckoutLine,
   VITRINE_ONLY,
   type CheckoutLine,
@@ -28,6 +34,10 @@ export type CheckoutQuote = {
   items: string[];
   paypalItems: { name: string; quantity: string; unitCents: number }[];
   digest: string;
+  shippingMethod: DingryShippingMethod;
+  shippingCents: number;
+  /** Montant articles seuls (hors livraison), pour PayPal breakdown. */
+  merchandiseCents: number;
   /** Saisi au checkout (hors digest PayPal). */
   customerPhone?: string;
 };
@@ -92,17 +102,28 @@ export function parseCheckoutLines(value: unknown): CheckoutLine[] | null {
   return parsed;
 }
 
-export function checkoutDigest(lines: CheckoutLine[]): string {
+export function checkoutDigest(
+  lines: CheckoutLine[],
+  shippingMethod: DingryShippingMethod = DEFAULT_DINGRY_SHIPPING_METHOD,
+): string {
   const payload = lines
     .map(
       (line) =>
         `${line.productId}|${line.size}|${line.qty}|${line.personalization ?? ""}|${line.selectedOption ?? ""}`,
     )
     .join("\n");
-  return createHash("sha256").update(payload).digest("hex");
+  return createHash("sha256").update(`${payload}\nship:${shippingMethod}`).digest("hex");
 }
 
-export async function quoteCheckout(lines: CheckoutLine[]): Promise<CheckoutQuote | null> {
+export type QuoteCheckoutOptions = {
+  shippingMethod?: DingryShippingMethod;
+};
+
+export async function quoteCheckout(
+  lines: CheckoutLine[],
+  options?: QuoteCheckoutOptions,
+): Promise<CheckoutQuote | null> {
+  const shippingMethod = options?.shippingMethod ?? DEFAULT_DINGRY_SHIPPING_METHOD;
   const store = await loadStoreReadOnly();
   const snapshot = buildShopCatalogSnapshot(store);
   const personalizationProductIds = await loadPersonalizationProductIds();
@@ -135,12 +156,20 @@ export async function quoteCheckout(lines: CheckoutLine[]): Promise<CheckoutQuot
     throw new StockCheckoutError(stock.status, stock.error);
   }
 
+  const shippingCents = shippingFeeCents(shippingMethod);
+  const merchandiseCents = totalCents;
+  const grandTotal = totalCents + shippingCents;
+  if (!Number.isSafeInteger(grandTotal) || grandTotal >= 10_000_000) return null;
+
   return {
     lines,
-    totalCents,
+    totalCents: grandTotal,
     currency: "EUR",
-    items,
+    items: [...items, shippingMethodOrderLabel(shippingMethod)],
     paypalItems,
-    digest: checkoutDigest(lines),
+    digest: checkoutDigest(lines, shippingMethod),
+    shippingMethod,
+    shippingCents,
+    merchandiseCents,
   };
 }

@@ -3819,13 +3819,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.dingry-legal-doc-surface :is(h1, h2, h3, h4, p, li, strong, b) {
+.dingry-legal-doc-surface :is(h1, h2, h3, h4) {
   font-family: inherit;
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.dingry-legal-doc-surface :is(h1, h2, h3) {
-  letter-spacing: 0.04em;
+.dingry-legal-doc-surface :is(p, li) {
+  font-family: inherit;
+  font-weight: 400;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.dingry-legal-doc-surface :is(strong, b) {
+  font-family: inherit;
+  font-weight: 700;
 }
 
 .dingry-sticky-panel-fade {

@@ -172,12 +172,6 @@ export function resolveOriginesPhilosophyCardText(
 ): string {
   const teaser = preview.bandTeaser.trim();
   const body = philosophy.body.trim();
-  const factoryTeaser = DEFAULT_SHOP_STOREFRONT_HERITAGE_PREVIEW.bandTeaser.trim();
-  const factoryBody = DEFAULT_SHOP_STOREFRONT_HERITAGE_DETAILS.philosophy.body.trim();
-
-  if (body && body !== factoryBody && teaser === factoryTeaser) {
-    return body;
-  }
   if (teaser) return teaser;
   return body;
 }

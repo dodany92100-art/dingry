@@ -288,6 +288,59 @@
   margin: 0.15rem 0 0;
 }
 
+.detailChapterVisual {
+  margin: 0.55rem 0 0.2rem;
+  width: 100%;
+  max-width: min(100%, 42rem);
+  overflow: hidden;
+  border-radius: 0.55rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.detailChapterVisualMedia {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(1) contrast(1.04) brightness(0.94);
+}
+
+.detailChapterVisualRatio169 {
+  aspect-ratio: 16 / 9;
+}
+
+.detailChapterVisualRatio45 {
+  aspect-ratio: 4 / 5;
+  max-width: min(100%, 18rem);
+}
+
+.detailChapterVisualPlaceholder {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px dashed rgb(255 255 255 / 0.14);
+}
+
+.detailChapterVisualPlaceholderLabel {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.42);
+}
+
+.detailChapterVisualCaption {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: start;
+  color: rgb(255 255 255 / 0.52);
+}
+
 .articleHeading {
   margin: 0.2rem 0 0;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -399,13 +452,13 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.75) transparent;
-  padding: 0 0 0.35rem;
+  scrollbar-color: rgb(255 255 255 / 0.45) transparent;
+  padding: 0 0 0.12rem;
   mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
 }
 
 .detailChronologyTrack::-webkit-scrollbar {
-  height: 2px;
+  height: 1px;
 }
 
 .detailChronologyTrack::-webkit-scrollbar-track {
@@ -413,7 +466,8 @@
 }
 
 .detailChronologyTrack::-webkit-scrollbar-thumb {
-  background: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.42);
+  border-radius: 1px;
 }
 
 .detailChronologyRail {

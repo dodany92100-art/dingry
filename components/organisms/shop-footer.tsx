@@ -42,6 +42,8 @@ import {
   footerColumnShiftsEqual,
   footerColumnShiftYKey,
   footerColumnShiftForVitrine,
+  footerColumnShiftFromStoredNavOrder,
+  footerColumnShiftToStoredNavOrder,
   normalizeFooterColumnShift,
   type FooterColumnId,
   type FooterColumnShift,
@@ -212,7 +214,7 @@ export function ShopFooter({
       .then((response) => (response.ok ? response.json() : null))
       .then((data: Partial<FooterColumnShift> | null) => {
         if (cancelled || !data || shiftTouchedRef.current) return;
-        const next = normalizeFooterColumnShift(data);
+        const next = footerColumnShiftFromStoredNavOrder(normalizeFooterColumnShift(data));
         shiftSavedRef.current = next;
         shiftRef.current = next;
         setColumnShift(next);
@@ -301,7 +303,7 @@ export function ShopFooter({
       method: "PATCH",
       headers: { "content-type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify(shiftRef.current),
+      body: JSON.stringify(footerColumnShiftToStoredNavOrder(shiftRef.current)),
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -309,7 +311,7 @@ export function ShopFooter({
           return;
         }
         const payload = (await response.json()) as Partial<FooterColumnShift>;
-        const saved = normalizeFooterColumnShift(payload);
+        const saved = footerColumnShiftFromStoredNavOrder(normalizeFooterColumnShift(payload));
         shiftTouchedRef.current = true;
         shiftSavedRef.current = saved;
         shiftRef.current = saved;
@@ -426,6 +428,23 @@ export function ShopFooter({
             <div className="min-w-0 w-full">
             <div className="grid w-full max-w-full grid-cols-2 items-start justify-items-start gap-x-8 gap-y-4 sm:ms-auto sm:max-w-full sm:justify-self-end lg:grid-cols-[max-content_max-content_max-content] lg:gap-x-14">
             <FooterNavColumn
+              title={footerCopy.boutiqueColumn}
+              className="dingry-footer-col-shift"
+              style={columnShiftStyle(renderedColumnShift.boutique, renderedColumnShift.boutiqueY)}
+            >
+              <li>
+                <button type="button" onClick={() => goCatalogue()} className={boutiqueLinkClass}>
+                  {t("footer.navCollection")}
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => goAtelierCustom()} className={boutiqueLinkClass}>
+                  {t("nav.atelier")}
+                </button>
+              </li>
+            </FooterNavColumn>
+
+            <FooterNavColumn
               title={footerCopy.brandColumn}
               className="dingry-footer-col-shift max-sm:row-start-3"
               style={columnShiftStyle(renderedColumnShift.marque, renderedColumnShift.marqueY)}
@@ -443,23 +462,6 @@ export function ShopFooter({
               <li>
                 <button type="button" onClick={() => setContactOpen(true)} className={boutiqueLinkClass}>
                   {t("footer.navContact")}
-                </button>
-              </li>
-            </FooterNavColumn>
-
-            <FooterNavColumn
-              title={footerCopy.boutiqueColumn}
-              className="dingry-footer-col-shift"
-              style={columnShiftStyle(renderedColumnShift.boutique, renderedColumnShift.boutiqueY)}
-            >
-              <li>
-                <button type="button" onClick={() => goCatalogue()} className={boutiqueLinkClass}>
-                  {t("footer.navCollection")}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => goAtelierCustom()} className={boutiqueLinkClass}>
-                  {t("nav.atelier")}
                 </button>
               </li>
             </FooterNavColumn>

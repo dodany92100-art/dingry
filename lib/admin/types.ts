@@ -292,6 +292,8 @@ export type AdminOrder = {
   supabaseUserId?: string;
   /** Numéro de suivi transporteur (optionnel). */
   trackingNumber?: string;
+  /** Mode choisi au checkout (`la_poste` | `mondial_relay`). */
+  shippingMethod?: string;
 };
 
 /** Cadre vitrine lookbook · null = auto (emplacement moodboard). */

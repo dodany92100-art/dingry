@@ -1,5 +1,6 @@
 import type { AdminOrder } from "@/lib/admin/types";
 import type { CheckoutQuote } from "@/lib/checkout-quote";
+import { DEFAULT_DINGRY_SHIPPING_METHOD, parseDingryShippingMethod } from "@/lib/dingry-shipping-methods";
 import { sendCustomerOrderConfirmation } from "@/lib/order-confirmation-email";
 import { loadPayPalDraft, quoteFromDraft } from "@/lib/paypal-draft";
 import type { VerifiedPayPalPayment } from "@/lib/paypal-server";
@@ -22,13 +23,17 @@ export function paymentFromAdminOrder(order: AdminOrder): VerifiedPayPalPayment 
 }
 
 export function checkoutQuoteFallbackFromOrder(order: AdminOrder): CheckoutQuote {
+  const totalCents = Math.round(order.total * 100);
   return {
     lines: [],
-    totalCents: Math.round(order.total * 100),
+    totalCents,
     currency: "EUR",
     items: order.items,
     paypalItems: [],
     digest: "0".repeat(64),
+    shippingMethod: parseDingryShippingMethod(order.shippingMethod ?? DEFAULT_DINGRY_SHIPPING_METHOD),
+    shippingCents: 0,
+    merchandiseCents: totalCents,
     ...(order.customerPhone ? { customerPhone: order.customerPhone } : {}),
   };
 }

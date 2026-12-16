@@ -4,6 +4,11 @@ export const PERSONALIZATION_SURCHARGE_EUR = 5;
 /** Aligné sur `PERSONALIZATION_CART_MAX` (lib/shop-view) et checkout API. */
 export const STORED_CART_PERSONALIZATION_MAX = 80;
 const CART_KEY = "dingry-cart";
+const CART_PRODUCT_IMAGE_MAX = 2048;
+const CART_PRODUCT_NAME_MAX = 120;
+const CART_PRODUCT_VARIANT_MAX = 120;
+const CART_PRODUCT_DESCRIPTION_MAX = 800;
+const CART_PRODUCT_CATEGORY_MAX = 40;
 const CONFIRMATION_KEY = "dingry-checkout-confirmation";
 const PENDING_ORDER_KEY = "dingry-checkout-pending-order";
 
@@ -41,6 +46,55 @@ export function cartUnitPrice(item: StoredCartItem): number {
   return item.product.price + (item.personalization ? PERSONALIZATION_SURCHARGE_EUR : 0);
 }
 
+/** Produit sérialisable en sessionStorage (tolère champs CRM null / URLs longues). */
+export function normalizeShopProductForCart(product: ShopProduct): ShopProduct {
+  const id = typeof product.id === "number" && Number.isFinite(product.id) ? product.id : 0;
+  const price =
+    typeof product.price === "number" && Number.isFinite(product.price) ? product.price : 0;
+  return {
+    ...product,
+    id,
+    name: String(product.name ?? "").trim().slice(0, CART_PRODUCT_NAME_MAX),
+    variant: String(product.variant ?? "").slice(0, CART_PRODUCT_VARIANT_MAX),
+    price,
+    image: String(product.image ?? "").slice(0, CART_PRODUCT_IMAGE_MAX),
+    description: String(product.description ?? "").slice(0, CART_PRODUCT_DESCRIPTION_MAX),
+    category: String(product.category ?? "").trim().slice(0, CART_PRODUCT_CATEGORY_MAX),
+  };
+}
+
+function normalizeStoredCartItem(raw: unknown): StoredCartItem | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as Record<string, unknown>;
+  if (!item.product || typeof item.product !== "object") return null;
+  const product = normalizeShopProductForCart(item.product as ShopProduct);
+  if (!isShopProduct(product)) return null;
+
+  const size = typeof item.size === "string" ? item.size.trim() : "";
+  if (!size || size.length > 12) return null;
+
+  const qty = typeof item.qty === "number" ? item.qty : Number(item.qty);
+  if (!Number.isInteger(qty) || qty <= 0 || qty > 99) return null;
+
+  let personalization: string | undefined;
+  if (item.personalization !== undefined) {
+    if (typeof item.personalization !== "string") return null;
+    const perso = item.personalization.trim();
+    if (!perso || perso.length > STORED_CART_PERSONALIZATION_MAX) return null;
+    personalization = perso;
+  }
+
+  let selectedOption: string | undefined;
+  if (item.selectedOption !== undefined) {
+    if (typeof item.selectedOption !== "string") return null;
+    const opt = item.selectedOption.trim();
+    if (!opt || opt.length > 32) return null;
+    selectedOption = opt;
+  }
+
+  return { product, size, qty, ...(personalization ? { personalization } : {}), ...(selectedOption ? { selectedOption } : {}) };
+}
+
 function isShopProduct(value: unknown): value is ShopProduct {
   if (!value || typeof value !== "object") return false;
   const product = value as Record<string, unknown>;
@@ -57,7 +111,7 @@ function isShopProduct(value: unknown): value is ShopProduct {
     product.price >= 0 &&
     product.price < 100000 &&
     typeof product.image === "string" &&
-    product.image.length <= 500 &&
+    product.image.length <= CART_PRODUCT_IMAGE_MAX &&
     typeof product.description === "string" &&
     product.description.length <= 800 &&
     typeof product.category === "string" &&
@@ -65,29 +119,16 @@ function isShopProduct(value: unknown): value is ShopProduct {
   );
 }
 
-function isStoredCartItem(value: unknown): value is StoredCartItem {
-  if (!value || typeof value !== "object") return false;
-  const item = value as Record<string, unknown>;
-  const personalizationOk =
-    item.personalization === undefined ||
-    (typeof item.personalization === "string" &&
-      item.personalization.length > 0 &&
-      item.personalization.length <= STORED_CART_PERSONALIZATION_MAX);
-  const selectedOptionOk =
-    item.selectedOption === undefined ||
-    (typeof item.selectedOption === "string" && item.selectedOption.trim().length > 0 && item.selectedOption.length <= 32);
-  return (
-    isShopProduct(item.product) &&
-    typeof item.size === "string" &&
-    item.size.trim().length > 0 &&
-    item.size.length <= 12 &&
-    typeof item.qty === "number" &&
-    Number.isInteger(item.qty) &&
-    item.qty > 0 &&
-    item.qty <= 99 &&
-    personalizationOk &&
-    selectedOptionOk
-  );
+function normalizeStoredCart(cart: readonly StoredCartItem[]): StoredCartItem[] {
+  return cart
+    .map((line) =>
+      normalizeStoredCartItem({
+        ...line,
+        product: normalizeShopProductForCart(line.product),
+      }),
+    )
+    .filter((line): line is StoredCartItem => line !== null)
+    .slice(0, 50);
 }
 
 export function readStoredCart(): StoredCartItem[] {
@@ -96,7 +137,10 @@ export function readStoredCart(): StoredCartItem[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 50) return [];
-    return parsed.every(isStoredCartItem) ? parsed : [];
+    const normalized = parsed
+      .map((entry) => normalizeStoredCartItem(entry))
+      .filter((line): line is StoredCartItem => line !== null);
+    return normalized.length > 0 ? normalized : [];
   } catch {
     return [];
   }
@@ -104,11 +148,12 @@ export function readStoredCart(): StoredCartItem[] {
 
 export function writeStoredCart(cart: StoredCartItem[]): void {
   try {
-    if (cart.length === 0) {
+    const normalized = normalizeStoredCart(cart);
+    if (normalized.length === 0) {
       sessionStorage.removeItem(CART_KEY);
       return;
     }
-    sessionStorage.setItem(CART_KEY, JSON.stringify(cart));
+    sessionStorage.setItem(CART_KEY, JSON.stringify(normalized));
   } catch {
     // navigation privée : le panier reste en mémoire
   }

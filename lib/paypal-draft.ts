@@ -1,5 +1,11 @@
 import { normalizeCustomerPhone } from "@/lib/checkout-phone";
 import { checkoutDigest, parseCheckoutLines, type CheckoutLine, type CheckoutQuote } from "@/lib/checkout-quote";
+import {
+  DEFAULT_DINGRY_SHIPPING_METHOD,
+  parseDingryShippingMethod,
+  shippingFeeCents,
+  type DingryShippingMethod,
+} from "@/lib/dingry-shipping-methods";
 import { getSharedRedis } from "@/lib/ratelimit";
 
 /** Doit couvrir les réessais webhook PayPal (plusieurs jours). */
@@ -11,6 +17,9 @@ export type PayPalDraft = {
   currency: "EUR";
   items: string[];
   digest: string;
+  shippingMethod: DingryShippingMethod;
+  shippingCents: number;
+  merchandiseCents: number;
   customerPhone?: string;
 };
 
@@ -26,7 +35,8 @@ function parseDraft(value: unknown): PayPalDraft | null {
   if (typeof record.totalCents !== "number" || !Number.isInteger(record.totalCents)) return null;
   if (record.totalCents <= 0 || record.totalCents >= 10_000_000) return null;
   if (typeof record.digest !== "string" || !/^[a-f0-9]{64}$/.test(record.digest)) return null;
-  if (checkoutDigest(lines) !== record.digest) return null;
+  const shippingMethod = parseDingryShippingMethod(record.shippingMethod ?? DEFAULT_DINGRY_SHIPPING_METHOD);
+  if (checkoutDigest(lines, shippingMethod) !== record.digest) return null;
   if (!Array.isArray(record.items) || record.items.length !== lines.length) return null;
 
   const items: string[] = [];
@@ -42,12 +52,25 @@ function parseDraft(value: unknown): PayPalDraft | null {
     customerPhone = phone;
   }
 
+  const shippingCents =
+    typeof record.shippingCents === "number" && Number.isInteger(record.shippingCents)
+      ? record.shippingCents
+      : shippingFeeCents(shippingMethod);
+  const merchandiseCents =
+    typeof record.merchandiseCents === "number" && Number.isInteger(record.merchandiseCents)
+      ? record.merchandiseCents
+      : record.totalCents - shippingCents;
+  if (merchandiseCents <= 0 || merchandiseCents + shippingCents !== record.totalCents) return null;
+
   return {
     lines,
     totalCents: record.totalCents,
     currency: "EUR",
     items,
     digest: record.digest,
+    shippingMethod,
+    shippingCents,
+    merchandiseCents,
     ...(customerPhone ? { customerPhone } : {}),
   };
 }
@@ -60,6 +83,9 @@ export function quoteFromDraft(draft: PayPalDraft): CheckoutQuote {
     items: draft.items,
     paypalItems: [],
     digest: draft.digest,
+    shippingMethod: draft.shippingMethod,
+    shippingCents: draft.shippingCents,
+    merchandiseCents: draft.merchandiseCents,
     ...(draft.customerPhone ? { customerPhone: draft.customerPhone } : {}),
   };
 }
@@ -73,6 +99,9 @@ export async function savePayPalDraft(orderId: string, quote: CheckoutQuote): Pr
     currency: quote.currency,
     items: quote.items,
     digest: quote.digest,
+    shippingMethod: quote.shippingMethod,
+    shippingCents: quote.shippingCents,
+    merchandiseCents: quote.merchandiseCents,
     ...(quote.customerPhone ? { customerPhone: quote.customerPhone } : {}),
   });
   try {

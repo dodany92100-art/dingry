@@ -7,6 +7,7 @@ import {
   openPayPalApprovalPopup,
   PAYPAL_CHECKOUT_MSG,
 } from "@/lib/paypal-checkout-popup";
+import type { DingryShippingMethod } from "@/lib/dingry-shipping-methods";
 
 export type PayPalCartLine = {
   productId: number;
@@ -18,6 +19,7 @@ export type PayPalCartLine = {
 
 type PayPalPaymentButtonProps = {
   lines: PayPalCartLine[];
+  shippingMethod: DingryShippingMethod;
   customerPhone: string;
   /** Jeton au clic « Payer », pas dans le rendu. */
   getTurnstileToken: () => string | null;
@@ -46,6 +48,7 @@ function Spinner({ light = false }: { light?: boolean }) {
 
 export function PayPalPaymentButton({
   lines,
+  shippingMethod,
   customerPhone,
   getTurnstileToken,
   onAfterCreateFailure,
@@ -111,7 +114,13 @@ export function PayPalPaymentButton({
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intent: "create", token: turnstileToken, lines, customerPhone }),
+        body: JSON.stringify({
+          intent: "create",
+          token: turnstileToken,
+          lines,
+          shippingMethod,
+          customerPhone,
+        }),
       });
       const payload = (await response.json().catch(() => null)) as {
         approvalUrl?: string;

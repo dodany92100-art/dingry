@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   clampFooterColumnShift,
   footerColumnShiftForVitrine,
+  footerColumnShiftFromStoredNavOrder,
+  footerColumnShiftToStoredNavOrder,
   normalizeFooterColumnShift,
 } from "./footer-column-shift";
 
@@ -28,6 +30,14 @@ describe("footer column shift", () => {
     expect(vitrine.boutiqueY).toBe(0);
     expect(vitrine.marque).toBe(16);
     expect(footerColumnShiftForVitrine(raw, { previewTuning: true })).toEqual(raw);
+  });
+
+  it("permute marque/boutique entre stockage et vitrine boutique-first", () => {
+    const stored = normalizeFooterColumnShift({ marque: 40, boutique: -12, marqueY: 3, boutiqueY: -5 });
+    const ui = footerColumnShiftFromStoredNavOrder(stored);
+    expect(ui.boutique).toBe(40);
+    expect(ui.marque).toBe(-12);
+    expect(footerColumnShiftToStoredNavOrder(ui)).toEqual(stored);
   });
 
   it("ignore une valeur illisible", () => {

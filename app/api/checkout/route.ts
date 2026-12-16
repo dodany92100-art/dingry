@@ -3,6 +3,7 @@ import type { AdminOrder } from "@/lib/admin/types";
 import { StoreUnavailableError } from "@/lib/admin/store";
 import { customerPhoneFromBody } from "@/lib/checkout-phone";
 import { parseCheckoutLines, quoteCheckout, type CheckoutQuote } from "@/lib/checkout-quote";
+import { shippingMethodCartLabel, shippingMethodFromBody } from "@/lib/dingry-shipping-methods";
 import { StockCheckoutError } from "@/lib/stock";
 import { loadPayPalDraft, quoteFromDraft, savePayPalDraft } from "@/lib/paypal-draft";
 import { isPayPalOrderId } from "@/lib/paypal-order-id";
@@ -271,9 +272,10 @@ export async function POST(request: Request) {
     return checkoutErrorResponse(CHECKOUT_CODES.INVALID, "Commande invalide.", 400, { log: { intent } });
   }
 
+  const shippingMethod = shippingMethodFromBody(body);
   let quote: CheckoutQuote | null = null;
   try {
-    quote = await quoteCheckout(lines);
+    quote = await quoteCheckout(lines, { shippingMethod });
   } catch (error) {
     if (error instanceof StockCheckoutError) {
       return checkoutErrorResponse(CHECKOUT_CODES.STOCK, error.message, error.status, { log: { intent } });
@@ -301,6 +303,10 @@ export async function POST(request: Request) {
     return jsonNoStore({
       currency: quote.currency,
       totalCents: quote.totalCents,
+      shippingMethod: quote.shippingMethod,
+      shippingCents: quote.shippingCents,
+      shippingLabel: shippingMethodCartLabel(quote.shippingMethod),
+      merchandiseCents: quote.merchandiseCents,
       lines: quote.lines.map((line, index) => ({
         label: quote.items[index] ?? "",
         size: line.size,

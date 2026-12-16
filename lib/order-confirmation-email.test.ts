@@ -110,6 +110,9 @@ describe("order-confirmation-email", () => {
       items: ["TEE — Marseille — L ×1"],
       paypalItems: [],
       digest: "b".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 4000,
     };
 
     const lines = await buildOrderConfirmationLines(baseOrder(), quote);
@@ -141,6 +144,9 @@ describe("order-confirmation-email", () => {
       items: ["Libellé stocké CRM"],
       paypalItems: [],
       digest: "c".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     const lines = await buildOrderConfirmationLines(order, quote);
@@ -159,6 +165,9 @@ describe("order-confirmation-email", () => {
       items: ["x"],
       paypalItems: [],
       digest: "d".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     await sendCustomerOrderConfirmation({ ...baseOrder(), email: "—" }, payment, quote);
@@ -189,6 +198,9 @@ describe("order-confirmation-email", () => {
       items: ["x"],
       paypalItems: [],
       digest: "h".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     await sendCustomerOrderConfirmation(baseOrder(), payment, quote);
@@ -221,6 +233,9 @@ describe("order-confirmation-email", () => {
       items: ["x"],
       paypalItems: [],
       digest: "e".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     await sendCustomerOrderConfirmation(baseOrder(), payment, quote);
@@ -256,6 +271,9 @@ describe("order-confirmation-email", () => {
       items: ["x"],
       paypalItems: [],
       digest: "g".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     const task = orderConfirmation.sendCustomerOrderConfirmationForPersist(baseOrder(), payment, quote);
@@ -288,6 +306,9 @@ describe("order-confirmation-email", () => {
       items: ["x"],
       paypalItems: [],
       digest: "f".repeat(64),
+      shippingMethod: "la_poste",
+      shippingCents: 0,
+      merchandiseCents: 1000,
     };
 
     await sendCustomerOrderConfirmation(baseOrder(), payment, quote);

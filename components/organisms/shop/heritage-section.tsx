@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { DINGRY_HERITAGE_FOUNDER_SRC, DINGRY_ORIGINES_BAND_PORTRAIT_SRC } from "@/lib/dingry-brand";
+import {
+  DINGRY_HERITAGE_FOUNDER_SRC,
+  DINGRY_HERITAGE_MODE_VISUAL_SRC,
+  DINGRY_HERITAGE_MUSIC_VISUAL_SRC,
+  DINGRY_ORIGINES_BAND_PORTRAIT_SRC,
+} from "@/lib/dingry-brand";
 import { DINGRY_HERITAGE_CHRONOLOGY } from "@/lib/dingry-heritage-content";
 import { useTranslation } from "@/hooks/use-translation";
 import { useShopStorefrontCopy } from "@/hooks/shop-storefront-copy-context";
@@ -84,26 +89,148 @@ function HeritageArticleLine({ line }: { line: string }) {
   return <p className={styles.articleP}>{line}</p>;
 }
 
-function HeritageArticleProse({ text, className }: { text: string; className?: string }) {
+type HeritageArticleBlock = { lines: string[] };
+
+function parseHeritageArticleBlocks(text: string): HeritageArticleBlock[] {
   const normalized = text.replace(/\r\n/g, "\n").replace(ARTICLE_TITLE_SPLIT_RE, "\n\n");
-  const blocks = normalized
+  return normalized
     .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter((block) => block.length > 0);
+    .map((block) =>
+      block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0),
+    )
+    .filter((lines) => lines.length > 0)
+    .map((lines) => ({ lines }));
+}
+
+type FounderChapterVisualSlot = {
+  src?: string;
+  alt: string;
+  caption: string;
+  ratio: "16/9" | "4/5";
+};
+
+function founderChapterVisualAfterHeading(
+  heading: string,
+  visuals: {
+    musicAlt: string;
+    musicCaption: string;
+    modeAlt: string;
+    modeCaption: string;
+  },
+): FounderChapterVisualSlot | null {
+  const line = heading.trim();
+  if (/^la musique\s*[-—]/i.test(line)) {
+    return {
+      src: DINGRY_HERITAGE_MUSIC_VISUAL_SRC,
+      alt: visuals.musicAlt,
+      caption: visuals.musicCaption,
+      ratio: "16/9",
+    };
+  }
+  if (/^la mode\s*[-—]/i.test(line)) {
+    return {
+      src: DINGRY_HERITAGE_MODE_VISUAL_SRC,
+      alt: visuals.modeAlt,
+      caption: visuals.modeCaption,
+      ratio: "4/5",
+    };
+  }
+  if (/^une vision qui évolue/i.test(line)) {
+    return {
+      alt: "Vision créative — espace photo",
+      caption: "Une vision qui évolue — espace photo",
+      ratio: "16/9",
+    };
+  }
+  if (/^dingry\s*[-—]\s*un nouveau chapitre/i.test(line)) {
+    return {
+      alt: "DINGRY — espace photo",
+      caption: "DINGRY — espace photo",
+      ratio: "4/5",
+    };
+  }
+  return null;
+}
+
+function firstHeadingInBlock(block: HeritageArticleBlock): string | null {
+  for (const line of block.lines) {
+    if (isHeadingLine(line)) return line;
+  }
+  return null;
+}
+
+function HeritageDetailChapterVisual({ slot }: { slot: FounderChapterVisualSlot }) {
+  const ratioClass = slot.ratio === "16/9" ? styles.detailChapterVisualRatio169 : styles.detailChapterVisualRatio45;
+  return (
+    <figure className={styles.detailChapterVisual}>
+      {slot.src ? (
+        <img
+          src={slot.src}
+          alt={slot.alt}
+          className={`${styles.detailChapterVisualMedia} ${ratioClass}`}
+          loading="lazy"
+        />
+      ) : (
+        <div
+          className={`${styles.detailChapterVisualPlaceholder} ${ratioClass}`}
+          role="img"
+          aria-label={slot.alt}
+        >
+          <span className={styles.detailChapterVisualPlaceholderLabel}>Espace photo</span>
+        </div>
+      )}
+      <figcaption className={styles.detailChapterVisualCaption}>{slot.caption}</figcaption>
+    </figure>
+  );
+}
+
+function HeritageArticleProse({ text, className }: { text: string; className?: string }) {
+  const blocks = parseHeritageArticleBlocks(text);
+  return (
+    <div className={className ?? undefined}>
+      {blocks.map((block, index) => (
+        <section key={`${index}-${block.lines[0]?.slice(0, 24)}`} className={styles.articleSection}>
+          {block.lines.map((line) => (
+            <HeritageArticleLine key={line} line={line} />
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function HeritageFounderDetailProse({
+  text,
+  className,
+  visuals,
+}: {
+  text: string;
+  className?: string;
+  visuals: {
+    musicAlt: string;
+    musicCaption: string;
+    modeAlt: string;
+    modeCaption: string;
+  };
+}) {
+  const blocks = parseHeritageArticleBlocks(text);
   return (
     <div className={className ?? undefined}>
       {blocks.map((block, index) => {
-        const lines = block
-          .split("\n")
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0);
-        if (lines.length === 0) return null;
+        const heading = firstHeadingInBlock(block);
+        const visualSlot = heading ? founderChapterVisualAfterHeading(heading, visuals) : null;
         return (
-          <section key={`${index}-${lines[0]?.slice(0, 24)}`} className={styles.articleSection}>
-            {lines.map((line) => (
-              <HeritageArticleLine key={line} line={line} />
-            ))}
-          </section>
+          <Fragment key={`${index}-${block.lines[0]?.slice(0, 24)}`}>
+            <section className={styles.articleSection}>
+              {block.lines.map((line) => (
+                <HeritageArticleLine key={line} line={line} />
+              ))}
+            </section>
+            {visualSlot ? <HeritageDetailChapterVisual slot={visualSlot} /> : null}
+          </Fragment>
         );
       })}
     </div>
@@ -439,7 +566,11 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
           <HeritageArticleProse text={founderCardText} className={styles.previewStoryBody} />
           {founderOpen && founderHasMore ? (
             <article id="origines-fondateur" className={styles.detailChunk}>
-              <HeritageArticleProse text={founderExpandedBody} className={styles.detailBody} />
+              <HeritageFounderDetailProse
+                text={founderExpandedBody}
+                className={styles.detailBody}
+                visuals={dict.heritage.visuals}
+              />
             </article>
           ) : null}
           {founderHasMore ? (

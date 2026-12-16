@@ -65,25 +65,25 @@ function LegalDocPanel({
         </p>
         <h2
           id="legal-modal-title"
-          className="mt-2 text-lg font-normal uppercase tracking-[0.06em] text-[#161616] md:text-xl"
+          className="mt-2 text-lg font-bold uppercase tracking-[0.06em] text-[#161616] md:text-xl"
         >
           {document.title}
         </h2>
-        <p className="mt-2 text-xs font-normal leading-relaxed text-black/50">{document.subtitle}</p>
+        <p className="mt-2 text-justify text-xs font-normal leading-relaxed text-black/50">{document.subtitle}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 md:p-8">
         <div className="space-y-6">
           {document.sections.map((section) => (
             <section key={section.heading}>
-              <h3 className="text-sm font-normal uppercase tracking-[0.08em] text-black/75">
+              <h3 className="text-sm font-bold uppercase tracking-[0.08em] text-black/75">
                 {section.heading}
               </h3>
-              <p className="mt-2 text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
+              <p className="mt-2 text-justify text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
             </section>
           ))}
         </div>
         {showLegalClosing ? (
-          <p className="relative mt-8 block border-t border-black/12 pt-4 text-sm font-normal tracking-normal text-black/80 normal-case">
+          <p className="relative mt-8 block border-t border-black/12 pt-4 text-justify text-sm font-normal tracking-normal text-black/80 normal-case">
             {legalClosing}
           </p>
         ) : null}

@@ -180,7 +180,9 @@ function LookbookCollageMatrixSlots({
         const hoverLabel = pieceHoverLabel(slide, linkedProduct, shopTheLookLabel);
         const collageInner = (
           <span className={styles.collageInner}>
-            {adminAdjust ? <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} /> : null}
+            {adminAdjust ? (
+              <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} mediaUrl={slide.image} />
+            ) : null}
             {isVideo ? (
               <LookbookMoodboardVideo
                 className={styles.collageMedia ?? ""}
@@ -242,12 +244,20 @@ function LookbookCollageMatrixSlots({
 function LookbookPhoneAdminSlotBadge({
   adminAdjust,
   slideId,
+  mediaUrl,
 }: {
   adminAdjust: boolean;
   slideId?: string | null;
+  mediaUrl?: string | null;
 }) {
   if (!adminAdjust) return null;
-  return <LookbookCollageAdminSlotBadge slotId={LOOKBOOK_PHONE_COLLAGE_SLOT_ID} slideId={slideId} />;
+  return (
+    <LookbookCollageAdminSlotBadge
+      slotId={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
+      slideId={slideId}
+      mediaUrl={mediaUrl}
+    />
+  );
 }
 
 /** Vidéo collage : lecture au survol ou quand la tuile est au centre du viewport. */
@@ -295,7 +305,7 @@ function LookbookMoodboardVideo({
       muted
       playsInline
       loop
-      preload="metadata"
+      preload="none"
       aria-label={title}
       onMouseEnter={() => {
         hoverRef.current = true;
@@ -474,7 +484,8 @@ export function LookbookCatalogStrip({
           <p
             className={cn(
               DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
-              `dingry-section-eyebrow m-0 ${styles.eyebrow}`,
+              "dingry-gold-foil-text dingry-catalog-collection-eyebrow m-0",
+              styles.eyebrow,
               styles.headerShift,
             )}
             style={headerShift.shiftBlockStyle("eyebrow")}
@@ -493,6 +504,7 @@ export function LookbookCatalogStrip({
           <h2
             className={cn(
               DINGRY_ADMIN_TUNE_SHIFT_TARGET_CLASS,
+              "dingry-gold-foil-text",
               styles.subtitleHeading,
               styles.headerShift,
             )}
@@ -567,7 +579,11 @@ export function LookbookCatalogStrip({
                 data-slot-id={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
                 {...(phoneSlide ? { "data-lookbook-slide-id": phoneSlide.id } : {})}
               >
-                <LookbookPhoneAdminSlotBadge adminAdjust={adminAdjust} slideId={phoneSlide?.id} />
+                <LookbookPhoneAdminSlotBadge
+                  adminAdjust={adminAdjust}
+                  slideId={phoneSlide?.id}
+                  mediaUrl={phoneSlide?.image}
+                />
                 <div className={styles.phoneInner}>
                   {phoneSlide ? (
                     phoneIsVideo ? (
@@ -679,7 +695,11 @@ export function LookbookCatalogStrip({
                 data-slot-id={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
                 {...(phoneSlide ? { "data-lookbook-slide-id": phoneSlide.id } : {})}
               >
-                <LookbookPhoneAdminSlotBadge adminAdjust={adminAdjust} slideId={phoneSlide?.id} />
+                <LookbookPhoneAdminSlotBadge
+                  adminAdjust={adminAdjust}
+                  slideId={phoneSlide?.id}
+                  mediaUrl={phoneSlide?.image}
+                />
                 <div className={styles.phoneInner}>
                   {phoneSlide ? (
                     phoneIsVideo ? (

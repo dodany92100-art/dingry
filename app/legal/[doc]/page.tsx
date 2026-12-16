@@ -45,22 +45,22 @@ export default async function LegalDocPage({ params }: PageProps) {
           <LegalDocumentLetterhead />
         </div>
       </header>
-      <h1 className="mt-6 text-lg font-normal uppercase tracking-[0.06em] text-[#161616] md:text-xl">
+      <h1 className="mt-6 text-lg font-bold uppercase tracking-[0.06em] text-[#161616] md:text-xl">
         {content.title}
       </h1>
-      <p className="mt-2 text-sm font-normal text-black/50">{content.subtitle}</p>
+      <p className="mt-2 text-justify text-sm font-normal text-black/50">{content.subtitle}</p>
       <div className="mt-8 space-y-6">
         {content.sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="text-sm font-normal uppercase tracking-[0.08em] text-black/75">
+            <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-black/75">
               {section.heading}
             </h2>
-            <p className="mt-2 text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
+            <p className="mt-2 text-justify text-sm font-normal leading-relaxed text-black/65">{section.body}</p>
           </section>
         ))}
       </div>
       {CLOSING_DOCS.has(doc) ? (
-        <p className="mt-8 border-t border-black/12 pt-4 text-sm font-normal text-black/80">
+        <p className="mt-8 border-t border-black/12 pt-4 text-justify text-sm font-normal text-black/80">
           {DINGRY_LEGAL_CLOSING}
         </p>
       ) : null}

@@ -48,6 +48,10 @@
 .eyebrow {
   align-self: flex-start;
   text-align: left;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.35;
+  text-transform: uppercase;
 }
 
 .brandMarkLogo {
@@ -79,7 +83,6 @@
   letter-spacing: 0.2em;
   line-height: 1.15;
   text-transform: uppercase;
-  color: #fff;
   white-space: nowrap;
 }
 

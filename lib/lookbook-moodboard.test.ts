@@ -107,9 +107,9 @@ describe("lookbook-moodboard", () => {
     expect(rightSlots.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("22 emplacements montage distincts", () => {
-    expect(LOOKBOOK_MONTAGE_SLOTS).toHaveLength(22);
-    expect(LOOKBOOK_MATRIX_SLOT_COUNT).toBe(22);
+  it("28 emplacements montage distincts", () => {
+    expect(LOOKBOOK_MONTAGE_SLOTS).toHaveLength(28);
+    expect(LOOKBOOK_MATRIX_SLOT_COUNT).toBe(28);
     const a = collageSlotForIndex(0, 12);
     const b = collageSlotForIndex(1, 12);
     expect(`${a.top}|${a.left}`).not.toBe(`${b.top}|${b.left}`);

@@ -30,6 +30,20 @@ const tee: ShopProduct = {
 };
 
 describe("readStoredCart", () => {
+  it("tolère un produit CRM avec description null", () => {
+    const broken = {
+      product: { ...tee, description: null },
+      size: "M",
+      qty: 1,
+      personalization: "PARIS — T-shirt blanc #11 (recto)",
+    };
+    sessionStorage.setItem("dingry-cart", JSON.stringify([broken]));
+    const loaded = readStoredCart();
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0]?.product.description).toBe("");
+    writeStoredCart([]);
+  });
+
   it("conserve une personnalisation CRM (ligne > 28 car.)", () => {
     const perso =
       "LYON — T-shirt blanc #11 (recto) · #000000 · 0.56rem".slice(0, 80);

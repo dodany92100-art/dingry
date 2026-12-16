@@ -11,6 +11,9 @@ const quote: CheckoutQuote = {
   items: ["T ×1"],
   paypalItems: [],
   digest: "a".repeat(64),
+  shippingMethod: "mondial_relay",
+  shippingCents: 490,
+  merchandiseCents: 510,
 };
 
 const payment: VerifiedPayPalPayment = {

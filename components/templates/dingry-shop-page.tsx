@@ -49,7 +49,11 @@ import {
 } from "@/lib/atelier-custom-config";
 import { PERSONALIZABLE_PRODUCT_ID, PRODUCTS } from "@/lib/shop-data";
 import { OAUTH_URL_QUERY_KEYS, hasSupabaseOAuthQuery, searchWithoutOAuthQuery } from "@/lib/auth/scrub-public-oauth-query";
-import { buildRelativeUrl, stashAuthCallbackNext } from "@/lib/alto-last-public-url";
+import {
+  buildRelativeUrl,
+  consumeAuthCallbackNext,
+  stashAuthCallbackNext,
+} from "@/lib/alto-last-public-url";
 import { shopBasePathFromPathname, shopHref } from "@/lib/shop-base-path";
 import { bannerConfiguratorInitialLabel } from "@/lib/custom-city-banner";
 import { toggleCatalogWishlistFavorite } from "@/lib/shop/catalog-wishlist-toggle";
@@ -422,16 +426,28 @@ function DingryShopPageInner() {
     setPersonalizeOpen(false);
     if (!shopAuth.user) {
       stashAuthCallbackNext("/checkout");
-      openAuth("Enregistrez votre personnalisation avec votre compte DINGRY.");
     }
   }
 
-  function goToCheckout() {
+  const goToCheckout = useCallback(() => {
     if (catalogState === "error") return;
     cart.persist();
+    if (!shopAuth.user) {
+      stashAuthCallbackNext("/checkout");
+      openAuth("Connectez-vous pour finaliser votre commande personnalisée.");
+      return;
+    }
     cart.setOpen(false);
     router.push("/checkout");
-  }
+  }, [cart, catalogState, openAuth, router, shopAuth.user]);
+
+  const onAuthAuthenticatedAfterPersonalize = useCallback(() => {
+    const next = consumeAuthCallbackNext("");
+    if (!next.includes("checkout")) return;
+    cart.persist();
+    cart.setOpen(false);
+    router.push(next);
+  }, [cart, router]);
 
   function openCart() {
     if (cart.count > 0) {
@@ -629,6 +645,7 @@ function DingryShopPageInner() {
         accountUser={shopAuth.user ? { email: shopAuth.user.email } : null}
         accessToken={shopAuth.session?.access_token ?? null}
         onSignOut={shopAuth.signOut}
+        onAuthenticated={onAuthAuthenticatedAfterPersonalize}
         onClose={() => {
           setAuthOpen(false);
           setAuthReason(undefined);

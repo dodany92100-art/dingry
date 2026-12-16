@@ -2,13 +2,15 @@
 
 import {
   lookbookAdminCollageSlotHref,
-  lookbookCollageSlotBadgeLabel,
+  lookbookCollageSlotAdminBadgeLabel,
 } from "@/lib/lookbook-collage-slot";
 import styles from "./lookbook-collage-admin-slot-badge.module.css";
 
 type LookbookCollageAdminSlotBadgeProps = {
   slotId: string;
   slideId?: string | null;
+  /** URL slide (photo ou .mp4/.webm) · libellé admin P/V. */
+  mediaUrl?: string | null;
   className?: string;
   onNavigate?: () => void;
 };
@@ -16,10 +18,11 @@ type LookbookCollageAdminSlotBadgeProps = {
 export function LookbookCollageAdminSlotBadge({
   slotId,
   slideId = null,
+  mediaUrl = null,
   className,
   onNavigate,
 }: LookbookCollageAdminSlotBadgeProps) {
-  const label = lookbookCollageSlotBadgeLabel(slotId);
+  const label = lookbookCollageSlotAdminBadgeLabel(slotId, mediaUrl);
 
   return (
     <button

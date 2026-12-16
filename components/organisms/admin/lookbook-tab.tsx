@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { GripVertical, Upload } from "lucide-react";
 import type { AdminLookbookSlideView } from "@/lib/admin/types";
 import { LOOKBOOK_BATCH_UPLOAD_MAX } from "@/lib/admin/lookbook-limits";
+import { LOOKBOOK_VIDEO_GUIDANCE } from "@/lib/lookbook-collage-slot";
 import { AdminReorderSurface } from "@/components/organisms/admin/admin-reorder-surface";
 import { LookbookSitePreview } from "@/components/organisms/admin/lookbook-site-preview";
 
@@ -69,7 +70,12 @@ export function LookbookTab({
           <p className="text-[10px] uppercase tracking-[0.22em] text-white/40">Lookbook boutique</p>
           <p className="mt-1 max-w-md text-[10px] leading-relaxed tracking-[0.08em] text-white/30">
             Importez jusqu&apos;à {LOOKBOOK_BATCH_UPLOAD_MAX} visuels en une fois (JPG/PNG → WebP · 8 Mo max) · ordre =
-            moodbook vitrine (1 = cadre mobile). Cadre / format par visuel via Modifier · aperçu à droite.
+            moodboard vitrine (1 = cadre mobile). Cadre / format par visuel via Modifier · aperçu à droite.
+          </p>
+          <p className="mt-1.5 max-w-lg text-[9px] leading-relaxed tracking-[0.06em] text-white/22">
+            Vidéos : {LOOKBOOK_VIDEO_GUIDANCE.container} · {LOOKBOOK_VIDEO_GUIDANCE.phoneEncart} ·{" "}
+            {LOOKBOOK_VIDEO_GUIDANCE.collageEncart}. Pas d&apos;upload vidéo dans le CRM (URL .mp4/.webm en base
+            uniquement). Sur la vitrine admin : cadres #00–#28, suffixe P photo / V vidéo.
           </p>
           <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/55">
             {ordered.length} visuel{ordered.length > 1 ? "s" : ""} en ligne
