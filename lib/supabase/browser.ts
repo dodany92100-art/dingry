@@ -20,7 +20,8 @@ export function getSupabaseBrowser(): SupabaseClient | null {
       flowType: "pkce",
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true,
+      // Échange PKCE uniquement sur `app/auth/callback` (évite course / double consommation du `code`).
+      detectSessionInUrl: false,
       experimental: { appendPkceFlowIdToRedirects: true },
     },
   });

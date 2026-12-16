@@ -32,7 +32,7 @@ const REDIRECT_URLS = [
 ];
 
 const body = {
-  site_url: "https://www.dingry.com/websitedx",
+  site_url: "https://www.dingry.com/",
   uri_allow_list: REDIRECT_URLS.join(","),
 };
 

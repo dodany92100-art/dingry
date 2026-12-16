@@ -11,6 +11,7 @@ import {
   isAllowedEmailOtpType,
   logAuthCallbackFailure,
   scanAuthCallbackUrl,
+  exchangePkceCodeOnce,
   verifyEmailOtpOnce,
 } from "@/lib/auth/auth-callback-oauth";
 import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
@@ -178,7 +179,18 @@ function AuthCallbackContent() {
       };
     }
 
-    if (hasCode || hasHash) {
+    if (scan.hasCode && scan.code) {
+      const cleanupHandoff = runEmailHandoff(
+        exchangePkceCodeOnce(client, scan.code, scan.pkceFlowId),
+        "exchange_pkce",
+      );
+      return () => {
+        cancelled = true;
+        cleanupHandoff();
+      };
+    }
+
+    if (hasHash) {
       const cleanupWait = waitForUrlSession();
       return () => {
         cancelled = true;
