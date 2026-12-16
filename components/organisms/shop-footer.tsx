@@ -6,7 +6,12 @@ import { DingryLogo } from "@/components/atoms/dingry-logo";
 import { DingryLegalDocModal } from "@/components/molecules/dingry-legal-doc-modal";
 import Link from "next/link";
 import { DingryNewsletterForm } from "@/components/molecules/dingry-newsletter-form";
-import { DINGRY_LEGAL_CLOSING } from "@/lib/dingry-legal";
+import {
+  DINGRY_LEGAL_CLOSING,
+  DINGRY_LEGAL_FOOTER_MAJ_DATE,
+  dingryLegalVersionMajEn,
+  dingryLegalVersionMajFr,
+} from "@/lib/dingry-legal";
 import { legalDocumentsForLocale, type LegalDocId } from "@/lib/legal-placeholders";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePathname, useRouter } from "next/navigation";
@@ -65,12 +70,14 @@ function FooterNavColumn({
   id,
   title,
   children,
+  note,
   className = "",
   style,
 }: {
   id?: string;
   title: string;
   children: ReactNode;
+  note?: string;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -78,6 +85,7 @@ function FooterNavColumn({
     <div id={id} className={`flex flex-col items-start text-left ${className}`} style={style}>
       <p className="dingry-footer-eyebrow dingry-footer-col-eyebrow dingry-gold-foil-text mb-2">{title}</p>
       <ul className="space-y-1.5">{children}</ul>
+      {note ? <p className="dingry-footer-legal-maj mt-3 max-w-[16rem]">{note}</p> : null}
     </div>
   );
 }
@@ -206,6 +214,10 @@ export function ShopFooter({
   const legalBundle = legalDocumentsForLocale(locale);
   const activeLegal = legalDoc ? legalBundle[legalDoc] : null;
   const legalClosing = locale === "en" ? t("footer.legalClosing") : DINGRY_LEGAL_CLOSING;
+  const legalFooterMajLine =
+    locale === "en"
+      ? dingryLegalVersionMajEn(DINGRY_LEGAL_FOOTER_MAJ_DATE)
+      : dingryLegalVersionMajFr(DINGRY_LEGAL_FOOTER_MAJ_DATE);
 
   useEffect(() => {
     let cancelled = false;
@@ -480,6 +492,7 @@ export function ShopFooter({
             <FooterNavColumn
               id="mentions-legales"
               title={footerCopy.legalColumn}
+              note={legalFooterMajLine}
               className="dingry-footer-col-shift max-sm:col-start-2 max-sm:row-start-3"
               style={columnShiftStyle(renderedColumnShift.legal, renderedColumnShift.legalY)}
             >

@@ -8,6 +8,7 @@ import {
   R2_LOOKBOOK_STAGING_FOLDER,
   type AdminImageUploadResponse,
 } from "@/lib/client/admin-upload-image";
+import { formatLookbookError, LOOKBOOK_ERROR } from "@/lib/admin/lookbook-errors";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import type { SaveLookbookResult } from "./hooks/use-admin-lookbook";
 import { useAdminUploadGuard } from "./hooks/use-admin-upload-guard";
@@ -65,7 +66,7 @@ export function LookbookEditorModal({
     const result = await prepareAndUploadAdminImage(file, { folder, contentImage: true });
     setConvertingImage(false);
     if (!result.ok) {
-      setFormError(result.error);
+      setFormError(formatLookbookError(result.error, LOOKBOOK_ERROR.CLIENT_IMAGE));
       setImageFile(null);
       setPreuploaded(priorPreuploaded);
       setImagePreview(priorPreview);
@@ -84,15 +85,17 @@ export function LookbookEditorModal({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!title.trim()) {
-      setFormError("Le titre est requis.");
+      setFormError(formatLookbookError("Le titre est requis.", LOOKBOOK_ERROR.CLIENT_TITLE));
       return;
     }
     if (convertingImage) {
-      setFormError("Attendez la fin de l’upload R2 avant d’enregistrer.");
+      setFormError(
+        formatLookbookError("Attendez la fin de l’upload R2 avant d’enregistrer.", LOOKBOOK_ERROR.CLIENT_WAIT_UPLOAD),
+      );
       return;
     }
     if (!editingId && !imageFile && !preuploaded?.url) {
-      setFormError("Une image est requise.");
+      setFormError(formatLookbookError("Une image est requise.", LOOKBOOK_ERROR.IMAGE_REQUIRED));
       return;
     }
     setSaving(true);

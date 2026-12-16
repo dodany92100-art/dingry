@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { loadStoreReadOnly, publicLookbookSlides, StoreUnavailableError } from "@/lib/admin/store";
 import type { LookbookFrameStyle, LookbookPieceAspect } from "@/lib/admin/types";
-import { listSupabaseLookbookSlides } from "@/lib/supabase/lookbook-slides";
-import { isSupabaseStoreEnabled } from "@/lib/supabase/server";
+import { jsonNoStore } from "@/lib/http";
 
 export const runtime = "nodejs";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 function toPublicSlide(slide: {
   id: string;
@@ -27,21 +26,16 @@ function toPublicSlide(slide: {
 
 export async function GET() {
   try {
-    if (isSupabaseStoreEnabled()) {
-      const slides = await listSupabaseLookbookSlides({ activeOnly: true });
-      return NextResponse.json({
-        slides: slides.map(toPublicSlide),
-      });
-    }
     const store = await loadStoreReadOnly();
     const slides = [...publicLookbookSlides(store)]
       .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map(toPublicSlide);
-    return NextResponse.json({ slides });
+      .map(toPublicSlide)
+      .filter((slide) => slide.image.trim().length > 0);
+    return jsonNoStore({ slides });
   } catch (error) {
     if (error instanceof StoreUnavailableError) {
-      return NextResponse.json({ error: "Lookbook momentanément indisponible." }, { status: 503 });
+      return jsonNoStore({ error: "Lookbook momentanément indisponible." }, { status: 503 });
     }
-    return NextResponse.json({ error: "Lookbook momentanément indisponible." }, { status: 500 });
+    return jsonNoStore({ error: "Lookbook momentanément indisponible." }, { status: 500 });
   }
 }

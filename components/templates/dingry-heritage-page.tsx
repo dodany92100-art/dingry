@@ -70,12 +70,8 @@ function DingryHeritagePageInner() {
   }, []);
 
   const openCart = useCallback(() => {
-    if (cart.count > 0) {
-      goToCheckout();
-      return;
-    }
     cart.setOpen(true);
-  }, [cart, goToCheckout]);
+  }, [cart]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;

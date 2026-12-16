@@ -1,4 +1,9 @@
 {
+  "auth": {
+    "drawer": {
+      "loginOptional": "Ou connectez-vous (optionnel)"
+    }
+  },
   "cart": {
     "paymentMethodsAria": "Moyens de paiement acceptés",
     "drawer": {

@@ -5,6 +5,8 @@ import {
   lookbookAdminCollageSlotHref,
   lookbookCollageSlotAdminBadgeLabel,
   lookbookCollageSlotBadgeLabel,
+  lookbookCrmListAdminBadgeLabel,
+  lookbookCrmListNumberBySlideId,
 } from "@/lib/lookbook-collage-slot";
 
 describe("lookbook-collage-slot", () => {
@@ -18,8 +20,18 @@ describe("lookbook-collage-slot", () => {
     expect(lookbookCollageSlotAdminBadgeLabel("00", "https://cdn/clip.mp4")).toBe("#00 · V");
   });
 
+  it("aligne vitrine admin et CRM (1, 2, 3…)", () => {
+    const map = lookbookCrmListNumberBySlideId([
+      { id: "a" },
+      { id: "b" },
+    ]);
+    expect(map.get("a")).toBe(1);
+    expect(map.get("b")).toBe(2);
+    expect(lookbookCrmListAdminBadgeLabel(12, "https://cdn/x.webp")).toBe("12 · P");
+  });
+
   it("construit l’URL admin lookbook", () => {
-    expect(lookbookAdminCollageSlotHref("03")).toBe("/admin?tab=vitrine&section=lookbook&lookbookSlot=03");
-    expect(lookbookAdminCollageSlotHref("03", "slide-abc")).toContain("lookbookSlide=slide-abc");
+    expect(lookbookAdminCollageSlotHref(3, "slide-abc")).toContain("lookbookList=3");
+    expect(lookbookAdminCollageSlotHref(3, "slide-abc")).toContain("lookbookSlide=slide-abc");
   });
 });

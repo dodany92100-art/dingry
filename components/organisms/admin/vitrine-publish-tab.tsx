@@ -30,7 +30,7 @@ import { VitrineStorefrontCopySection } from "@/components/organisms/admin/vitri
 import type { AdminAtelierCustomConfig } from "@/lib/atelier-custom-config";
 import type { SaveAtelierCustomResult } from "@/components/organisms/admin/hooks/use-admin-atelier-custom";
 
-export type VitrinePublishPanel = "vitrine" | "lookbook" | "atelier";
+export type VitrinePublishPanel = "vitrine" | "lookbook" | "origine" | "entre-photos" | "atelier";
 
 type VitrinePublishTabProps = {
   lookbookSlides: readonly AdminLookbookSlideView[];
@@ -46,7 +46,7 @@ type VitrinePublishTabProps = {
   onLookbookReorderDrop: (fromIndex: number, toIndex: number) => void;
   onLookbookImportBatch: (files: File[]) => void;
   lookbookHighlightSlideId?: string | null;
-  lookbookFocusSlotId?: string | null;
+  lookbookFocusListNumber?: string | null;
   atelierConfig: AdminAtelierCustomConfig;
   atelierCustomized: boolean;
   atelierSaving: boolean;
@@ -63,6 +63,8 @@ function resolveHeroSlideSrc(slide: ShopHeroSlide): string {
 const VITRINE_SUB_PANELS: readonly (readonly [VitrinePublishPanel, string])[] = [
   ["vitrine", "Mise en ligne"],
   ["lookbook", "Lookbook"],
+  ["origine", "Origine"],
+  ["entre-photos", "Entre photos"],
   ["atelier", "Atelier CUSTOM"],
 ];
 
@@ -80,7 +82,7 @@ export function VitrinePublishTab({
   onLookbookReorderDrop,
   onLookbookImportBatch,
   lookbookHighlightSlideId = null,
-  lookbookFocusSlotId = null,
+  lookbookFocusListNumber = null,
   atelierConfig,
   atelierCustomized,
   atelierSaving,
@@ -346,9 +348,23 @@ export function VitrinePublishTab({
             onReorderDrop={onLookbookReorderDrop}
             onImportBatch={onLookbookImportBatch}
             highlightSlideId={lookbookHighlightSlideId}
-            focusSlotId={lookbookFocusSlotId}
+            focusListNumber={lookbookFocusListNumber}
           />
         </section>
+      ) : panel === "origine" ? (
+        <VitrineStorefrontCopySection
+          scope="origine"
+          onUnauthorized={onUnauthorized}
+          resetVersion={resetVersion}
+          onDirtyChange={setCopyDirty}
+        />
+      ) : panel === "entre-photos" ? (
+        <VitrineStorefrontCopySection
+          scope="entre-photos"
+          onUnauthorized={onUnauthorized}
+          resetVersion={resetVersion}
+          onDirtyChange={setCopyDirty}
+        />
       ) : panel === "atelier" ? (
         <section className={`${ADMIN_CRM_GLASS_PANEL} flex justify-center`}>
           <AtelierCustomTab
@@ -513,6 +529,7 @@ export function VitrinePublishTab({
       </section>
 
       <VitrineStorefrontCopySection
+        scope="catalog-footer"
         onUnauthorized={onUnauthorized}
         resetVersion={resetVersion}
         onDirtyChange={setCopyDirty}

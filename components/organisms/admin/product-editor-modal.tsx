@@ -202,6 +202,7 @@ function ProductEditorPreviewRail({
           subtitle={PRODUCT_IMAGE_EDITOR_SUBTITLE}
           dirty={mediaDirty}
           density="compact"
+          defaultOpen
         >
           <div className="relative">
             <div className="grid grid-cols-2 gap-2">
@@ -1270,12 +1271,8 @@ export function ProductEditorModal({
   }
 
   const pantsForm = isPantsCategory(form.category);
-  const presetPantWaists = PANT_WAIST_PRESET_SIZES as readonly string[];
-  const extraPantWaists = pantsForm
-    ? form.sizes.filter((size) => !presetPantWaists.includes(size))
-    : [];
-
   const categoryGridSizes = ADMIN_CATEGORY_SIZES[form.category];
+  const extraGridSizes = form.sizes.filter((size) => !categoryGridSizes.includes(size));
   const selectedOnCategoryGrid = categoryGridSizes.filter((size) => form.sizes.includes(size)).length;
   const sizeBulkToggleClears =
     categoryGridSizes.length > 0 &&
@@ -1310,7 +1307,12 @@ export function ProductEditorModal({
       category: form.category,
       price: form.price,
       sizes: form.sizes,
-      description: form.description,
+      description: (() => {
+        const teaser = form.fabrication.trim();
+        if (teaser) return teaser;
+        const legacy = form.description.trim();
+        return legacy.length > 0 && legacy.length <= 220 ? legacy : "";
+      })(),
       printPlacement: form.printPlacement,
       imageSrc: previewRectoSrc,
       imageBackSrc: previewVersoSrc,
@@ -1899,7 +1901,10 @@ export function ProductEditorModal({
                     <div className="space-y-2.5">
                       <div className="min-w-0">
                         <p className="mb-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50">
-                          {pantsForm ? "Grille tours" : "Grille tailles"}
+                          {pantsForm ? "Grille tours" : "Grille tailles · boutique"}
+                        </p>
+                        <p className="mb-2 text-center text-[10px] leading-relaxed text-white/40">
+                          Seules les pastilles actives (blanches) sont vendues sur la fiche produit.
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {ADMIN_CATEGORY_SIZES[form.category].map((size) => {
@@ -1919,14 +1924,15 @@ export function ProductEditorModal({
                               </button>
                             );
                           })}
-                          {extraPantWaists.map((size) => (
+                          {extraGridSizes.map((size) => (
                             <button
-                              key={`custom-${size}`}
+                              key={`extra-${size}`}
                               type="button"
                               onClick={() => toggleSize(size)}
+                              title="Taille hors grille vitrine (conservée sur la fiche)"
                               className={`min-w-[2.35rem] rounded-full border px-2 py-1.5 text-[11px] font-medium tabular-nums tracking-wide transition ${
                                 form.sizes.includes(size)
-                                  ? "border-white bg-white text-black"
+                                  ? "border-amber-200/55 bg-white text-black"
                                   : "border-white/15 bg-white/5 text-white/60 hover:border-white/30 hover:text-white"
                               }`}
                             >
@@ -2128,16 +2134,45 @@ export function ProductEditorModal({
                 preview={productEditorPreviewRail}
                 editor={
                 <div className="min-w-0 space-y-4 lg:max-w-none lg:space-y-3">
+                <AdminEditorAccordion
+                  title="Description courte"
+                  subtitle="Sous le prix sur la boutique · même bloc que l’aperçu live (2 lignes max)."
+                  dirty={sectionDirty.story && form.fabrication !== baselineForm.fabrication}
+                  defaultOpen
+                  density="compact"
+                >
+                  <label className={FIELD_LABEL}>
+                    <span className="sr-only">Description courte · fiche boutique</span>
+                    <textarea
+                      rows={4}
+                      value={form.fabrication}
+                      onChange={(event) => patch({ fabrication: event.target.value })}
+                      placeholder="Accroche courte (1–2 phrases sous le prix)…"
+                      className={`${FIELD_INPUT} mt-0 min-h-[5rem] resize-y py-3 text-[15px] leading-relaxed`}
+                    />
+                  </label>
+                </AdminEditorAccordion>
+                <AdminEditorAccordion
+                  title="Description longue"
+                  subtitle="Accordéon « Description produit » · champ description CRM (Smart collage / argu)."
+                  dirty={sectionDirty.story && form.description !== baselineForm.description}
+                  defaultOpen
+                  density="compact"
+                >
+                  <label className={FIELD_LABEL}>
+                    <span className="sr-only">Description longue · fiche boutique</span>
+                    <textarea
+                      rows={8}
+                      value={form.description}
+                      onChange={(event) => patch({ description: event.target.value })}
+                      placeholder="Texte détaillé (arguments de vente, storytelling)…"
+                      className={`${FIELD_INPUT} mt-0 min-h-[9rem] resize-y py-3 text-[15px] leading-relaxed`}
+                    />
+                  </label>
+                </AdminEditorAccordion>
                 {(
                   [
-                    [
-                      "Description · arguments de vente",
-                      "Smart collage (argu) ou saisie manuelle.",
-                      "description",
-                      6,
-                      "min-h-[7rem]",
-                    ],
-                    ["Matière · composition", "Composition textile · fiche boutique.", "materials", 3, "min-h-[4.5rem]"],
+                    ["Matière · composition", "Composition textile · accordéon Composition.", "materials", 3, "min-h-[4.5rem]"],
                     ["Grammage", "Densité tissu (g/m²).", "sizeGuide", 2, "min-h-[3.5rem]"],
                   ] as const
                 ).map(([label, subtitle, key, rows, minHeightClass]) => {

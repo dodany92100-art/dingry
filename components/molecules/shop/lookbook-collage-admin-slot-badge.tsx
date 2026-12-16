@@ -2,13 +2,13 @@
 
 import {
   lookbookAdminCollageSlotHref,
-  lookbookCollageSlotAdminBadgeLabel,
+  lookbookCrmListAdminBadgeLabel,
 } from "@/lib/lookbook-collage-slot";
 import styles from "./lookbook-collage-admin-slot-badge.module.css";
 
 type LookbookCollageAdminSlotBadgeProps = {
-  slotId: string;
-  slideId?: string | null;
+  crmListNumber: number;
+  slideId: string;
   /** URL slide (photo ou .mp4/.webm) · libellé admin P/V. */
   mediaUrl?: string | null;
   className?: string;
@@ -16,24 +16,24 @@ type LookbookCollageAdminSlotBadgeProps = {
 };
 
 export function LookbookCollageAdminSlotBadge({
-  slotId,
-  slideId = null,
+  crmListNumber,
+  slideId,
   mediaUrl = null,
   className,
   onNavigate,
 }: LookbookCollageAdminSlotBadgeProps) {
-  const label = lookbookCollageSlotAdminBadgeLabel(slotId, mediaUrl);
+  const label = lookbookCrmListAdminBadgeLabel(crmListNumber, mediaUrl);
 
   return (
     <button
       type="button"
       className={[styles.badge, className].filter(Boolean).join(" ")}
-      aria-label={`Cadre lookbook ${label}${slideId ? " · modifier le visuel" : " · ouvrir le CRM"}`}
+      aria-label={`Visuel lookbook ${label} · modifier dans le CRM`}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
         onNavigate?.();
-        window.location.assign(lookbookAdminCollageSlotHref(slotId, slideId));
+        window.location.assign(lookbookAdminCollageSlotHref(crmListNumber, slideId));
       }}
     >
       {label}

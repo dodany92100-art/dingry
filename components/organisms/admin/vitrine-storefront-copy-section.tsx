@@ -23,11 +23,31 @@ import {
 import { useAdminUploadGuard } from "@/components/organisms/admin/hooks/use-admin-upload-guard";
 import { invalidateShopStorefrontCopyCache } from "@/hooks/shop-storefront-copy-context";
 
+export type VitrineStorefrontCopyScope = "catalog-footer" | "origine" | "entre-photos";
+
 type Props = {
+  scope?: VitrineStorefrontCopyScope;
   onUnauthorized: () => void;
   resetVersion?: number;
   onDirtyChange?: (dirty: boolean) => void;
 };
+
+function copyScopeSlice(config: ShopStorefrontCopyConfig, scope: VitrineStorefrontCopyScope): unknown {
+  switch (scope) {
+    case "catalog-footer":
+      return { catalog: config.catalog, footer: config.footer };
+    case "origine":
+      return {
+        heritagePreview: config.heritagePreview,
+        heritageChronology: config.heritageChronology,
+        heritageDetails: config.heritageDetails,
+      };
+    case "entre-photos":
+      return { editorialBanners: config.editorialBanners };
+    default:
+      return config;
+  }
+}
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -58,6 +78,7 @@ function copySnapshot(config: ShopStorefrontCopyConfig): ShopStorefrontCopyConfi
 }
 
 export function VitrineStorefrontCopySection({
+  scope = "catalog-footer",
   onUnauthorized,
   resetVersion = 0,
   onDirtyChange,
@@ -97,11 +118,11 @@ export function VitrineStorefrontCopySection({
 
   const dirty =
     loaded &&
-    JSON.stringify(draft) !== JSON.stringify(baseline);
+    JSON.stringify(copyScopeSlice(draft, scope)) !== JSON.stringify(copyScopeSlice(baseline, scope));
 
   useEffect(() => {
     onDirtyChange?.(dirty);
-  }, [dirty]);
+  }, [dirty, onDirtyChange, scope]);
 
   useEffect(() => {
     if (resetVersion < 1) return;
@@ -240,16 +261,30 @@ export function VitrineStorefrontCopySection({
     return <p className="text-sm text-white/40">Chargement des textes…</p>;
   }
 
+  const scopeHeader =
+    scope === "origine"
+      ? {
+          title: "Origine · textes & visuels",
+          body: "Page Origines et bandeau d’accueil : accroche, frise chronologique, cartes détaillées (crayons vitrine).",
+        }
+      : scope === "entre-photos"
+        ? {
+            title: "Entre photos · bandeaux éditoriaux",
+            body: "Textes des trois bandeaux marques entre les visuels (DINGRY, Rock The Street, FYMA) — comme sur la vitrine.",
+          }
+        : {
+            title: "Textes boutique · menu & footer",
+            body: "Libellés du menu collection et colonnes du pied de page.",
+          };
+
   return (
     <section className={`${ADMIN_CRM_GLASS_PANEL} space-y-8`}>
       <header className="border-b border-white/[0.08] pb-4">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-white/70">Textes boutique</p>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">
-          Mêmes réglages que les crayons sur la vitrine (menu collection, bloc Origines, bandeaux marques,
-          cartes détaillées, footer). Les compteurs évitent de casser la mise en page.
-        </p>
+        <p className="text-[10px] uppercase tracking-[0.22em] text-white/70">{scopeHeader.title}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">{scopeHeader.body}</p>
       </header>
 
+      {scope === "catalog-footer" ? (
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Menu collection</h4>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -276,7 +311,9 @@ export function VitrineStorefrontCopySection({
         </div>
         {blockPublishCta()}
       </div>
+      ) : null}
 
+      {scope === "origine" ? (
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Bloc Origines (bandeau accueil)</h4>
         <p className="max-w-2xl text-xs leading-relaxed text-white/45">
@@ -327,7 +364,9 @@ export function VitrineStorefrontCopySection({
         </CopyFieldsGrid>
         {blockPublishCta()}
       </div>
+      ) : null}
 
+      {scope === "entre-photos" ? (
       <div className="space-y-6">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Bandeaux marques (DINGRY · RTS · FYMA)</h4>
         <p className="max-w-2xl text-xs leading-relaxed text-white/45">
@@ -354,7 +393,9 @@ export function VitrineStorefrontCopySection({
         </div>
         {blockPublishCta()}
       </div>
+      ) : null}
 
+      {scope === "origine" ? (
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">
           Origines · frise « Parcours en quelques dates »
@@ -370,7 +411,9 @@ export function VitrineStorefrontCopySection({
         />
         {blockPublishCta()}
       </div>
+      ) : null}
 
+      {scope === "origine" ? (
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">
           Origines · cartes détaillées (après « Lire plus »)
@@ -398,7 +441,9 @@ export function VitrineStorefrontCopySection({
         </div>
         {blockPublishCta()}
       </div>
+      ) : null}
 
+      {scope === "catalog-footer" ? (
       <div className="space-y-4">
         <h4 className="text-[10px] uppercase tracking-[0.18em] text-white/45">Footer</h4>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -432,6 +477,7 @@ export function VitrineStorefrontCopySection({
         </div>
         {blockPublishCta()}
       </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <button

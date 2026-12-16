@@ -117,9 +117,9 @@ describe("personnalisation", () => {
 });
 
 describe("tailles", () => {
-  it("retombe sur la liste par défaut et choisit la grille", () => {
+  it("expose uniquement les tailles produit et choisit la grille", () => {
     expect(modalSizesFor({ ...hoodie, sizes: ["TU"] })).toEqual(["TU"]);
-    expect(modalSizesFor(hoodie)).toContain("TU");
+    expect(modalSizesFor(hoodie)).toEqual([]);
     expect(sizeGridColumns(["S", "M", "L", "XL"])).toBe(4);
     expect(sizeGridColumns(["S", "M", "L", "XL", "TU"])).toBe(6);
   });

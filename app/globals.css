@@ -4384,16 +4384,19 @@ body {
   color: #000;
 }
 
-.dingry-auth-account :where(p, span, li, button, a, h2, ul) {
+.dingry-auth-account :where(p, span, li, button, a, ul) {
   font-family: inherit;
   font-weight: 400;
   font-synthesis: none;
 }
 
 .dingry-auth-account .dingry-auth-account-title {
-  font-size: clamp(1.05rem, 3.2vw, 1.25rem);
-  line-height: 1.2;
-  letter-spacing: normal;
+  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: clamp(1.35rem, 3.6vw, 1.65rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
   color: #000;
   text-transform: none;
 }
@@ -4413,9 +4416,12 @@ body {
 }
 
 .dingry-auth-account .dingry-auth-account-email {
-  font-size: 0.95rem;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
   letter-spacing: normal;
-  line-height: 1.25;
+  line-height: 1.45;
   text-transform: none;
   color: #000;
 }
@@ -4805,6 +4811,16 @@ body {
 .dingry-footer-classic .dingry-footer-legal-link {
   font-weight: 400;
   letter-spacing: 0.14em;
+}
+
+.dingry-footer-classic .dingry-footer-legal-maj {
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: rgb(255 255 255 / 0.5);
 }
 
 .dingry-footer-classic .dingry-typo-street {

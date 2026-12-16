@@ -19,7 +19,7 @@ type LookbookTabProps = {
   onReorderDrop: (fromIndex: number, toIndex: number) => void;
   onImportBatch: (files: File[]) => void;
   highlightSlideId?: string | null;
-  focusSlotId?: string | null;
+  focusListNumber?: string | null;
 };
 
 export function LookbookTab({
@@ -33,14 +33,13 @@ export function LookbookTab({
   onReorderDrop,
   onImportBatch,
   highlightSlideId = null,
-  focusSlotId = null,
+  focusListNumber = null,
 }: LookbookTabProps) {
   const batchInputRef = useRef<HTMLInputElement>(null);
   const ordered = useMemo(
     () => [...slides].sort((a, b) => a.sortOrder - b.sortOrder),
     [slides],
   );
-
   const busy = batchImporting || Boolean(busySlideId);
   const hasSeedOnly = ordered.length > 0 && ordered.every((slide) => slide.source === "seed");
   const reorderEnabled = ordered.length > 1 && !hasSeedOnly && !busy;
@@ -70,12 +69,12 @@ export function LookbookTab({
           <p className="text-[10px] uppercase tracking-[0.22em] text-white/40">Lookbook boutique</p>
           <p className="mt-1 max-w-md text-[10px] leading-relaxed tracking-[0.08em] text-white/30">
             Importez jusqu&apos;à {LOOKBOOK_BATCH_UPLOAD_MAX} visuels en une fois (JPG/PNG → WebP · 8 Mo max) · ordre =
-            moodboard vitrine (1 = cadre mobile). Cadre / format par visuel via Modifier · aperçu à droite.
+            liste 1, 2, 3… (1ʳᵉ ligne = cadre téléphone sur la boutique). Glisser-déposer · aperçu à droite.
           </p>
           <p className="mt-1.5 max-w-lg text-[9px] leading-relaxed tracking-[0.06em] text-white/22">
             Vidéos : {LOOKBOOK_VIDEO_GUIDANCE.container} · {LOOKBOOK_VIDEO_GUIDANCE.phoneEncart} ·{" "}
             {LOOKBOOK_VIDEO_GUIDANCE.collageEncart}. Pas d&apos;upload vidéo dans le CRM (URL .mp4/.webm en base
-            uniquement). Sur la vitrine admin : cadres #00–#28, suffixe P photo / V vidéo.
+            uniquement). Sur la vitrine admin : mêmes numéros 1, 2, 3… (+ P photo / V vidéo).
           </p>
           <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/55">
             {ordered.length} visuel{ordered.length > 1 ? "s" : ""} en ligne
@@ -113,13 +112,10 @@ export function LookbookTab({
 
       {error ? <p className="mb-3 text-sm text-red-400">{error}</p> : null}
 
-      {focusSlotId ? (
+      {focusListNumber ? (
         <p className="mb-3 rounded-lg border border-[#c9a86a]/35 bg-[#070707]/90 px-3 py-2 text-[10px] leading-relaxed tracking-[0.1em] text-[#e8d5a3]/90">
-          Cadre <span className="font-semibold text-white">#{focusSlotId}</span> ciblé depuis la vitrine
-          {focusSlotId === "00"
-            ? " · cadre téléphone 9:16 (1ʳᵉ visuel publié)"
-            : " · placement moodboard selon l’ordre CRM"}
-          .
+          Visuel <span className="font-semibold text-white">{focusListNumber}</span> ciblé depuis la
+          boutique (même rang que la liste ci-dessous).
         </p>
       ) : null}
 

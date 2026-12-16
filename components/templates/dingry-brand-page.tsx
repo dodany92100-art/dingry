@@ -134,12 +134,8 @@ function DingryBrandPageInner({ slug }: DingryBrandPageProps) {
   }, []);
 
   const openCart = useCallback(() => {
-    if (cart.count > 0) {
-      goToCheckout();
-      return;
-    }
     cart.setOpen(true);
-  }, [cart, goToCheckout]);
+  }, [cart]);
 
   const addToCart = useCallback(
     (from: HTMLElement) => {

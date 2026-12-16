@@ -35,7 +35,7 @@ import { LookbookCollageAdminSlotBadge } from "@/components/molecules/shop/lookb
 import {
   formatLookbookCollageSlotId,
   LOOKBOOK_PHONE_COLLAGE_SLOT_ID,
-  lookbookAdminCollageSlotHref,
+  lookbookCrmListNumberBySlideId,
 } from "@/lib/lookbook-collage-slot";
 import { cn } from "@/lib/utils";
 import styles from "./lookbook-catalog-strip.module.css";
@@ -91,6 +91,7 @@ function pieceHoverLabel(
 
 type LookbookCollageMatrixSlotsProps = {
   collageSlides: readonly LookbookSlide[];
+  crmListBySlideId: ReadonlyMap<string, number>;
   adminAdjust: boolean;
   onLightbox: (slide: LookbookSlide) => void;
   resolveProduct: (slide: LookbookSlide) => ShopProduct | null;
@@ -112,6 +113,7 @@ function lookbookCollageSlotStyle(slotIndex: number, slot: ReturnType<typeof col
 
 function LookbookCollageMatrixSlots({
   collageSlides,
+  crmListBySlideId,
   adminAdjust,
   onLightbox,
   resolveProduct,
@@ -145,11 +147,10 @@ function LookbookCollageMatrixSlots({
                 data-frame={piece.frame}
                 data-video-encart={piece.videoEncart ? "true" : undefined}
                 style={slotStyle}
-                aria-label={`Cadre lookbook #${slotId} · emplacement vide`}
+                aria-label="Emplacement lookbook vide"
                 {...slotDataAttrs}
               >
                 <span className={styles.collageInner}>
-                  <LookbookCollageAdminSlotBadge slotId={slotId} />
                   <span className={styles.collagePlaceholderSurface} />
                 </span>
               </div>
@@ -180,8 +181,12 @@ function LookbookCollageMatrixSlots({
         const hoverLabel = pieceHoverLabel(slide, linkedProduct, shopTheLookLabel);
         const collageInner = (
           <span className={styles.collageInner}>
-            {adminAdjust ? (
-              <LookbookCollageAdminSlotBadge slotId={slotId} slideId={slide.id} mediaUrl={slide.image} />
+            {adminAdjust && crmListBySlideId.has(slide.id) ? (
+              <LookbookCollageAdminSlotBadge
+                crmListNumber={crmListBySlideId.get(slide.id)!}
+                slideId={slide.id}
+                mediaUrl={slide.image}
+              />
             ) : null}
             {isVideo ? (
               <LookbookMoodboardVideo
@@ -244,16 +249,18 @@ function LookbookCollageMatrixSlots({
 function LookbookPhoneAdminSlotBadge({
   adminAdjust,
   slideId,
+  crmListNumber,
   mediaUrl,
 }: {
   adminAdjust: boolean;
   slideId?: string | null;
+  crmListNumber?: number;
   mediaUrl?: string | null;
 }) {
-  if (!adminAdjust) return null;
+  if (!adminAdjust || !slideId || crmListNumber === undefined) return null;
   return (
     <LookbookCollageAdminSlotBadge
-      slotId={LOOKBOOK_PHONE_COLLAGE_SLOT_ID}
+      crmListNumber={crmListNumber}
       slideId={slideId}
       mediaUrl={mediaUrl}
     />
@@ -347,6 +354,8 @@ export function LookbookCatalogStrip({
     }
     return map;
   }, [products]);
+
+  const crmListBySlideId = useMemo(() => lookbookCrmListNumberBySlideId(slides), [slides]);
 
   const resolveProduct = useCallback(
     (slide: LookbookSlide): ShopProduct | null => {
@@ -582,6 +591,9 @@ export function LookbookCatalogStrip({
                 <LookbookPhoneAdminSlotBadge
                   adminAdjust={adminAdjust}
                   slideId={phoneSlide?.id}
+                  crmListNumber={
+                    phoneSlide?.id ? crmListBySlideId.get(phoneSlide.id) : undefined
+                  }
                   mediaUrl={phoneSlide?.image}
                 />
                 <div className={styles.phoneInner}>
@@ -640,6 +652,7 @@ export function LookbookCatalogStrip({
 
             <LookbookCollageMatrixSlots
               collageSlides={collageSlides}
+              crmListBySlideId={crmListBySlideId}
               adminAdjust={adminAdjust}
               onLightbox={setLightboxSlide}
               resolveProduct={resolveProduct}
@@ -698,6 +711,9 @@ export function LookbookCatalogStrip({
                 <LookbookPhoneAdminSlotBadge
                   adminAdjust={adminAdjust}
                   slideId={phoneSlide?.id}
+                  crmListNumber={
+                    phoneSlide?.id ? crmListBySlideId.get(phoneSlide.id) : undefined
+                  }
                   mediaUrl={phoneSlide?.image}
                 />
                 <div className={styles.phoneInner}>
@@ -756,6 +772,7 @@ export function LookbookCatalogStrip({
 
             <LookbookCollageMatrixSlots
               collageSlides={collageSlides}
+              crmListBySlideId={crmListBySlideId}
               adminAdjust={adminAdjust}
               onLightbox={setLightboxSlide}
               resolveProduct={resolveProduct}

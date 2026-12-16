@@ -40,7 +40,6 @@ import {
   atelierHeroHarborShiftStyle,
   type AtelierHeroHarborShift,
 } from "@/lib/atelier-hero-harbor-shift";
-import { DINGRY_LOGO_MONDE_CITIES_SRC } from "@/lib/dingry-brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { cn } from "@/lib/utils";
 import { AdminTuneAlignmentGuides } from "@/components/molecules/shop/admin-tune-alignment-guides";
@@ -51,7 +50,9 @@ import {
   type AtelierEditorialBlockId,
   type AtelierEditorialBlockShiftKey,
 } from "@/lib/atelier-editorial-block-shift";
-const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER;
+const ATELIER_HARBOR_SHIFT_KEYS = ATELIER_HERO_HARBOR_SHIFT_ORDER.filter((key) =>
+  key.startsWith("cta"),
+);
 
 type AtelierCustomSectionProps = {
   config?: ShopAtelierCustomConfig;
@@ -70,7 +71,7 @@ export function AtelierCustomSection({
   const [shiftStatus, setShiftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [shiftDirty, setShiftDirty] = useState(false);
   const [shiftEditorOpen, setShiftEditorOpen] = useState(false);
-  const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("logoX");
+  const [shiftActiveKey, setShiftActiveKey] = useState<keyof AtelierHeroHarborShift>("ctaX");
   const heroStageRef = useRef<HTMLDivElement>(null);
   const shiftRef = useRef<AtelierHeroHarborShift>(DEFAULT_ATELIER_HERO_HARBOR_SHIFT);
   const shiftTouchedRef = useRef(false);
@@ -404,24 +405,6 @@ export function AtelierCustomSection({
             >
               <span className="gold-text">{cta}</span>
             </button>
-          </div>
-          <div
-            id="dingry-atelier-hero-logo"
-            data-dingry-inspect="atelier-hero-logo"
-            className="dingry-atelier-hero__logo-block pointer-events-none absolute inset-0 z-[3]"
-          >
-            <div className="dingry-atelier-hero__mark-wrap dingry-atelier-hero__mark-wrap--harbor pointer-events-auto">
-              <Image
-                src={DINGRY_LOGO_MONDE_CITIES_SRC}
-                alt=""
-                aria-hidden
-                width={500}
-                height={500}
-                priority={false}
-                draggable={false}
-                className="dingry-custom-banner-mark dingry-atelier-hero__mark pointer-events-auto object-contain object-left-bottom"
-              />
-            </div>
           </div>
         </div>
       </section>

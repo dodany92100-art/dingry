@@ -13,7 +13,10 @@ import { getSupabaseBrowser, isSupabaseBrowserAuthEnabled } from "@/lib/supabase
 import { isSupabaseOAuthProviderEnabled } from "@/lib/supabase/oauth-flags";
 import { mapShopAuthError } from "@/lib/auth/map-auth-error";
 import { DingryLogo } from "@/components/atoms/dingry-logo";
+import { AuthDrawerCartRecap } from "@/components/molecules/auth-drawer-cart-recap";
 import { ShopOrderHistory } from "@/components/molecules/shop-order-history";
+import type { ShopProduct } from "@/lib/catalog";
+import type { CartLine } from "@/lib/shop-view";
 import { DRAWER_PANEL_SPRING, MODAL_OVERLAY_TRANSITION } from "@/components/organisms/shop/motion";
 import { CART_DRAWER_DECORATIVE_IMG } from "@/components/organisms/shop/cart-drawer";
 import { useShopVitrineAmbience } from "@/hooks/use-shop-vitrine-ambience";
@@ -30,6 +33,15 @@ type AuthModalProps = {
   accountUser?: { email: string | undefined } | null;
   accessToken?: string | null;
   onSignOut?: () => Promise<void>;
+  /** Panier invité affiché au-dessus du login (checkout sans connexion). */
+  cart?: {
+    items: CartLine[];
+    count: number;
+    total: number;
+    catalogProducts?: readonly ShopProduct[];
+    checkoutDisabled?: boolean;
+    onGuestCheckout: () => void;
+  } | null;
 };
 
 type AuthView = "password" | "magic";
@@ -68,6 +80,7 @@ export function AuthModal({
   accountUser,
   accessToken,
   onSignOut,
+  cart,
 }: AuthModalProps) {
   const configured = isSupabaseBrowserAuthEnabled();
   const googleOAuth = isSupabaseOAuthProviderEnabled("google");
@@ -81,6 +94,7 @@ export function AuthModal({
   const { ambience, objectPosition } = useShopVitrineAmbience();
   const shopOrders = useShopOrders(accessToken, open && isAccountView);
   const showFulfillmentLink = isAccountView && isFulfillmentOwnerClient(accountUser?.email);
+  const showGuestCart = !isAccountView && Boolean(cart && cart.count > 0);
   const [error, setError] = useState<string | null>(null);
   const [magicSent, setMagicSent] = useState(false);
 
@@ -322,7 +336,7 @@ export function AuthModal({
                 <div className="dingry-auth-account space-y-6">
                   <div className="rounded-2xl border border-black/10 bg-black/[0.02] p-5">
                     <p className="dingry-auth-account-eyebrow">Connecté en tant que</p>
-                    <p className="dingry-auth-account-email mt-2 break-all">{accountUser?.email}</p>
+                    <p className="dingry-auth-account-email mt-2 break-all font-normal">{accountUser?.email}</p>
                   </div>
                   <p className="dingry-auth-account-body">
                     Vos achats PayPal invités sont rattachés à cet e-mail : reconnectez-vous pour retrouver vos
@@ -361,6 +375,16 @@ export function AuthModal({
                 </div>
               ) : (
                 <>
+                  {showGuestCart && cart ? (
+                    <AuthDrawerCartRecap
+                      items={cart.items}
+                      count={cart.count}
+                      total={cart.total}
+                      catalogProducts={cart.catalogProducts}
+                      checkoutDisabled={cart.checkoutDisabled}
+                      onGuestCheckout={cart.onGuestCheckout}
+                    />
+                  ) : null}
                   {showSocial ? (
                   <div className="space-y-3">
                     {googleOAuth ? (

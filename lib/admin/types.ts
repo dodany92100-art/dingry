@@ -2,7 +2,8 @@ import type { ProductOption } from "@/lib/catalog/product-options";
 import { PANT_WAIST_PRESET_SIZES, isValidPantWaistSize, normalizePantWaistSize } from "@/lib/admin/pant-waist";
 import { canonicalizeR2PublicImageUrl } from "@/lib/r2/config";
 import { browserSafeImageUrl } from "@/lib/media/browser-safe-image-url";
-/** Grille admin + Smart collage (2XL–5XL, XXS). Ordre d'affichage modale produit. */
+import { SIZES as VITRINE_SIZE_GRID } from "@/lib/shop-data";
+/** Tailles étendues (import / validation Smart collage · 2XL–5XL, XXS). */
 export const PRODUCT_SIZES = [
   "XXS",
   "XS",
@@ -114,15 +115,18 @@ export function normalizeProductCollection(value: string): ProductCollection {
   return DEFAULT_PRODUCT_COLLECTION;
 }
 
-/** Tailles proposées dans le formulaire admin par catégorie. */
+/** Grille CRM = vitrine (`lib/shop-data` · S/M/L/XL/TU). */
+export const ADMIN_VITRINE_SIZE_GRID: readonly ProductSize[] = VITRINE_SIZE_GRID;
+
+/** Tailles proposées dans le formulaire admin par catégorie (vérité boutique). */
 export const ADMIN_CATEGORY_SIZES: Record<ProductCategory, readonly ProductSize[]> = {
-  Hoodies: PRODUCT_SIZES,
-  Hoodzip: PRODUCT_SIZES,
-  Crewnecks: PRODUCT_SIZES,
-  "T-shirts": PRODUCT_SIZES,
-  Jerseys: PRODUCT_SIZES,
+  Hoodies: ADMIN_VITRINE_SIZE_GRID,
+  Hoodzip: ADMIN_VITRINE_SIZE_GRID,
+  Crewnecks: ADMIN_VITRINE_SIZE_GRID,
+  "T-shirts": ADMIN_VITRINE_SIZE_GRID,
+  Jerseys: ADMIN_VITRINE_SIZE_GRID,
   Pants: PANT_WAIST_PRESET_SIZES,
-  "Crop tops": ["S", "M", "L", "XL", "2XL"],
+  "Crop tops": ["S", "M", "L", "XL"],
   Caps: ["TU"],
 };
 

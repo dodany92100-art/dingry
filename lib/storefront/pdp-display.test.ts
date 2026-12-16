@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { ShopProduct } from "@/lib/catalog";
-import { productStoryForCatalogId } from "@/lib/dingry-product-copy";
 import { PRODUCTS } from "@/lib/shop-data";
 import {
   pdpLimitedEditionBadge,
@@ -89,20 +88,19 @@ describe("pdpSecondaryDescription", () => {
     expect(pdpSecondaryDescription(vert!)).toMatch(/Vert signature/i);
   });
 
-  it("retombe sur la fabrication si le lead story est déjà la description courte", () => {
-    const story = productStoryForCatalogId(9999);
+  it("expose la description longue CRM quand elle diffère de l'accroche", () => {
     const copy = pdpSecondaryDescription({
       id: 9999,
       name: "TEST",
       variant: "RECTO",
       price: 10,
       image: "x",
-      description: story.lead,
+      description: "Argu long détaillé sur le produit.",
       category: "Test",
       materials: "Coton premium",
-      fabrication: "Assemblage France",
+      fabrication: "Accroche courte sous le prix.",
     });
-    expect(copy).toBe("Assemblage France");
+    expect(copy).toBe("Argu long détaillé sur le produit.");
   });
 });
 

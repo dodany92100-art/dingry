@@ -11,7 +11,25 @@ export const LOOKBOOK_VIDEO_GUIDANCE = {
   collagePhoto: "WebP CRM · 8 Mo max · bord long ≤ 2400 px",
 } as const;
 
-/** Identifiant stable vitrine/CRM · `slotIndex` 0 → `01`, … */
+/** Rang CRM (1, 2, 3…) par `slide.id` · même ordre que `/api/lookbook`. */
+export function lookbookCrmListNumberBySlideId<T extends { id: string }>(
+  orderedSlides: readonly T[],
+): Map<string, number> {
+  const map = new Map<string, number>();
+  orderedSlides.forEach((slide, index) => {
+    map.set(slide.id, index + 1);
+  });
+  return map;
+}
+
+/** Pastille admin vitrine · alignée sur la liste CRM. */
+export function lookbookCrmListAdminBadgeLabel(listNumber: number, mediaUrl?: string | null): string {
+  const base = String(listNumber);
+  if (!mediaUrl?.trim()) return base;
+  return `${base} · ${isLookbookVideoUrl(mediaUrl) ? "V" : "P"}`;
+}
+
+/** Identifiant stable moodboard (data-slot-id) · `slotIndex` 0 → `01`, … */
 export function formatLookbookCollageSlotId(slotIndex: number): string {
   const oneBased = Math.floor(slotIndex) + 1;
   return String(Math.max(1, oneBased)).padStart(2, "0");
@@ -28,13 +46,13 @@ export function lookbookCollageSlotAdminBadgeLabel(slotId: string, mediaUrl?: st
   return `${base} · ${isLookbookVideoUrl(mediaUrl) ? "V" : "P"}`;
 }
 
-/** Deep-link CRM · onglet Lookbook + cadre ciblé. */
-export function lookbookAdminCollageSlotHref(slotId: string, slideId?: string | null): string {
+/** Deep-link CRM · onglet Lookbook + visuel ciblé (numéro liste = vitrine admin). */
+export function lookbookAdminCollageSlotHref(crmListNumber: number, slideId: string): string {
   const params = new URLSearchParams({
     tab: "vitrine",
     section: "lookbook",
-    lookbookSlot: slotId,
+    lookbookList: String(crmListNumber),
+    lookbookSlide: slideId,
   });
-  if (slideId) params.set("lookbookSlide", slideId);
   return `/admin?${params.toString()}`;
 }

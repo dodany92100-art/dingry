@@ -26,6 +26,7 @@ import {
   pdpLimitedEditionBadge,
   pdpCompositionText,
   pdpSecondaryDescription,
+  pdpShortTeaser,
   showPdpCustomButton,
 } from "@/lib/storefront/pdp-display";
 import { shopProductColorVariants, similarProductsForShop } from "@/lib/storefront/similar-products";
@@ -186,7 +187,7 @@ function ProductModalContent({
   const limitedBadge = pdpLimitedEditionBadge(product);
   const displayTitle = pdpDisplayTitle(product, products);
   const sellingPoints = pdpKeySellingPoints(product);
-  const shortDescription = product.description?.trim() || "";
+  const shortDescription = pdpShortTeaser(product);
   const secondaryDescription = pdpSecondaryDescription(product);
   const compositionText = pdpCompositionText(product, products);
   const sizeGuideCopy = detail.sizeGuide?.trim();
@@ -479,7 +480,7 @@ function ProductModalContent({
             </h2>
             <div className={styles.priceBlock}>
               <div className={styles.qtyLead}>
-                <p className={`${styles.priceValue} gold-text`} aria-live="polite">
+                <p className={`${styles.priceValue} dingry-gold-foil-text`} aria-live="polite">
                   {saleProduct.price}€
                 </p>
                 {shortDescription || secondaryDescription || compositionText ? (
@@ -487,16 +488,6 @@ function ProductModalContent({
                     {shortDescription ? <p className={styles.description}>{shortDescription}</p> : null}
                     {secondaryDescription || compositionText ? (
                       <div className={styles.descriptionAccordionGroup}>
-                        {secondaryDescription ? (
-                          <details className={styles.descriptionAccordion}>
-                            <summary className={styles.descriptionAccordionSummary}>
-                              <span className={styles.descriptionAccordionSummaryLabel}>
-                                {PDP_DESCRIPTION_ACCORDION_FR}
-                              </span>
-                            </summary>
-                            <p className={styles.descriptionAccordionBody}>{secondaryDescription}</p>
-                          </details>
-                        ) : null}
                         {compositionText ? (
                           <details className={styles.descriptionAccordion}>
                             <summary className={styles.descriptionAccordionSummary}>
@@ -505,6 +496,16 @@ function ProductModalContent({
                               </span>
                             </summary>
                             <p className={styles.descriptionAccordionBody}>{compositionText}</p>
+                          </details>
+                        ) : null}
+                        {secondaryDescription ? (
+                          <details className={styles.descriptionAccordion}>
+                            <summary className={styles.descriptionAccordionSummary}>
+                              <span className={styles.descriptionAccordionSummaryLabel}>
+                                {PDP_DESCRIPTION_ACCORDION_FR}
+                              </span>
+                            </summary>
+                            <p className={styles.descriptionAccordionBody}>{secondaryDescription}</p>
                           </details>
                         ) : null}
                       </div>

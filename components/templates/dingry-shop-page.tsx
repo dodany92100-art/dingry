@@ -414,11 +414,21 @@ function DingryShopPageInner() {
     }
   }
 
+  const continueCheckoutAsGuest = useCallback(() => {
+    if (catalogState === "error") return;
+    cart.persist();
+    cart.setOpen(false);
+    setAuthOpen(false);
+    setAuthReason(undefined);
+    router.push("/checkout");
+  }, [cart, catalogState, router]);
+
   const goToCheckout = useCallback(() => {
     if (catalogState === "error") return;
     cart.persist();
     if (!shopAuth.user) {
       stashAuthCallbackNext("/checkout");
+      cart.setOpen(false);
       openAuth("Connectez-vous pour finaliser votre commande personnalisée.");
       return;
     }
@@ -435,10 +445,6 @@ function DingryShopPageInner() {
   }, [cart, router]);
 
   function openCart() {
-    if (cart.count > 0) {
-      goToCheckout();
-      return;
-    }
     cart.setOpen(true);
   }
 
@@ -623,6 +629,18 @@ function DingryShopPageInner() {
         accessToken={shopAuth.session?.access_token ?? null}
         onSignOut={shopAuth.signOut}
         onAuthenticated={onAuthAuthenticatedAfterPersonalize}
+        cart={
+          authOpen && !shopAuth.user && cart.count > 0
+            ? {
+                items: cart.items,
+                count: cart.count,
+                total: cart.total,
+                catalogProducts: products,
+                checkoutDisabled: catalogState === "error",
+                onGuestCheckout: continueCheckoutAsGuest,
+              }
+            : null
+        }
         onClose={() => {
           setAuthOpen(false);
           setAuthReason(undefined);

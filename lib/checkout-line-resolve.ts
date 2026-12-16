@@ -1,17 +1,10 @@
-import {
-  defaultSizesForCategory,
-  isProductCategory,
-  isProductSize,
-  type AdminProduct,
-} from "@/lib/admin/types";
+import { isProductSize, type AdminProduct } from "@/lib/admin/types";
 import { resolveRectoCatalogId } from "@/lib/catalog-verso-recto";
 import { normalizePantWaistSize } from "@/lib/admin/pant-waist";
 import { normalizeOptionKey, resolveLineVariantSku } from "@/lib/catalog/product-options";
 import { PERSONALIZATION_SURCHARGE_EUR } from "@/lib/checkout-draft";
 import { isShopCatalogIdHidden, type ShopProduct } from "@/lib/catalog";
 import type { ShopCatalogSnapshot } from "@/lib/shop-catalog-snapshot";
-import { SIZES } from "@/lib/shop-data";
-
 const PERSONALIZABLE_PRODUCT_ID = 24;
 
 /** Dernières refs sans fiche CRM — prix figés checkout uniquement. */
@@ -59,14 +52,11 @@ function crmLiveProduct(
   return row?.publishStatus === "live" ? row : undefined;
 }
 
-/** Grille vendable : CRM live → vitrine → défaut catégorie. */
+/** Grille vendable : uniquement les tailles CRM / fiche boutique (pas de grille complète par défaut). */
 export function sellableSizes(crmLive: AdminProduct | undefined, shop: ShopProduct | undefined): string[] {
-  if (crmLive && crmLive.sizes.length > 0) return crmLive.sizes;
-  if (shop?.sizes && shop.sizes.length > 0) return shop.sizes;
-  if (crmLive && isProductCategory(crmLive.category)) {
-    return [...defaultSizesForCategory(crmLive.category)];
-  }
-  return [...SIZES];
+  if (crmLive && crmLive.sizes.length > 0) return [...crmLive.sizes];
+  if (shop?.sizes && shop.sizes.length > 0) return [...shop.sizes];
+  return [];
 }
 
 function lineSizeAllowed(sizes: readonly string[], size: string): boolean {

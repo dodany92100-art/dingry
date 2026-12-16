@@ -87,7 +87,10 @@ export async function insertSupabaseLookbookSlide(
   slide: AdminLookbookSlide,
   options?: { linkUrl?: string },
 ): Promise<AdminLookbookSlide> {
-  const row = { ...adminSlideToRow(slide, options), created_at: slide.createdAt || new Date().toISOString() };
+  const row = {
+    ...adminSlideToRow(slide, { ...options, isActive: true }),
+    created_at: slide.createdAt || new Date().toISOString(),
+  };
   const { data, error } = await supabaseAdmin().from("lookbook_slides").insert(row).select("*").single();
   assertLookbookWriteOk(error);
   return rowToAdminLookbookSlide(data as LookbookSlideRow);
@@ -97,7 +100,7 @@ export async function updateSupabaseLookbookSlide(
   slide: AdminLookbookSlide,
   options?: { linkUrl?: string; isActive?: boolean },
 ): Promise<AdminLookbookSlide> {
-  const row = adminSlideToRow(slide, options);
+  const row = adminSlideToRow(slide, { ...options, isActive: true });
   const { data, error } = await supabaseAdmin()
     .from("lookbook_slides")
     .update({

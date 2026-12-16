@@ -58,29 +58,36 @@ export function pdpLimitedEditionBadge(product: Pick<ShopProduct, "limitedEditio
 }
 
 export function pdpKeySellingPoints(product: ShopProduct): string[] {
-  const points: string[] = [];
-  const fabrication = product.fabrication?.trim();
-  if (fabrication) points.push(fabrication);
   const materials = product.materials?.trim();
-  if (materials && !points.includes(materials)) points.push(materials);
-  return points;
+  return materials ? [materials] : [];
 }
 
 function normalizePdpCopyText(value: string): string {
   return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-/** Texte long (story / matière) pour accordéon PDP lorsqu’il complète la description courte CRM. */
+/** Accroche sous le prix (CRM · champ fabrication). */
+export function pdpShortTeaser(product: ShopProduct): string {
+  const teaser = product.fabrication?.trim() ?? "";
+  if (teaser) return teaser;
+  const legacy = product.description?.trim() ?? "";
+  if (legacy.length > 0 && legacy.length <= 220) return legacy;
+  return "";
+}
+
+/** Texte long (CRM · description / argu) pour accordéon « Description produit ». */
 export function pdpSecondaryDescription(product: ShopProduct): string | null {
-  const short = product.description?.trim() ?? "";
+  const teaser = pdpShortTeaser(product);
+  const long = product.description?.trim() ?? "";
+  if (long && (!teaser || normalizePdpCopyText(long) !== normalizePdpCopyText(teaser))) {
+    return long;
+  }
   const storyLead = productStoryForShopProduct(product).lead.trim();
   if (storyLead) {
-    if (!short || normalizePdpCopyText(storyLead) !== normalizePdpCopyText(short)) {
+    if (!teaser || normalizePdpCopyText(storyLead) !== normalizePdpCopyText(teaser)) {
       return storyLead;
     }
   }
-  const fabrication = product.fabrication?.trim();
-  if (fabrication) return fabrication;
   return null;
 }
 

@@ -21,6 +21,7 @@ import type {
   ProductPublishStatus,
   ProductSize,
 } from "@/lib/admin/types";
+import { displayLabelFromColorDeclination } from "@/lib/catalog/dingry-color-custom";
 
 export type AdminProductPreviewModel = {
   name: string;
@@ -92,6 +93,10 @@ export function AdminProductPreview({ model, className = "" }: AdminProductPrevi
   const [side, setSide] = useState<"recto" | "verso">("recto");
 
   const colorDeclinations = model.colorDeclinations.filter((c) => c.trim().length > 0);
+  const variantDisplayLabel =
+    product.variant === "—"
+      ? product.variant
+      : displayLabelFromColorDeclination(product.variant);
 
   /** Même cadre recto seul ou flip — évite le plein rail vs l’ancien 14rem. */
   const previewImageFrameClass =
@@ -155,7 +160,7 @@ export function AdminProductPreview({ model, className = "" }: AdminProductPrevi
         <h3 className="line-clamp-2 text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-white">
           {product.name}
         </h3>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">{product.variant}</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">{variantDisplayLabel}</p>
         {colorDeclinations.length > 0 ? (
           <div
             className="flex flex-wrap items-center gap-1.5"

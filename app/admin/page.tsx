@@ -94,6 +94,8 @@ function parseTabParam(value: string | null): TabId {
 
 function vitrinePanelFromSearch(section: string | null, tab: string | null): VitrinePublishPanel {
   if (section === "lookbook" || tab === "lookbook") return "lookbook";
+  if (section === "origine") return "origine";
+  if (section === "entre-photos") return "entre-photos";
   if (section === "atelier" || tab === "atelier" || tab === "banniere") return "atelier";
   return "vitrine";
 }
@@ -197,7 +199,8 @@ function AdminDashboard() {
   }, [searchParams]);
 
   const vitrinePanel = vitrinePanelFromSearch(searchParams.get("section"), searchParams.get("tab"));
-  const lookbookFocusSlotId = searchParams.get("lookbookSlot");
+  const lookbookFocusListNumber =
+    searchParams.get("lookbookList") ?? searchParams.get("lookbookSlot");
   const lookbookHighlightSlideId = searchParams.get("lookbookSlide");
 
   useEffect(() => {
@@ -717,7 +720,7 @@ function AdminDashboard() {
               onLookbookDelete={(slide) => {
                 void handleDeleteLookbookSlide(slide);
               }}
-              lookbookFocusSlotId={lookbookFocusSlotId}
+              lookbookFocusListNumber={lookbookFocusListNumber}
               lookbookHighlightSlideId={lookbookHighlightSlideId}
               atelierConfig={atelierApi.config}
               atelierCustomized={atelierApi.customized}

@@ -9,6 +9,7 @@ import {
   LOOKBOOK_BATCH_UPLOAD_MAX,
   lookbookBatchCountInvalid,
 } from "@/lib/admin/lookbook-limits";
+import { formatLookbookError, LOOKBOOK_ERROR } from "@/lib/admin/lookbook-errors";
 import { prepareAndUploadAdminImage } from "@/lib/client/admin-media-upload";
 import { appendPreuploadedImageFields, R2_LOOKBOOK_STAGING_FOLDER } from "@/lib/client/admin-upload-image";
 
@@ -18,8 +19,10 @@ export type { AdminLookbookSlideView };
 
 type Options = { onUnauthorized: () => void };
 
-const CONFLICT_HINT =
-  "Conflit d'enregistrement. Ferme les autres onglets admin (prod/preview), attends 3 s et réessaie.";
+const CONFLICT_HINT = formatLookbookError(
+  "Conflit d'enregistrement. Ferme les autres onglets admin (prod/preview), attends 3 s et réessaie.",
+  LOOKBOOK_ERROR.STORE_CONFLICT,
+);
 
 function isConflictMessage(message: string | undefined): boolean {
   return Boolean(message?.includes("Conflit"));
@@ -63,15 +66,18 @@ export function useAdminLookbook({ onUnauthorized }: Options) {
         );
         if (response.status === 401) {
           onUnauthorized();
-          return { error: "Session expirée." };
+          return { error: formatLookbookError("Session expirée.", LOOKBOOK_ERROR.SESSION) };
         }
         const data = (await response.json().catch(() => ({}))) as {
           slide?: AdminLookbookSlide;
           error?: string;
+          lookbookErrorCode?: string;
         };
         const saved = data.slide;
         if (!response.ok || !saved) {
-          const err = data.error || "Impossible d'enregistrer la slide.";
+          const err =
+            data.error ||
+            formatLookbookError("Impossible d'enregistrer la slide.", LOOKBOOK_ERROR.CLIENT_SAVE);
           return { error: isConflictMessage(err) ? CONFLICT_HINT : err };
         }
         const savedView: AdminLookbookSlideView = { ...saved, source: "stored" };
@@ -91,7 +97,7 @@ export function useAdminLookbook({ onUnauthorized }: Options) {
         }
         return { slide: saved };
       } catch {
-        return { error: "Impossible d'enregistrer la slide." };
+        return { error: formatLookbookError("Impossible d'enregistrer la slide.", LOOKBOOK_ERROR.CLIENT_NETWORK) };
       }
     },
     [onUnauthorized],
