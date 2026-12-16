@@ -304,22 +304,25 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="dingry-checkout-page dingry-sale-ui min-h-screen bg-[#f6f6f4] text-[#4b5563]">
+    <main className="dingry-checkout-page dingry-sale-ui min-h-screen bg-[#050505] text-white">
       <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-8 md:px-6 md:py-14">
         <header className="mb-10 flex flex-wrap items-start justify-between gap-4">
           <div>
             <Link href="/" aria-label="Retour à la boutique DINGRY">
-              <DingryLogo animate={false} tone="on-light" className="h-8 md:h-10" />
+              <DingryLogo animate={false} tone="on-dark" className="h-8 md:h-10" />
             </Link>
-            <p className="dingry-typo-manifesto mt-3 text-[10px]">{DINGRY_MANIFESTO_FR}</p>
+            <p className="dingry-typo-manifesto gold-text mt-3 text-[10px]">{DINGRY_MANIFESTO_FR}</p>
           </div>
-          <Link href="/" className="dingry-interactive-luxe text-[10px] tracking-[0.22em] text-[#6b7280] uppercase hover:text-[#4b5563]">
+          <Link
+            href="/"
+            className="dingry-checkout-header-link dingry-interactive-luxe uppercase hover:text-white"
+          >
             Retour à la boutique
           </Link>
         </header>
 
         {!ready ? (
-          <p className="text-[11px] tracking-[0.22em] text-[#9ca3af] uppercase">Chargement…</p>
+          <p className="text-[11px] tracking-[0.22em] text-white/45 uppercase">Chargement…</p>
         ) : confirmation ? (
           <section className="dingry-checkout-pay-surface border p-4 md:p-8">
             <p className="dingry-checkout-pay-eyebrow">Commande confirmée</p>

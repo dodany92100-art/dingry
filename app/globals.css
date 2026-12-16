@@ -4051,15 +4051,38 @@ body {
   color: rgb(255 255 255 / 0.55) !important;
 }
 
+/** Checkout — fond noir, cartouches blanches filet or. */
+.dingry-checkout-page {
+  background-color: #050505;
+  color-scheme: dark;
+}
+
+.dingry-checkout-page .dingry-checkout-header-link {
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  color: rgb(255 255 255 / 0.78);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.dingry-checkout-page .dingry-typo-manifesto.gold-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
 /** Checkout — panneau paiement clair (catalogue), titres display en Anton. */
 .dingry-checkout-pay-surface {
   color: #4b5563;
   background-color: #ffffff;
-  border-color: rgb(75 85 99 / 0.16);
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgb(201 162 39 / 0.55);
   border-radius: 0;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    0 12px 40px rgb(75 85 99 / 0.12);
+  box-shadow: none;
+}
+
+.dingry-checkout-page .dingry-checkout-pay-surface {
+  border-color: rgb(201 162 39 / 0.55);
 }
 
 /** Panier + checkout + paiement — angles droits, pas d’arrondi vitrine. */
@@ -4207,18 +4230,21 @@ body {
 }
 
 .dingry-checkout-pay-surface .dingry-checkout-pay-secondary {
-  border-color: rgb(107 114 128 / 0.35);
-  color: #6b7280;
+  border-color: rgb(22 22 22 / 0.85);
+  background-color: #ffffff;
+  color: #161616;
 }
 
 .dingry-checkout-pay-surface .dingry-checkout-pay-secondary:hover {
-  border-color: #4b5563;
-  color: #4b5563;
+  border-color: #161616;
+  color: #161616;
+  background-color: #fafaf9;
 }
 
-.dingry-checkout-page .dingry-typo-manifesto,
-.dingry-checkout-page .dingry-typo-street {
-  color: #6b7280;
+.dingry-checkout-page .dingry-checkout-pay-surface .dingry-checkout-pay-primary:disabled,
+.dingry-checkout-page .dingry-checkout-pay-surface button:disabled:not(.dingry-checkout-pay-secondary) {
+  color: #9ca3af;
+  background-color: #e5e7eb;
 }
 
 /** Tiroirs clairs — auth + panier (indépendants du thème boutique sombre). */
