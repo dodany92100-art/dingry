@@ -47,13 +47,6 @@
     "custom": "Custom"
   },
   "cart": {
-    "reassuranceEyebrow": "Information",
-    "reassuranceItems": [
-      "Estimated delivery: 3–7 business days in metropolitan France, unless stated otherwise at checkout.",
-      "Shipping at your expense, depending on destination and carrier — amount shown before payment (PayPal).",
-      "Right of withdrawal: 14 days after delivery. Return shipping at your expense unless defective item or DINGRY error.",
-      "Payment via PayPal (account or card when offered by PayPal). Order confirmed after payment."
-    ],
     "paymentMethodsAria": "Accepted payment methods"
   },
   "brandPages": {

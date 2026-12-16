@@ -277,7 +277,6 @@ function DingryBrandPageInner({ slug }: DingryBrandPageProps) {
         confirmation={cart.confirmation}
         onDismissConfirmation={cart.dismissConfirmation}
         onUpdateQuantity={cart.updateQuantity}
-        onUpdateSize={cart.updateSize}
         onRemove={cart.removeLine}
         onCheckout={goToCheckout}
         checkoutDisabled={catalogState === "error"}

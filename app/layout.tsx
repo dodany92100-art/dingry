@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { DingryRouteProgressBar } from '@/components/atoms/dingry-route-progress-bar'
 import { AdminSwitcherBarLayoutGate } from '@/components/molecules/admin-switcher-bar-layout-gate'
 import { R2_DEFAULT_PUBLIC_BASE } from '@/lib/r2/config'
+import { OAuthPublicReturnRedirect } from '@/components/auth/oauth-public-return-redirect'
 import { CookieConsentLazy } from '@/components/atoms/cookie-consent-lazy'
 import { DINGRY_APPLE_ICON_URL, DINGRY_FAVICON_URL, DINGRY_OPEN_GRAPH_IMAGE } from '@/lib/dingry-brand'
 import { anton, inter } from '@/lib/dingry-fonts'
@@ -52,6 +53,7 @@ export default function RootLayout({
         <link rel="preconnect" href={R2_DEFAULT_PUBLIC_BASE} crossOrigin="anonymous" />
       </head>
       <body className="overflow-x-hidden antialiased">
+        <OAuthPublicReturnRedirect />
         <DingryRouteProgressBar />
         {children}
         <AdminSwitcherBarLayoutGate />

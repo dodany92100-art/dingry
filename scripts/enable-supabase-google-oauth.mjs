@@ -36,9 +36,15 @@ const body = {
   external_google_enabled: true,
   external_google_client_id: clientId,
   external_google_secret: clientSecret,
-  site_url: "https://www.dingry.com",
-  uri_allow_list:
-    "https://www.dingry.com/**,http://localhost:3000/**,https://dingry.com/**",
+  site_url: "https://www.dingry.com/websitedx",
+  uri_allow_list: [
+    "https://www.dingry.com/auth/callback**",
+    "https://dingry.com/auth/callback**",
+    "http://localhost:3000/auth/callback**",
+    "https://www.dingry.com/**",
+    "https://dingry.com/**",
+    "http://localhost:3000/**",
+  ].join(","),
 };
 
 const response = await fetch(`https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth`, {

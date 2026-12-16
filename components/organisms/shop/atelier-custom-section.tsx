@@ -267,7 +267,9 @@ export function AtelierCustomSection({
             )
           ) : null}
           <div className="flex flex-col gap-4 md:gap-5">
-            <p className="dingry-section-eyebrow dingry-atelier-editorial__eyebrow m-0">{eyebrow}</p>
+            <p className="dingry-gold-foil-text dingry-catalog-collection-eyebrow dingry-atelier-editorial__eyebrow m-0">
+              {eyebrow}
+            </p>
             <h3
               id="atelier-custom-headline"
               style={editorialShift.blockStyle("headline")}

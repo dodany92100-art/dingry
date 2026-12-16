@@ -5,28 +5,80 @@ export const ALTO_LAST_PUBLIC_URL_KEY = "alto_last_public_url";
 export const DINGRY_AUTH_CALLBACK_NEXT_KEY = "dingry_auth_callback_next";
 
 /** Page à rouvrir après Google / magic link (prioritaire sur l’URL courante). */
-export function stashAuthCallbackNext(path: string): void {
-  if (typeof sessionStorage === "undefined") return;
-  const normalized = normalizeAltoPublicUrl(path);
-  if (!normalized.startsWith("/") || isAdminAppPath(pathnameOfRelativeUrl(normalized))) return;
+function writeAuthCallbackNextStorage(normalized: string): void {
   try {
     sessionStorage.setItem(DINGRY_AUTH_CALLBACK_NEXT_KEY, normalized);
   } catch {
     /* quota / private mode */
   }
+  try {
+    localStorage.setItem(DINGRY_AUTH_CALLBACK_NEXT_KEY, normalized);
+  } catch {
+    /* quota / private mode */
+  }
 }
 
-export function consumeAuthCallbackNext(fallback: string): string {
+function readAuthCallbackNextStorage(): string | null {
+  try {
+    const fromSession = sessionStorage.getItem(DINGRY_AUTH_CALLBACK_NEXT_KEY)?.trim();
+    if (fromSession && fromSession.startsWith("/")) return fromSession;
+  } catch {
+    /* ignore */
+  }
+  try {
+    const fromLocal = localStorage.getItem(DINGRY_AUTH_CALLBACK_NEXT_KEY)?.trim();
+    if (fromLocal && fromLocal.startsWith("/")) return fromLocal;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function clearAuthCallbackNextStorage(): void {
+  try {
+    sessionStorage.removeItem(DINGRY_AUTH_CALLBACK_NEXT_KEY);
+  } catch {
+    /* ignore */
+  }
+  try {
+    localStorage.removeItem(DINGRY_AUTH_CALLBACK_NEXT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function stashAuthCallbackNext(path: string): void {
+  if (typeof sessionStorage === "undefined") return;
+  const normalized = normalizeAltoPublicUrl(path);
+  if (!normalized.startsWith("/") || isAdminAppPath(pathnameOfRelativeUrl(normalized))) return;
+  writeAuthCallbackNextStorage(normalized);
+}
+
+/** Lit `next` sans l’effacer (avant `redirectTo` OAuth). */
+export function peekAuthCallbackNext(fallback: string): string {
   if (typeof sessionStorage === "undefined") return normalizeAltoPublicUrl(fallback);
   try {
-    const stored = sessionStorage.getItem(DINGRY_AUTH_CALLBACK_NEXT_KEY)?.trim();
-    sessionStorage.removeItem(DINGRY_AUTH_CALLBACK_NEXT_KEY);
-    if (stored && stored.startsWith("/")) return normalizeAltoPublicUrl(stored);
+    const stored = readAuthCallbackNextStorage();
+    if (stored) return normalizeAltoPublicUrl(stored);
   } catch {
     /* ignore */
   }
   return normalizeAltoPublicUrl(fallback);
 }
+
+export function consumeAuthCallbackNext(fallback: string): string {
+  if (typeof sessionStorage === "undefined") return normalizeAltoPublicUrl(fallback);
+  try {
+    const stored = readAuthCallbackNextStorage();
+    clearAuthCallbackNextStorage();
+    if (stored) return normalizeAltoPublicUrl(stored);
+  } catch {
+    /* ignore */
+  }
+  return normalizeAltoPublicUrl(fallback);
+}
+
+export const DINGRY_OAUTH_NEXT_COOKIE = "dingry_oauth_next";
 
 export const ALTO_PUBLIC_FALLBACK_PATH = SHOP_PREVIEW_PATH;
 

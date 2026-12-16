@@ -14,7 +14,7 @@ const vendorBlockEn = `${DINGRY_COMPANY.legalName}, ${DINGRY_COMPANY.legalForm},
 export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   mentions: {
     title: "Legal notice",
-    subtitle: `${dingryLegalDocSubtitleEn("05/11/2026")}. Publication director and definitive mediator to be confirmed by the brand.`,
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. Site publisher",
@@ -42,7 +42,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   cgv: {
     title: "Terms and conditions of sale",
-    subtitle: dingryLegalDocSubtitleEn("06/11/2026"),
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. Purpose",
@@ -85,7 +85,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   rgpd: {
     title: "Privacy policy",
-    subtitle: dingryLegalDocSubtitleEn("06/11/2026"),
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. Introduction",
@@ -135,7 +135,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   retours: {
     title: "Returns and refunds policy",
-    subtitle: dingryLegalDocSubtitleEn("05/11/2026"),
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. Our policy",
@@ -178,7 +178,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   expedition: {
     title: "Delivery policy",
-    subtitle: dingryLegalDocSubtitleEn("12/11/2026"),
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. Scope",
@@ -212,7 +212,7 @@ export const EN_LEGAL_DOCUMENTS: LegalDocumentBundle = {
   },
   livraison: {
     title: "Shipping fees policy",
-    subtitle: dingryLegalDocSubtitleEn("10/11/2026", `${DINGRY_BRAND_NAME} — ${DINGRY_SITE_DOMAIN}`),
+    subtitle: dingryLegalDocSubtitleEn(),
     sections: [
       {
         heading: "1. General principles",

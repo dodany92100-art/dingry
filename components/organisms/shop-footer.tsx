@@ -339,7 +339,7 @@ export function ShopFooter({
   }
 
   const boutiqueLinkClass =
-    "dingry-footer-link block w-full text-left text-xs leading-snug tracking-[0.12em] transition-colors";
+    "dingry-footer-link block w-full text-left text-xs font-normal leading-snug tracking-[0.12em] transition-colors";
 
   function goAtelierCustom() {
     if (onOpenAtelierCustom) {
@@ -408,7 +408,7 @@ export function ShopFooter({
                 style={columnShiftStyle(renderedColumnShift.logo, renderedColumnShift.logoY)}
               >
                 <DingryLogo animate={false} tone="on-dark" className="h-10 w-auto max-md:max-h-none md:h-[3.1rem]" />
-                <p className="dingry-typo-manifesto mt-1.5 max-w-[14rem] text-center text-[10px] text-white">
+                <p className="dingry-typo-manifesto mt-1.5 whitespace-nowrap text-center text-[10px] text-white">
                   {footerCopy.manifesto}
                 </p>
               </div>
@@ -428,7 +428,7 @@ export function ShopFooter({
             <div className="grid w-full max-w-full grid-cols-2 items-start justify-items-start gap-x-8 gap-y-4 sm:ms-auto sm:max-w-full sm:justify-self-end lg:grid-cols-[max-content_max-content_max-content] lg:gap-x-14">
             <FooterNavColumn
               title={footerCopy.boutiqueColumn}
-              className="dingry-footer-col-shift"
+              className="dingry-footer-col-shift w-[6.125rem] shrink-0 sm:w-[6.875rem]"
               style={columnShiftStyle(renderedColumnShift.boutique, renderedColumnShift.boutiqueY)}
             >
               <li>
@@ -437,9 +437,21 @@ export function ShopFooter({
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => goAtelierCustom()} className={boutiqueLinkClass}>
-                  {t("nav.atelier")}
+                <button
+                  type="button"
+                  onClick={() => goAtelierCustom()}
+                  className={`${boutiqueLinkClass} [word-spacing:0.28em]`}
+                >
+                  {t("footer.navAtelier")}
                 </button>
+              </li>
+              <li className="!mt-[calc(0.375rem+1lh)]">
+                <Link
+                  href="/partenariat"
+                  className={`${boutiqueLinkClass} dingry-footer-link--reseller-gold text-[9px] font-semibold tracking-[0.16em] lg:text-[10px] lg:tracking-[0.18em] whitespace-normal`}
+                >
+                  <span className="gold-text">{t("footer.navReseller")}</span>
+                </Link>
               </li>
             </FooterNavColumn>
 

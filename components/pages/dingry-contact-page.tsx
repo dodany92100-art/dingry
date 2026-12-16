@@ -19,18 +19,12 @@ function DingryContactPageInner() {
             ← {t("contact.back")}
           </Link>
         </div>
-        <div className="mb-8 flex justify-center">
+        <div className="mb-4 flex justify-center">
           <DingryLogo className="h-9 w-auto max-w-[9rem] md:h-10" tone="on-dark" />
         </div>
-        <p className="dingry-section-eyebrow dingry-gold-foil-text mb-3 text-center text-sm tracking-[0.32em]">
+        <p className="dingry-section-eyebrow dingry-gold-foil-text mb-7 text-left text-sm tracking-[0.32em]">
           {t("contact.pageEyebrow")}
         </p>
-        <p className="text-center text-xs font-normal leading-relaxed tracking-[0.04em] text-white/55">
-          {t("contact.pageIntro")}
-        </p>
-        <h1 className="mt-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white">
-          {t("contact.pageTitle")}
-        </h1>
         <DingryContactForm variant="page" />
       </div>
     </div>

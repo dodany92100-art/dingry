@@ -151,7 +151,6 @@ function DingryHeritagePageInner() {
         confirmation={cart.confirmation}
         onDismissConfirmation={cart.dismissConfirmation}
         onUpdateQuantity={cart.updateQuantity}
-        onUpdateSize={cart.updateSize}
         onRemove={cart.removeLine}
         onCheckout={goToCheckout}
         checkoutDisabled={false}

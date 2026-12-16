@@ -20,6 +20,12 @@ export function orphanPaymentKey(orderId: string): string {
   return `dingry:paypal-orphan:${orderId}`;
 }
 
+export type ResendEmailAttachment = {
+  filename: string;
+  /** Contenu encodé en base64. */
+  content: string;
+};
+
 export type ResendEmailPayload = {
   from: string;
   to: string[];
@@ -28,6 +34,7 @@ export type ResendEmailPayload = {
   text?: string;
   replyTo?: string[];
   bcc?: string[];
+  attachments?: ResendEmailAttachment[];
 };
 
 /** Envoi Resend brut — utilisé par les alertes ops et les confirmations client. */
@@ -51,6 +58,7 @@ export async function sendResendEmail(payload: ResendEmailPayload): Promise<bool
   if (payload.text) body.text = payload.text;
   if (payload.replyTo && payload.replyTo.length > 0) body.reply_to = payload.replyTo;
   if (payload.bcc && payload.bcc.length > 0) body.bcc = payload.bcc;
+  if (payload.attachments && payload.attachments.length > 0) body.attachments = payload.attachments;
 
   try {
     const response = await fetch("https://api.resend.com/emails", {

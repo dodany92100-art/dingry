@@ -27,6 +27,8 @@ import {
   isShopVitrineAdminApiPath,
   requestHostname,
 } from "@/lib/host-routing";
+import { DINGRY_OAUTH_NEXT_COOKIE } from "@/lib/alto-last-public-url";
+import { oauthCodeHandoffPathServer } from "@/lib/auth/oauth-public-return-handoff";
 import { SHOP_PREVIEW_PATH } from "@/lib/shop-base-path";
 import { shopWebsitedxOrigin } from "@/lib/shop-preview-url";
 
@@ -187,6 +189,25 @@ async function hasValidPreviewCookie(request: NextRequest): Promise<boolean> {
   return verifyPreviewCookie(token, secret);
 }
 
+function oauthPkceHandoffRedirect(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const oauthNextCookie = request.cookies.get(DINGRY_OAUTH_NEXT_COOKIE)?.value ?? null;
+  const handoff = oauthCodeHandoffPathServer(
+    request.nextUrl.pathname,
+    request.nextUrl.searchParams,
+    oauthNextCookie,
+  );
+  if (!handoff) return null;
+  const target = new URL(handoff, request.url);
+  const response = NextResponse.redirect(target, 307);
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("X-Robots-Tag", "noindex");
+  if (oauthNextCookie) {
+    response.cookies.set(DINGRY_OAUTH_NEXT_COOKIE, "", { path: "/", maxAge: 0 });
+  }
+  return response;
+}
+
 /** Logique proxy Next 16 — testable (admin inchangé + gate teaser). */
 export async function handleProxyRequest(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
@@ -194,6 +215,9 @@ export async function handleProxyRequest(request: NextRequest): Promise<NextResp
   if (!pathMatchesProxyMatcher(pathname)) {
     return NextResponse.next();
   }
+
+  const oauthHandoff = oauthPkceHandoffRedirect(request);
+  if (oauthHandoff) return oauthHandoff;
 
   const hostDenied = await applyHostSplitIsolation(request, pathname);
   if (hostDenied) return hostDenied;

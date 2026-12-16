@@ -131,9 +131,9 @@ function normalizeStoredCart(cart: readonly StoredCartItem[]): StoredCartItem[] 
     .slice(0, 50);
 }
 
-export function readStoredCart(): StoredCartItem[] {
+function readCartPayloadFromStorage(getItem: (key: string) => string | null): StoredCartItem[] {
   try {
-    const raw = sessionStorage.getItem(CART_KEY);
+    const raw = getItem(CART_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 50) return [];
@@ -146,16 +146,51 @@ export function readStoredCart(): StoredCartItem[] {
   }
 }
 
+function writeCartPayloadToStorage(
+  setItem: (key: string, value: string) => void,
+  removeItem: (key: string) => void,
+  cart: StoredCartItem[],
+): void {
+  const normalized = normalizeStoredCart(cart);
+  if (normalized.length === 0) {
+    removeItem(CART_KEY);
+    return;
+  }
+  setItem(CART_KEY, JSON.stringify(normalized));
+}
+
+export function readStoredCart(): StoredCartItem[] {
+  try {
+    const fromSession = readCartPayloadFromStorage((key) => sessionStorage.getItem(key));
+    if (fromSession.length > 0) return fromSession;
+    const fromLocal = readCartPayloadFromStorage((key) => localStorage.getItem(key));
+    if (fromLocal.length > 0) {
+      writeCartPayloadToStorage(
+        (key, value) => sessionStorage.setItem(key, value),
+        (key) => sessionStorage.removeItem(key),
+        fromLocal,
+      );
+    }
+    return fromLocal;
+  } catch {
+    return [];
+  }
+}
+
 export function writeStoredCart(cart: StoredCartItem[]): void {
   try {
-    const normalized = normalizeStoredCart(cart);
-    if (normalized.length === 0) {
-      sessionStorage.removeItem(CART_KEY);
-      return;
-    }
-    sessionStorage.setItem(CART_KEY, JSON.stringify(normalized));
+    writeCartPayloadToStorage(
+      (key, value) => sessionStorage.setItem(key, value),
+      (key) => sessionStorage.removeItem(key),
+      cart,
+    );
+    writeCartPayloadToStorage(
+      (key, value) => localStorage.setItem(key, value),
+      (key) => localStorage.removeItem(key),
+      cart,
+    );
   } catch {
-    // navigation privée : le panier reste en mémoire
+    // navigation privée : le panier reste en mémoire React
   }
 }
 

@@ -2,20 +2,38 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PERSONALIZATION_SURCHARGE_EUR, readStoredCart, writeStoredCart } from "@/lib/checkout-draft";
 import type { ShopProduct } from "@/lib/catalog";
 
-beforeEach(() => {
-  const store = new Map<string, string>();
+function stubWebStorage() {
+  const session = new Map<string, string>();
+  const local = new Map<string, string>();
   vi.stubGlobal("sessionStorage", {
-    getItem: (key: string) => store.get(key) ?? null,
+    getItem: (key: string) => session.get(key) ?? null,
     setItem: (key: string, value: string) => {
-      store.set(key, value);
+      session.set(key, value);
     },
     removeItem: (key: string) => {
-      store.delete(key);
+      session.delete(key);
     },
     clear: () => {
-      store.clear();
+      session.clear();
     },
   });
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => local.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      local.set(key, value);
+    },
+    removeItem: (key: string) => {
+      local.delete(key);
+    },
+    clear: () => {
+      local.clear();
+    },
+  });
+  return { session, local };
+}
+
+beforeEach(() => {
+  stubWebStorage();
 });
 
 const tee: ShopProduct = {
@@ -41,6 +59,17 @@ describe("readStoredCart", () => {
     const loaded = readStoredCart();
     expect(loaded).toHaveLength(1);
     expect(loaded[0]?.product.description).toBe("");
+    writeStoredCart([]);
+  });
+
+  it("relit le panier depuis localStorage si sessionStorage est vide", () => {
+    writeStoredCart([{ product: tee, size: "M", qty: 1 }]);
+    sessionStorage.removeItem("dingry-cart");
+    expect(sessionStorage.getItem("dingry-cart")).toBeNull();
+    expect(localStorage.getItem("dingry-cart")).not.toBeNull();
+    const loaded = readStoredCart();
+    expect(loaded).toHaveLength(1);
+    expect(sessionStorage.getItem("dingry-cart")).not.toBeNull();
     writeStoredCart([]);
   });
 

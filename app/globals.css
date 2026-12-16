@@ -1125,7 +1125,7 @@ body {
   color: rgb(255 255 255 / 0.38);
 }
 
-.dingry-typo-street {
+.dingry-typo-street:not(.dingry-gold-foil-text) {
   font-family: var(--font-anton), "Arial Narrow", sans-serif;
   font-weight: 400;
   font-synthesis: none;
@@ -1133,6 +1133,17 @@ body {
   line-height: 0.95;
   text-transform: uppercase;
   color: rgb(255 255 255 / 0.92);
+}
+
+.dingry-typo-street.dingry-gold-foil-text {
+  font-family: var(--font-anton), "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .dingry-typo-street--sm {
@@ -1801,8 +1812,17 @@ body {
 
 /** Libellés de section boutique (Lookbook, Heritage, Collection…). */
 .dingry-catalog-collection-eyebrow {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(17px, 1.75vw, 22px);
+  font-weight: 400;
   letter-spacing: 0.26em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.dingry-shop #catalogue h3.dingry-catalog-collection-eyebrow.dingry-gold-foil-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .dingry-section-eyebrow {
@@ -1916,7 +1936,7 @@ body {
   background-color: #000;
 }
 
-.dingry-atelier-editorial .dingry-section-eyebrow.dingry-atelier-editorial__eyebrow {
+.dingry-atelier-editorial .dingry-catalog-collection-eyebrow.dingry-atelier-editorial__eyebrow {
   padding-bottom: 0.1rem;
 }
 
@@ -1993,6 +2013,7 @@ body {
     padding-inline: max(0.75rem, env(safe-area-inset-left, 0px));
     align-items: center;
     text-align: center;
+    translate: calc(2rem + 2cm) 0;
   }
 
   .dingry-atelier-hero__copy-static .dingry-atelier-hero__eyebrow {
@@ -2033,7 +2054,7 @@ body {
     margin: 0;
     z-index: 1;
     left: clamp(0.65rem, 4.5vw, 1.1rem);
-    bottom: clamp(0.35rem, 5%, 0.9rem);
+    bottom: 0;
     translate: calc(var(--atelier-hero-logo-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
       calc(var(--atelier-hero-logo-y, 0) * var(--atelier-harbor-shift-scale, 1) * 1px);
     transform-origin: left bottom;
@@ -2074,6 +2095,10 @@ body {
 
 /** CTA flottant · calé sur le port / manche gauche (hero Marseille) — tablette + desktop. */
 @media (min-width: 768px) {
+  .dingry-atelier-hero__copy-static {
+    translate: calc(3rem + 2cm) 0;
+  }
+
   .dingry-atelier-hero__cta-dock.dingry-atelier-hero__cta-dock--harbor {
     position: absolute;
     margin: 0;
@@ -2103,7 +2128,7 @@ body {
   .dingry-atelier-hero__logo-block .dingry-atelier-hero__mark-wrap--harbor {
     position: absolute;
     left: calc(clamp(1.5rem, 18vw, 14rem) + 2.75rem);
-    bottom: clamp(1.75rem, 9vh, 4.5rem);
+    bottom: clamp(0rem, 0.75vh, 0.35rem);
     margin: 0;
     z-index: 1;
     translate: calc(var(--atelier-hero-logo-x, 0) * var(--atelier-harbor-shift-scale, 1) * 1px)
@@ -2142,10 +2167,10 @@ body {
   width: 152px;
   height: 151px;
   max-width: none;
-  margin: 0 0 0 -111px;
+  margin: 80px -4px 0 20px;
   transform: none;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: left bottom;
 }
 
 @media (min-width: 768px) {
@@ -3124,7 +3149,13 @@ body {
   color: rgb(255 255 255 / 0.88);
 }
 
-.dingry-shop-lower-band .dingry-footer-classic .dingry-typo-manifesto,
+.dingry-shop-lower-band .dingry-footer-classic .dingry-typo-manifesto {
+  color: #fff !important;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .dingry-shop-lower-band .dingry-footer-classic [class*="text-[#161616]"] {
   color: rgb(255 255 255 / 0.78) !important;
 }
@@ -3896,9 +3927,16 @@ body {
   color: #fff;
 }
 
+/** Liens colonnes : Inter regular (pas Anton hérité de `.dingry-shop`). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic :is(a, button).dingry-footer-link {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .dingry-shop
   .dingry-footer-stage.dingry-footer-classic
-  .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow):not(.gold-text) {
+  .dingry-footer-eyebrow:not(.dingry-footer-payment-band__eyebrow):not(.gold-text):not(.dingry-gold-foil-text) {
   color: rgb(201 162 39 / 0.95);
   -webkit-text-fill-color: rgb(201 162 39 / 0.95);
 }
@@ -3919,7 +3957,51 @@ body {
 }
 
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-col-eyebrow.dingry-gold-foil-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
+}
+
+/** Lien revendeur : même foil que les en-têtes de colonne (pas le hover blanc / glow des liens nav). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--gold-foil {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
+  text-shadow: none;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--gold-foil:hover {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+/** Revendeur · texte or seul (typo nav Atelier custom, sans cadre). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--reseller-gold {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+@media (min-width: 1024px) {
+  .dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--reseller-gold {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--reseller-gold,
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--reseller-gold:hover {
+  color: inherit;
+  text-shadow: none;
+}
+
+.dingry-shop .dingry-footer-stage.dingry-footer-classic a.dingry-footer-link.dingry-footer-link--reseller-gold .gold-text {
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-footer-payment-band__copy.gold-text {
@@ -3957,7 +4039,14 @@ body {
   letter-spacing: 0.12em;
 }
 
-.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-typo-manifesto,
+/** Manifeste sous le logo : Inter regular (pas Anton). */
+.dingry-shop .dingry-footer-stage.dingry-footer-classic .dingry-typo-manifesto {
+  color: #fff !important;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .dingry-shop .dingry-footer-stage.dingry-footer-classic [class*="text-[#161616]"] {
   color: rgb(255 255 255 / 0.55) !important;
 }
@@ -4710,6 +4799,19 @@ body {
   display: none;
 }
 
+/** Page /contact hors `.dingry-shop` : tokens or pour pastilles + CTA. */
+.dingry-contact-page {
+  --dingry-gold-foil-metal: linear-gradient(
+    135deg,
+    #bf953f 0%,
+    #fcf6ba 22%,
+    #6e4c11 36%,
+    #b38728 48%,
+    #fbf5b7 68%,
+    #aa771c 100%
+  );
+}
+
 .dingry-contact-field {
   border: 1px solid rgb(0 0 0 / 0.12);
   border-radius: 9999px;
@@ -4722,6 +4824,109 @@ body {
 .dingry-contact-field--area {
   border-radius: 0.75rem;
   min-height: 5.5rem;
+}
+
+.dingry-contact-field--select {
+  appearance: none;
+  border-radius: 9999px;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23161616' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 10px 6px;
+}
+
+.dingry-partnership-benefit-icon-svg {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+
+.dingry-partnership-page .dingry-partnership-frame {
+  border: 1px solid rgb(201 162 39 / 0.55);
+  border-radius: 1rem;
+  background: rgb(10 10 12 / 0.92);
+}
+
+.dingry-partnership-page .dingry-partnership-guarantee.dingry-partnership-frame {
+  border-radius: 0.5rem;
+}
+
+.dingry-partnership-page .dingry-partnership-form-panel.dingry-partnership-frame {
+  box-shadow: 0 20px 48px rgb(0 0 0 / 0.4);
+}
+
+.dingry-partnership-page :is(p, label, input, textarea, select, button:not(.dingry-contact-submit--gold)) {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.dingry-partnership-page
+  :is(header h1, h2, legend.dingry-partnership-section-title, .dingry-partnership-guarantee .gold-text).gold-text {
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+}
+
+.dingry-partnership-page :is(header h1, h2).gold-text {
+  font-weight: 600;
+}
+
+.dingry-partnership-page .dingry-partnership-guarantee .gold-text {
+  font-weight: 500;
+}
+
+.dingry-partnership-page legend.dingry-partnership-section-title.gold-text {
+  font-weight: 400;
+}
+
+.dingry-partnership-page .dingry-contact-field {
+  border-color: rgb(255 255 255 / 0.14);
+  background-color: #161616;
+  color: #fff;
+  caret-color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+.dingry-partnership-page legend.dingry-partnership-section-title {
+  pointer-events: none;
+}
+
+.dingry-partnership-page .dingry-contact-field::placeholder {
+  color: rgb(255 255 255 / 0.42);
+  opacity: 1;
+  -webkit-text-fill-color: rgb(255 255 255 / 0.42);
+}
+
+.dingry-partnership-page .dingry-contact-field:-webkit-autofill,
+.dingry-partnership-page .dingry-contact-field:-webkit-autofill:hover,
+.dingry-partnership-page .dingry-contact-field:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px #161616 inset;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.dingry-partnership-page .dingry-contact-field--select {
+  color: #fff;
+  background-color: #161616;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' fill-opacity='0.72' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 10px 6px;
+}
+
+.dingry-partnership-page .dingry-contact-field--select option {
+  background-color: #161616;
+  color: #fff;
+}
+
+.dingry-partnership-page .dingry-contact-field:focus {
+  border-color: rgb(201 162 39 / 0.5);
+}
+
+.dingry-partnership-page .dingry-contact-field:focus-visible {
+  outline: none;
 }
 
 .dingry-contact-field:focus {
@@ -4822,31 +5027,35 @@ body {
   border-color: rgb(255 255 255 / 0.5);
 }
 
-/** Pastille sélectionnée — or plein lisible (sans mix-blend qui noircit sur fond #050505). */
-.dingry-contact-topic-pill--selected {
+/** Pastille sélectionnée — même pill or que CTA Atelier CUSTOM home (`dingry-gold-pill-btn` + `.gold-text`). */
+.dingry-contact-topic-pill.dingry-contact-topic-pill--selected {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-color: rgb(191 149 63 / 0.45);
+  background: rgb(0 0 0 / 0.42);
+  box-shadow: inset 0 1px 0 rgb(252 246 186 / 0.08);
+}
+
+.dingry-contact-topic-pill.dingry-contact-topic-pill--selected:hover {
   border-color: rgb(252 246 186 / 0.55);
-  background: var(--dingry-gold-foil-metal);
-  background-size: 200% 100%;
-  background-position: 42% 50%;
+  background: rgb(14 20 32 / 0.95);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 0 0 1px rgb(191 149 63 / 0.65);
+    inset 0 1px 0 rgb(252 246 186 / 0.12),
+    0 0 18px rgb(191 149 63 / 0.15);
 }
 
 .dingry-contact-topic-pill--selected .dingry-contact-topic-pill__label {
   position: relative;
   z-index: 1;
   display: block;
-  color: #0a0a0a;
-  -webkit-text-fill-color: #0a0a0a;
-  font-weight: 700;
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
 }
 
-.dingry-contact-page .dingry-contact-topic-pill--selected .dingry-contact-topic-pill__label {
-  color: #0a0a0a;
-  -webkit-text-fill-color: #0a0a0a;
-  font-weight: 700;
+.dingry-contact-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  filter: grayscale(0.35);
 }
 
 .dingry-contact-submit.dingry-contact-submit--gold.dingry-contact-gold-plaque {
@@ -4863,14 +5072,55 @@ body {
 }
 
 .dingry-contact-consent {
-  height: 0.9rem;
-  width: 0.9rem;
+  position: relative;
+  height: 1rem;
+  width: 1rem;
   flex-shrink: 0;
-  border: 1px solid rgb(252 246 186 / 0.55);
+  appearance: none;
+  border: 1px solid rgb(191 149 63 / 0.55);
   border-radius: 2px;
-  background-color: transparent;
-  accent-color: #d4af37;
+  background: rgb(0 0 0 / 0.4);
+  box-shadow: inset 0 1px 0 rgb(252 246 186 / 0.06);
   cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.dingry-contact-consent:hover {
+  border-color: rgb(252 246 186 / 0.72);
+}
+
+.dingry-contact-consent:focus-visible {
+  outline: 2px solid rgb(252 246 186 / 0.65);
+  outline-offset: 2px;
+}
+
+.dingry-contact-consent:checked {
+  border-color: rgb(252 246 186 / 0.88);
+  background-color: #b38728;
+  background-image: var(
+    --dingry-gold-foil-metal,
+    linear-gradient(135deg, #bf953f 0%, #fcf6ba 22%, #6e4c11 36%, #b38728 48%, #fbf5b7 68%, #aa771c 100%)
+  );
+  background-size: 200% 200%;
+  background-position: 42% 50%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 10px rgb(191 149 63 / 0.28);
+}
+
+.dingry-contact-consent:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0.32rem;
+  height: 0.55rem;
+  border: solid #0a0a0a;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .dingry-contact-page :is(p, label, input, textarea, button:not(.dingry-contact-submit--gold):not(.dingry-contact-topic-pill--selected)) {
@@ -5299,7 +5549,7 @@ body {
 
 .dingry-footer-link {
   font-size: 0.625rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgb(255 255 255 / 0.65);

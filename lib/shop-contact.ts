@@ -147,12 +147,26 @@ export async function sendShopContactEmails(data: ShopContactFields): Promise<bo
   const summary = buildTextSummary(data);
   const clientName = displayName(data);
 
+  const opsAttachments = data.photo
+    ? [{ filename: data.photo.fileName, content: data.photo.contentBase64 }]
+    : undefined;
+
   const opsSent = await sendResendEmail({
     from,
     to: [opsTo],
     replyTo: [data.email],
     subject: `[DINGRY] Contact ${shopContactTopicLabelFr(data.topic)} — ${clientName}`,
-    text: [`Message reçu via dingry.fr`, "", summary, "", `Répondre à : ${data.email}`].join("\n"),
+    text: [
+      `Message reçu via dingry.fr`,
+      data.photo ? "Une photo est jointe à cet e-mail (WebP)." : null,
+      "",
+      summary,
+      "",
+      `Répondre à : ${data.email}`,
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n"),
+    attachments: opsAttachments,
   });
 
   const clientSent = await sendResendEmail({

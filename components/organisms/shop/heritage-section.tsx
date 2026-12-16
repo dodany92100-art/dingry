@@ -455,7 +455,7 @@ export function HeritageSection({ adminAdjust = false, scrollToBlock: _scrollToB
   return (
     <section className="dingry-heritage-band dingry-below-hero-surface dingry-gold-rule-top -mx-4 bg-[#050505] px-4 py-10 sm:-mx-6 sm:px-6 md:py-14 lg:-mx-8 lg:px-8">
       <div className="mb-4 grid grid-cols-1 items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 md:mb-5">
-        <p className={`dingry-section-eyebrow m-0 min-w-0 ${styles.bandEyebrow}`}>
+        <p className={`dingry-catalog-collection-eyebrow m-0 min-w-0 ${styles.bandEyebrow}`}>
           {t("heritageTeaser.eyebrow")}
         </p>
         {adminAdjust ? (

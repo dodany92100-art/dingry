@@ -1,12 +1,5 @@
 {
   "cart": {
-    "reassuranceEyebrow": "Informations",
-    "reassuranceItems": [
-      "Délais indicatifs : 3 à 7 jours ouvrés en France métropolitaine, sauf indication contraire à la commande.",
-      "Frais de livraison à votre charge, selon destination et transporteur — montant communiqué avant validation (PayPal).",
-      "Droit de rétractation : 14 jours après réception. Frais de retour à votre charge sauf article défectueux ou erreur DINGRY.",
-      "Paiement via PayPal (compte ou carte lorsque proposé par PayPal). Commande ferme après confirmation du paiement."
-    ],
     "paymentMethodsAria": "Moyens de paiement acceptés",
     "drawer": {
       "title": "Panier",
@@ -75,12 +68,77 @@
     "email": "E-mail *",
     "orderNumber": "N° de commande (optionnel)",
     "message": "Message *",
-    "consentBefore": "J'accepte d'être recontacté(e) par e-mail — ",
+    "messageLimit": "Limité à 2000 caractères",
+    "messageCount": "{{current}} / {{max}}",
+    "addPhoto": "Ajouter une photo",
+    "addPhotoHint": "JPG ou PNG → WebP automatique · 1 Mo max",
+    "removePhoto": "Retirer la photo",
+    "photoAlt": "Aperçu de la photo jointe",
+    "consentBefore": "J'accepte d'être recontacté(e) par e-mail ",
     "consentLink": "Politique de confidentialité",
     "consentAfter": "",
     "submit": "Envoyer",
     "submitting": "Envoi…",
-    "errorGeneric": "Envoi impossible pour le moment. Réessayez ou écrivez-nous par e-mail."
+    "errorGeneric": "Envoi impossible pour le moment. Réessayez ou écrivez-nous par e-mail.",
+    "successMessage": "Merci, votre message est bien parti.\nNous vous répondons sous 24 h.\n\nL'équipe DINGRY."
+  },
+  "partnership": {
+    "back": "Boutique",
+    "pageTitle": "Devenir revendeur / distributeur",
+    "pageLead": "Rejoignez notre réseau de partenaires professionnels.\nRemplissez notre formulaire de candidature pour être recontacté par notre équipe commerciale.",
+    "benefitsTitle": "Devenez partenaire",
+    "benefits": {
+      "pricing": {
+        "title": "Tarifs et conditions exclusifs B2B",
+        "body": ""
+      },
+      "catalog": {
+        "title": "Accès aux nouveautés en avant-première",
+        "body": ""
+      },
+      "support": {
+        "title": "Support commercial",
+        "body": ""
+      },
+      "logistics": {
+        "title": "Livraison rapide",
+        "body": ""
+      }
+    },
+    "guaranteeBadge": "Réponse garantie sous 3 jours ouvrés",
+    "questionPrefix": "Une question ?",
+    "formTitle": "Formulaire de demande de partenariat",
+    "sections": {
+      "contact": "Informations de contact",
+      "company": "Votre entreprise",
+      "project": "Votre projet"
+    },
+    "fields": {
+      "name": "Prénom & nom *",
+      "role": "Fonction / poste *",
+      "email": "E-mail professionnel *",
+      "phone": "Téléphone *",
+      "companyName": "Nom de la société *",
+      "websiteOrSocial": "Site internet / réseaux sociaux",
+      "activityType": "Type d'activité *",
+      "message": "Message / précisions sur votre projet *"
+    },
+    "activityTypes": {
+      "boutique_independante": "Boutique physique indépendante",
+      "chaine": "Chaîne de magasins",
+      "ecommerce": "Site e-commerce",
+      "grossiste": "Grossiste / importateur",
+      "autres": "Autres"
+    },
+    "messageCount": "{{current}} / {{max}}",
+    "consentBefore": "J'accepte que mes données soient traitées pour étudier ma demande. ",
+    "consentLink": "Politique de confidentialité",
+    "consentAfter": "",
+    "dataNotice": "Vos informations sont réservées à l'étude de votre demande.",
+    "submit": "Envoyer ma demande de partenariat",
+    "submitting": "Envoi…",
+    "errorGeneric": "Envoi impossible pour le moment. Réessayez ou écrivez-nous par e-mail.",
+    "successMessage": "Merci, votre message est bien parti.\nNous vous répondons sous 24 h.\n\nL'équipe DINGRY."
   },
   "footer": {
     "manifesto": "LE LUXE EST DANS L'ATTITUDE",
@@ -88,9 +146,10 @@
     "navShop": "Boutique",
     "navLegal": "Légal",
     "navCollection": "Collections",
+    "navReseller": "Revendeur/distributeur",
     "navContact": "Contact",
     "navHeritage": "Notre histoire",
-    "navAtelier": "Atelier custom",
+    "navAtelier": "Atelier CUSTOM",
     "navLookbook": "Lookbook",
     "legalClosing": "DINGRY – Des pièces, pas des compromis.",
     "instagramAria": "Instagram DINGRY",

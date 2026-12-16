@@ -10,6 +10,8 @@ describe("parseShopContactBody", () => {
     message: "Bonjour, une question sur ma commande.",
     consent: true,
     website: "",
+    photoBase64: "",
+    photoFileName: "",
   };
 
   it("valide un corps complet", () => {

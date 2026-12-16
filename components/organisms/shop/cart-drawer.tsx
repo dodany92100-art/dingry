@@ -13,8 +13,7 @@ import {
   DINGRY_SHIPPING_AMOUNT_HINT,
   DINGRY_SHIPPING_LABEL,
 } from "@/lib/dingry-checkout-copy";
-import { lineUnitPrice, cartLineKey, modalSizesFor, type CartLine } from "@/lib/shop-view";
-import { CartReassurance } from "@/components/cart/cart-reassurance";
+import { lineUnitPrice, cartLineKey, type CartLine } from "@/lib/shop-view";
 import { DRAWER_PANEL_SPRING, MODAL_OVERLAY_TRANSITION } from "./motion";
 import {
   getShopOverlayFocusableElements,
@@ -43,7 +42,6 @@ type CartDrawerProps = {
   confirmation: CheckoutConfirmation | null;
   onDismissConfirmation: () => void;
   onUpdateQuantity: (index: number, delta: number) => void;
-  onUpdateSize: (index: number, newSize: string) => void;
   onRemove: (index: number) => void;
   onCheckout: () => void;
   checkoutDisabled: boolean;
@@ -61,7 +59,6 @@ export function CartDrawer({
   confirmation,
   onDismissConfirmation,
   onUpdateQuantity,
-  onUpdateSize,
   onRemove,
   onCheckout,
   checkoutDisabled,
@@ -270,7 +267,6 @@ export function CartDrawer({
               <div className="dingry-cart-drawer-surface dingry-cart-drawer-main flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 sm:px-6">
                 {items.map((item, idx) => {
                   const lineKey = cartLineKey(item);
-                  const sizeOptions = modalSizesFor(item.product);
                   return (
                   <div
                     key={lineKey}
@@ -300,30 +296,18 @@ export function CartDrawer({
                           Ville · {storefrontPersonalizationLabel(item.personalization)}
                         </p>
                       )}
-                      <div className="mt-2">
-                        <p className="text-[9px] tracking-[0.25em] text-white/35 uppercase mb-1.5">{t("cart.drawer.size")}</p>
-                        <div
-                          className="flex flex-wrap gap-1.5"
-                          role="group"
-                          aria-label={t("cart.drawer.sizeFor", { name: item.product.name })}
-                        >
-                          {sizeOptions.map((s) => (
-                            <button
-                              key={s}
-                              type="button"
-                              onClick={() => onUpdateSize(idx, s)}
-                              aria-pressed={item.size === s}
-                              className={`min-w-[2.25rem] px-2 py-1 text-[10px] font-medium tracking-widest border transition-colors duration-150 ${
-                                item.size === s
-                                  ? "border-white bg-white text-[#050505]"
-                                  : "border-white/10 text-white/50 hover:border-white/30 hover:text-white"
-                              }`}
-                            >
-                              {s}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      <p
+                        className="text-[9px] tracking-[0.25em] text-white/35 uppercase mt-2 mb-0"
+                        id={`dingry-cart-line-${idx}-size-label`}
+                      >
+                        {t("cart.drawer.size")}
+                      </p>
+                      <p
+                        className="mt-1.5 inline-block min-w-[2.25rem] border border-white bg-white px-2 py-1 text-[10px] font-medium tracking-widest text-[#050505]"
+                        aria-labelledby={`dingry-cart-line-${idx}-size-label`}
+                      >
+                        {item.size}
+                      </p>
                       <div className="flex items-center gap-3 mt-3">
                         <span className="text-[9px] tracking-[0.25em] text-white/35 uppercase">{t("cart.drawer.quantity")}</span>
                         <div className="flex items-center border border-white/15">
@@ -366,7 +350,6 @@ export function CartDrawer({
                   </div>
                   );
                 })}
-                <CartReassurance tone="light" className="mt-2 border-[#161616]/10" />
               </div>
             )}
 

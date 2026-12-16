@@ -48,12 +48,8 @@ import {
   resolvePersonalizationShopProduct,
 } from "@/lib/atelier-custom-config";
 import { PERSONALIZABLE_PRODUCT_ID, PRODUCTS } from "@/lib/shop-data";
-import { OAUTH_URL_QUERY_KEYS, hasSupabaseOAuthQuery, searchWithoutOAuthQuery } from "@/lib/auth/scrub-public-oauth-query";
-import {
-  buildRelativeUrl,
-  consumeAuthCallbackNext,
-  stashAuthCallbackNext,
-} from "@/lib/alto-last-public-url";
+import { hasSupabaseOAuthQuery, searchWithoutOAuthQuery } from "@/lib/auth/scrub-public-oauth-query";
+import { consumeAuthCallbackNext, stashAuthCallbackNext } from "@/lib/alto-last-public-url";
 import { shopBasePathFromPathname, shopHref } from "@/lib/shop-base-path";
 import { bannerConfiguratorInitialLabel } from "@/lib/custom-city-banner";
 import { toggleCatalogWishlistFavorite } from "@/lib/shop/catalog-wishlist-toggle";
@@ -204,18 +200,7 @@ function DingryShopPageInner() {
     const cleanSearch = searchWithoutOAuthQuery(searchParams);
     const path = `${pathname ?? shopBasePath}${cleanSearch}`;
 
-    if (searchParams.get("code")?.trim()) {
-      const callback = new URL("/auth/callback", window.location.origin);
-      for (const key of OAUTH_URL_QUERY_KEYS) {
-        const value = searchParams.get(key);
-        if (value) callback.searchParams.set(key, value);
-      }
-      if (!callback.searchParams.has("next")) {
-        callback.searchParams.set("next", buildRelativeUrl(pathname ?? shopBasePath, cleanSearch));
-      }
-      router.replace(`${callback.pathname}${callback.search}`);
-      return;
-    }
+    if (searchParams.get("code")?.trim()) return;
 
     router.replace(path);
     if (errorCode === "flow_state_already_used") {
@@ -609,7 +594,6 @@ function DingryShopPageInner() {
         confirmation={cart.confirmation}
         onDismissConfirmation={cart.dismissConfirmation}
         onUpdateQuantity={cart.updateQuantity}
-        onUpdateSize={cart.updateSize}
         onRemove={cart.removeLine}
         onCheckout={goToCheckout}
         checkoutDisabled={catalogState === "error"}

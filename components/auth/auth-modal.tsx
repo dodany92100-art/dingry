@@ -3,7 +3,11 @@
 import { FormEvent, useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { buildRelativeUrl, consumeAuthCallbackNext } from "@/lib/alto-last-public-url";
+import {
+  buildRelativeUrl,
+  DINGRY_OAUTH_NEXT_COOKIE,
+  peekAuthCallbackNext,
+} from "@/lib/alto-last-public-url";
 import { getAuthCallbackOrigin } from "@/lib/auth/auth-callback-origin";
 import { getSupabaseBrowser, isSupabaseBrowserAuthEnabled } from "@/lib/supabase/browser";
 import { isSupabaseOAuthProviderEnabled } from "@/lib/supabase/oauth-flags";
@@ -30,11 +34,19 @@ type AuthModalProps = {
 
 type AuthView = "password" | "magic";
 
+function stashOAuthNextCookie(next: string): void {
+  if (typeof document === "undefined") return;
+  const encoded = encodeURIComponent(next);
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${DINGRY_OAUTH_NEXT_COOKIE}=${encoded}; Path=/; Max-Age=600; SameSite=Lax${secure}`;
+}
+
 function authCallbackUrl(): string {
   if (typeof window === "undefined") return "/auth/callback";
-  const next = consumeAuthCallbackNext(
+  const next = peekAuthCallbackNext(
     buildRelativeUrl(window.location.pathname, window.location.search),
   );
+  stashOAuthNextCookie(next);
   const url = new URL("/auth/callback", getAuthCallbackOrigin() || window.location.origin);
   url.searchParams.set("next", next);
   return url.toString();

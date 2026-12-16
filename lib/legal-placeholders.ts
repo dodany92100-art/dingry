@@ -50,7 +50,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   cgv: {
     title: "Conditions générales de vente (CGV)",
-    subtitle: dingryLegalDocSubtitleFr("06/11/2026"),
+    subtitle: dingryLegalDocSubtitleFr(),
     sections: [
       {
         heading: "1. Objet",
@@ -93,7 +93,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   rgpd: {
     title: "Politique de confidentialité",
-    subtitle: dingryLegalDocSubtitleFr("06/11/2026"),
+    subtitle: dingryLegalDocSubtitleFr(),
     sections: [
       {
         heading: "1. Introduction",
@@ -143,7 +143,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   retours: {
     title: "Politique de retours et remboursements",
-    subtitle: dingryLegalDocSubtitleFr("05/11/2026"),
+    subtitle: dingryLegalDocSubtitleFr(),
     sections: [
       {
         heading: "1. Notre politique",
@@ -186,7 +186,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   expedition: {
     title: "Politique de livraison",
-    subtitle: dingryLegalDocSubtitleFr("12/11/2026"),
+    subtitle: dingryLegalDocSubtitleFr(),
     sections: [
       {
         heading: "1. Champ d'application",
@@ -220,7 +220,7 @@ export const LEGAL_DOCUMENTS: Record<
   },
   livraison: {
     title: "Politique tarifaire — frais de livraison",
-    subtitle: dingryLegalDocSubtitleFr("10/11/2026", `${DINGRY_BRAND_NAME} — ${DINGRY_SITE_DOMAIN}`),
+    subtitle: dingryLegalDocSubtitleFr(),
     sections: [
       {
         heading: "1. Principes généraux",

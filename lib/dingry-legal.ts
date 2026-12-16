@@ -23,25 +23,15 @@ export const DINGRY_REASSURANCE_LINE =
 
 export const DINGRY_LEGAL_CLOSING = "DINGRY – Des pièces, pas des compromis.";
 
-/** Ligne de révision jj/mm/aaaa sous le titre (documents légaux FR). */
-export function dingryLegalVersionMajFr(dateDdMmYyyy: string): string {
-  return `Version MAJ le ${dateDdMmYyyy}`;
+const DINGRY_LEGAL_DOC_BRAND_LINE = `${DINGRY_BRAND_NAME} — ${DINGRY_SITE_DOMAIN}` as const;
+
+/** Sous-titre documents légaux (ligne marque uniquement, sans version / MAJ). */
+export function dingryLegalDocSubtitleFr(brandLine: string = DINGRY_LEGAL_DOC_BRAND_LINE): string {
+  return brandLine;
 }
 
-export function dingryLegalDocSubtitleFr(
-  dateDdMmYyyy: string,
-  brandLine = `DINGRY — ${DINGRY_SITE_DOMAIN}`,
-): string {
-  return `${brandLine} · ${dingryLegalVersionMajFr(dateDdMmYyyy)}`;
+export function dingryLegalDocSubtitleEn(brandLine: string = DINGRY_LEGAL_DOC_BRAND_LINE): string {
+  return brandLine;
 }
 
-/** Même date, libellé anglais (vitrine EN). */
-export function dingryLegalDocSubtitleEn(
-  dateDdMmYyyy: string,
-  brandLine = `DINGRY — ${DINGRY_SITE_DOMAIN}`,
-): string {
-  return `${brandLine} · Version updated ${dateDdMmYyyy}`;
-}
-
-export const DINGRY_LEGAL_SUBTITLE =
-  `${dingryLegalVersionMajFr("05/11/2026")}. Directeur de la publication et médiateur définitifs à confirmer par la marque.`;
+export const DINGRY_LEGAL_SUBTITLE = dingryLegalDocSubtitleFr();

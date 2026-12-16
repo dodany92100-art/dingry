@@ -52,6 +52,18 @@ describe("pathMatchesProxyMatcher", () => {
   });
 });
 
+describe("handleProxyRequest oauth pkce", () => {
+  it("/?code= → /auth/callback (évite page teaser)", async () => {
+    vi.stubEnv("DINGRY_CRM_HOST", "");
+    vi.stubEnv("DINGRY_TEASER_GATE", "");
+    const response = await handleProxyRequest(requestFor("/?code=oauth-pkce"));
+    expect(response.status).toBe(307);
+    const location = response.headers.get("location") ?? "";
+    expect(location).toContain("/auth/callback");
+    expect(location).toContain("code=oauth-pkce");
+  });
+});
+
 describe("handleProxyRequest host split", () => {
   const SPLIT_ENVS = {
     DINGRY_CRM_HOST: "crm.dingry.com",

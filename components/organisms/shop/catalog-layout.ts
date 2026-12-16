@@ -33,10 +33,11 @@ export const DINGRY_SECTION_SCROLL_OFFSET_CLASS = "scroll-mt-[calc(var(--dingry-
 /** Fond dégradé sombre : heritage → lookbook → pied de page. */
 export const DINGRY_SHOP_LOWER_BAND_CLASS = "dingry-shop-lower-band";
 
+/** Même foil que lookbook (`.dingry-catalog-collection-eyebrow` + `.dingry-gold-foil-text`). */
 export const CATALOG_SECTION_HEADING_CLASS = [
-  "dingry-typo-street",
-  "dingry-typo-street--md",
+  "dingry-gold-foil-text",
+  "dingry-catalog-collection-eyebrow",
   "dingry-gold-rule-bottom",
   CATALOG_SCROLL_OFFSET_CLASS,
-  "dingry-gold-foil-text pb-3 md:pb-4",
+  "pb-3 md:pb-4",
 ].join(" ");

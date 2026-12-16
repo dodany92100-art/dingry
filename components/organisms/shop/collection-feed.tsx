@@ -66,7 +66,9 @@ export function CollectionFeed({
           <div key={section.category} className="space-y-4 md:space-y-5">
             {section.category === "hoodies" ? (
               <div className="pb-4 md:pb-5">
-                <p className="dingry-section-eyebrow dingry-catalog-collection-eyebrow">{t("collection.eyebrow")}</p>
+                <p className="dingry-gold-foil-text dingry-catalog-collection-eyebrow m-0">
+                  {t("collection.eyebrow")}
+                </p>
               </div>
             ) : null}
             <div className="flex flex-wrap items-end justify-between gap-4">

@@ -1,12 +1,5 @@
 {
   "cart": {
-    "reassuranceEyebrow": "Information",
-    "reassuranceItems": [
-      "Indicative lead time: 3–7 business days in metropolitan France unless stated otherwise at checkout.",
-      "Shipping fees charged to you, depending on destination and carrier — amount shown before payment (PayPal).",
-      "Right of withdrawal: 14 days after delivery. Return shipping at your expense unless defective item or DINGRY error.",
-      "Payment via PayPal (account or card when offered by PayPal). Order is firm after payment confirmation."
-    ],
     "paymentMethodsAria": "Accepted payment methods",
     "drawer": {
       "title": "Cart",
@@ -75,12 +68,77 @@
     "email": "Email *",
     "orderNumber": "Order no. (optional)",
     "message": "Message *",
-    "consentBefore": "I agree to be contacted by email — ",
+    "messageLimit": "2000 characters max",
+    "messageCount": "{{current}} / {{max}}",
+    "addPhoto": "Add a photo",
+    "addPhotoHint": "JPG or PNG → auto WebP · 1 MB max",
+    "removePhoto": "Remove photo",
+    "photoAlt": "Attached photo preview",
+    "consentBefore": "I agree to be contacted by email ",
     "consentLink": "Privacy policy",
     "consentAfter": "",
     "submit": "Send",
     "submitting": "Sending…",
-    "errorGeneric": "Unable to send right now. Please try again or email us directly."
+    "errorGeneric": "Unable to send right now. Please try again or email us directly.",
+    "successMessage": "Thank you — your message has been sent.\nWe'll reply within 24 hours.\n\nThe DINGRY team."
+  },
+  "partnership": {
+    "back": "Shop",
+    "pageTitle": "Become a retailer / distributor",
+    "pageLead": "Join our network of professional partners.\nComplete our application form to be contacted by our sales team.",
+    "benefitsTitle": "Partner with us",
+    "benefits": {
+      "pricing": {
+        "title": "Exclusive B2B pricing & terms",
+        "body": ""
+      },
+      "catalog": {
+        "title": "Early access to new releases",
+        "body": ""
+      },
+      "support": {
+        "title": "Sales support",
+        "body": ""
+      },
+      "logistics": {
+        "title": "Fast delivery",
+        "body": ""
+      }
+    },
+    "guaranteeBadge": "Guaranteed reply within 3 business days",
+    "questionPrefix": "A question?",
+    "formTitle": "Partnership request form",
+    "sections": {
+      "contact": "Contact details",
+      "company": "Your company",
+      "project": "Your project"
+    },
+    "fields": {
+      "name": "First & last name *",
+      "role": "Job title *",
+      "email": "Business email *",
+      "phone": "Phone *",
+      "companyName": "Company name *",
+      "websiteOrSocial": "Website / social",
+      "activityType": "Business type *",
+      "message": "Message / project details *"
+    },
+    "activityTypes": {
+      "boutique_independante": "Independent retail store",
+      "chaine": "Retail chain",
+      "ecommerce": "E-commerce site",
+      "grossiste": "Wholesaler / importer",
+      "autres": "Other"
+    },
+    "messageCount": "{{current}} / {{max}}",
+    "consentBefore": "I agree that my data may be processed to review this request. ",
+    "consentLink": "Privacy policy",
+    "consentAfter": "",
+    "dataNotice": "Your details are used only to review your partnership request.",
+    "submit": "Send my partnership request",
+    "submitting": "Sending…",
+    "errorGeneric": "Unable to send right now. Please try again or email us.",
+    "successMessage": "Thank you — your request has been sent.\nWe'll reply within 3 business days.\n\nThe DINGRY Paris team."
   },
   "footer": {
     "manifesto": "TRUE LUXURY IS ATTITUDE",
@@ -88,9 +146,10 @@
     "navShop": "Shop",
     "navLegal": "Legal",
     "navCollection": "Collections",
+    "navReseller": "Retailer/distributor",
     "navContact": "Contact",
     "navHeritage": "Our story",
-    "navAtelier": "Custom atelier",
+    "navAtelier": "Atelier CUSTOM",
     "navLookbook": "Lookbook",
     "legalClosing": "DINGRY – Pieces, not compromises.",
     "instagramAria": "DINGRY on Instagram",
