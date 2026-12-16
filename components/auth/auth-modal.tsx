@@ -270,7 +270,7 @@ export function AuthModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="dingry-auth-title"
-            className="dingry-sale-ui dingry-auth-drawer relative z-10 flex h-full w-full max-w-md shrink-0 flex-col overflow-hidden border-l border-[#161616]/10 bg-white text-[#161616] shadow-[-24px_0_80px_rgba(0,0,0,0.14)]"
+            className={`dingry-sale-ui dingry-auth-drawer relative z-10 flex h-full w-full max-w-md shrink-0 flex-col overflow-hidden border-l border-black/10 bg-white text-black shadow-[-24px_0_80px_rgba(0,0,0,0.14)]${isAccountView ? " dingry-auth-drawer--account" : ""}`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -320,7 +320,7 @@ export function AuthModal({
                 </p>
               ) : isAccountView ? (
                 <div className="dingry-auth-account space-y-6">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <div className="rounded-2xl border border-black/10 bg-black/[0.02] p-5">
                     <p className="dingry-auth-account-eyebrow">Connecté en tant que</p>
                     <p className="dingry-auth-account-email mt-2 break-all">{accountUser?.email}</p>
                   </div>
@@ -332,7 +332,7 @@ export function AuthModal({
                     <Link
                       href="/fulfillment"
                       onClick={onClose}
-                      className="inline-flex rounded-full border border-[#161616]/15 px-4 py-2 text-xs font-normal text-[#161616]/80 transition-colors hover:bg-[#161616]/[0.04]"
+                      className="inline-flex rounded-full border border-black/15 px-4 py-2 text-xs text-black transition-colors hover:bg-black/[0.04]"
                     >
                       Gérer les expéditions
                     </Link>
@@ -350,10 +350,10 @@ export function AuthModal({
                       type="button"
                       disabled={busy !== null}
                       onClick={() => void onSignOutClick()}
-                      className="flex w-full items-center justify-center gap-2 rounded-full border border-[#161616]/15 py-3.5 text-sm font-normal text-[#161616] transition-colors hover:bg-[#161616]/[0.04] disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-black/15 py-3.5 text-sm text-black transition-colors hover:bg-black/[0.04] disabled:opacity-50"
                     >
                       {busy === "signout" ? (
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/20 border-t-black" />
                       ) : null}
                       Se déconnecter
                     </button>

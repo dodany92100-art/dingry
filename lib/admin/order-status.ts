@@ -54,6 +54,11 @@ export function shopOrderStatusBadgeClass(status: OrderStatus): string {
   return "border-white/20 bg-white/[0.08] text-white/85";
 }
 
+/** Badge statut tiroir compte (fond clair, texte noir normal). */
+export function shopOrderStatusBadgeClassAccount(_status: OrderStatus): string {
+  return "border-black/15 bg-black/[0.03] text-black";
+}
+
 export function nextOrderStatus(status: OrderStatus): OrderStatus {
   const normalized = normalizeOrderStatus(status);
   if (normalized === "À vérifier") return normalized;
